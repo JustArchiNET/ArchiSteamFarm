@@ -53,6 +53,7 @@ dotnet test ArchiSteamFarm.Tests -c Release -p:ContinuousIntegrationBuild=true -
 Use `DebugFast` for fast iteration; it disables analyzers. Return to `Debug`, then `Release` as appropriate.
 Prefer a targeted build/test first. Use `dotnet test ArchiSteamFarm.Tests --filter "FullyQualifiedName~ArchiSteamFarm.Tests.TestClassName"` for a focused MSTest class.
 Use `./cc.sh --no-pull --no-clean` for broader publish validation. Do not use `--clean` unless broad cleanup is explicitly intended.
+For changes involving trimming, reflection, JSON/OpenAPI metadata, third-party generic constraints, or `TrimmerRoots.xml`, a regular build is insufficient; publish a self-contained OS-specific trimmed variant and exercise the affected runtime path. For Swagger changes, fetch `/swagger/ASF/swagger.json`.
 
 For UI source changes:
 

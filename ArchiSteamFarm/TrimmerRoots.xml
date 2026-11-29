@@ -1,4 +1,9 @@
 <linker>
+	<!-- Required for SteamTokenDumper plugin -->
+	<assembly fullname="Microsoft.AspNetCore.Http.Extensions">
+		<type fullname="Microsoft.AspNetCore.Http.TagsAttribute" />
+	</assembly>
+
 	<!-- Required for ASF API controllers that use HttpContext -->
 	<assembly fullname="Microsoft.AspNetCore.Mvc.Core">
 		<type fullname="Microsoft.AspNetCore.Mvc.ControllerBase">
@@ -6,24 +11,15 @@
 		</type>
 	</assembly>
 
-	<!-- Required for ASF (JSON deserialization) -->
-	<assembly fullname="System.Collections.Immutable">
-		<type fullname="System.Collections.Immutable.ImmutableDictionary" />
-		<type fullname="System.Collections.Immutable.ImmutableHashSet" />
-		<type fullname="System.Collections.Immutable.ImmutableList" />
-	</assembly>
-
-	<!-- Required for basic plugins usage, the attribute is trimmed otherwise -->
-	<assembly fullname="System.Composition.AttributedModel">
-		<type fullname="System.Composition.ExportAttribute" />
-	</assembly>
-
-	<!-- Required for SteamTokenDumper plugin -->
-	<assembly fullname="Microsoft.AspNetCore.Http.Extensions">
-		<type fullname="Microsoft.AspNetCore.Http.TagsAttribute" />
+	<!-- Required for OpenAPI (generic reference-holder constraints) -->
+	<assembly fullname="Microsoft.OpenApi">
+		<type fullname="Microsoft.OpenApi.OpenApiReferenceWithDescriptionAndSummary" />
 	</assembly>
 
 	<assembly fullname="SteamKit2">
+		<!-- Required for OpenAPI (JSON deserialization) -->
+		<type fullname="SteamKit2.Discovery.SmartCMServerList" />
+
 		<!-- Required for SteamTokenDumper plugin -->
 		<type fullname="SteamKit2.SteamApps">
 			<method name="GetDepotDecryptionKey" />
@@ -47,6 +43,18 @@
 		<type fullname="System.Collections.Generic.HashSet`1">
 			<method name="SetEquals" />
 		</type>
+	</assembly>
+
+	<!-- Required for ASF (JSON deserialization) -->
+	<assembly fullname="System.Collections.Immutable">
+		<type fullname="System.Collections.Immutable.ImmutableDictionary" />
+		<type fullname="System.Collections.Immutable.ImmutableHashSet" />
+		<type fullname="System.Collections.Immutable.ImmutableList" />
+	</assembly>
+
+	<!-- Required for basic plugins usage, the attribute is trimmed otherwise -->
+	<assembly fullname="System.Composition.AttributedModel">
+		<type fullname="System.Composition.ExportAttribute" />
 	</assembly>
 
 	<!-- Required for SteamTokenDumper plugin -->
