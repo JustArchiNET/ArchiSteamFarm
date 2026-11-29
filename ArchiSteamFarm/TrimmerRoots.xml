@@ -13,12 +13,16 @@
 
 	<!-- Required for OpenAPI (generic reference-holder constraints) -->
 	<assembly fullname="Microsoft.OpenApi">
-		<type fullname="Microsoft.OpenApi.OpenApiReferenceWithDescriptionAndSummary" />
+		<type fullname="Microsoft.OpenApi.OpenApiReferenceWithDescriptionAndSummary">
+			<method name=".ctor" signature="System.Void .ctor()" />
+		</type>
 	</assembly>
 
 	<assembly fullname="SteamKit2">
 		<!-- Required for OpenAPI (JSON deserialization) -->
-		<type fullname="SteamKit2.Discovery.SmartCMServerList" />
+		<type fullname="SteamKit2.Discovery.SmartCMServerList">
+			<method name=".ctor" signature="System.Void .ctor(SteamKit2.SteamConfiguration)" />
+		</type>
 
 		<!-- Required for SteamTokenDumper plugin -->
 		<type fullname="SteamKit2.SteamApps">
