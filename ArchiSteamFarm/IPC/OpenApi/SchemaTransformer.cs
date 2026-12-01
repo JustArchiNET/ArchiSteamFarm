@@ -106,22 +106,25 @@ internal sealed class SchemaTransformer : IOpenApiSchemaTransformer {
 		ArgumentNullException.ThrowIfNull(schema);
 		ArgumentNullException.ThrowIfNull(context);
 
-		if (context.JsonTypeInfo.Type is not { IsEnum: true }) {
+		// Nullable enums are described by their underlying enum
+		Type enumType = Nullable.GetUnderlyingType(context.JsonTypeInfo.Type) ?? context.JsonTypeInfo.Type;
+
+		if (!enumType.IsEnum) {
 			return;
 		}
 
-		if (context.JsonTypeInfo.Type.IsDefined(typeof(FlagsAttribute), false)) {
+		if (enumType.IsDefined(typeof(FlagsAttribute), false)) {
 			schema.Format = "flags";
 		}
 
 		JsonObject definition = new();
 
-		foreach (object? enumValue in context.JsonTypeInfo.Type.GetEnumValuesAsUnderlyingType()) {
+		foreach (object? enumValue in enumType.GetEnumValuesAsUnderlyingType()) {
 			if (enumValue == null) {
 				throw new InvalidOperationException(nameof(enumValue));
 			}
 
-			string? enumName = Enum.GetName(context.JsonTypeInfo.Type, enumValue);
+			string? enumName = Enum.GetName(enumType, enumValue);
 
 			if (string.IsNullOrEmpty(enumName)) {
 				// Fallback

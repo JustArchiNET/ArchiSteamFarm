@@ -78,6 +78,7 @@ npm run-script deploy --prefix ASF-ui
 - Plugin discovery uses `[Export(typeof(IPlugin))]` and `System.Composition`. Implement only required interfaces and clean up bot/disposal references.
 - Official plugins must remain version-compatible. Preserve plugin callback cancellation and partial-initialization null checks.
 - IPC request/response types, routes, JSON shapes, authorization, and Swagger metadata require backward-compatible or explicitly migrated changes.
+- ASF-ui reads `swagger.json` (`ASF-ui/src/utils/fetchConfigSchema.js`): enum `x-definition` (plus `format: flags`), dictionary `x-key-type`, `uniqueItems` and `default`, finding schemas through operations whether inlined or referenced. Keep that metadata on inlined and nullable schemas too.
 - UI source is under `ASF-ui/src` (Vue 2/Webpack/ESLint). Coordinate IPC-dependent UI changes and submodule gitlinks explicitly.
 - Edit only neutral source strings: `ArchiSteamFarm/Localization/Strings.resx` and plugin `Localization/Strings.resx`.
 - Do not hand-edit localized `.resx` variants or generated UI/wiki/localization output.
