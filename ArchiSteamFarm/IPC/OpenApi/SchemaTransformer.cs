@@ -27,6 +27,7 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
 using System.Threading;
@@ -113,10 +114,6 @@ internal sealed class SchemaTransformer : IOpenApiSchemaTransformer {
 			return;
 		}
 
-		if (enumType.IsDefined(typeof(FlagsAttribute), false)) {
-			schema.Format = "flags";
-		}
-
 		JsonObject definition = new();
 
 		foreach (object? enumValue in enumType.GetEnumValuesAsUnderlyingType()) {
@@ -160,6 +157,43 @@ internal sealed class SchemaTransformer : IOpenApiSchemaTransformer {
 		}
 
 		schema.AddExtension("x-definition", new JsonNodeExtension(definition));
+
+		// Flags enums accept any combination of their values, which a list of the values would reject
+		if (enumType.IsDefined(typeof(FlagsAttribute), false)) {
+			schema.Format = "flags";
+		} else {
+			ApplyEnumValues(schema, enumType, definition);
+		}
+	}
+
+	private static void ApplyEnumValues(OpenApiSchema schema, Type enumType, JsonObject definition) {
+		ArgumentNullException.ThrowIfNull(schema);
+		ArgumentNullException.ThrowIfNull(enumType);
+		ArgumentNullException.ThrowIfNull(definition);
+
+		// Describe integer enums with their values and format too, so that generic OpenAPI tools see an enum and not just an integer
+		if (schema.Type is not { } type || !type.HasFlag(JsonSchemaType.Integer) || schema.Enum is { Count: > 0 }) {
+			return;
+		}
+
+		List<JsonNode> values = new(definition.Count + 1);
+
+		foreach ((_, JsonNode? value) in definition) {
+			// Values that don't fit into a JSON number are written as strings, and an integer schema can't list them
+			if ((value == null) || (value.GetValueKind() != JsonValueKind.Number)) {
+				return;
+			}
+
+			values.Add(value.DeepClone());
+		}
+
+		// The schema of a nullable enum, when inlined, accepts null too
+		if (type.HasFlag(JsonSchemaType.Null)) {
+			values.Add(JsonNullSentinel.JsonNull);
+		}
+
+		schema.Enum = values;
+		schema.Format ??= GetIntegerFormat(Enum.GetUnderlyingType(enumType));
 	}
 
 	[UnconditionalSuppressMessage("AssemblyLoadTrimming", "IL2075", Justification = "OpenAPI only considers types already used by its JSON metadata")]
@@ -208,6 +242,17 @@ internal sealed class SchemaTransformer : IOpenApiSchemaTransformer {
 			MinLength = 1,
 			Pattern = signed ? "^-?[0-9]+$" : "^[0-9]+$",
 			Type = JsonSchemaType.String
+		};
+	}
+
+	private static string? GetIntegerFormat(Type underlyingType) {
+		ArgumentNullException.ThrowIfNull(underlyingType);
+
+		// OpenAPI integer formats are signed, so neither covers the whole range of unsigned 64-bit or native integers
+		return underlyingType switch {
+			_ when (underlyingType == typeof(sbyte)) || (underlyingType == typeof(byte)) || (underlyingType == typeof(short)) || (underlyingType == typeof(ushort)) || (underlyingType == typeof(int)) => "int32",
+			_ when (underlyingType == typeof(uint)) || (underlyingType == typeof(long)) => "int64",
+			_ => null
 		};
 	}
 
