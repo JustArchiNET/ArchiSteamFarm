@@ -81,6 +81,11 @@ internal sealed class SchemaTransformer : IOpenApiSchemaTransformer {
 			return;
 		}
 
+		// A null default is valid only where the schema accepts null. A non-nullable string doesn't, and neither does the shared schema of the object type of a nullable property, which the property only wraps with null.
+		if ((defaultValue == null) && schema.Type is { } type && !type.HasFlag(JsonSchemaType.Null)) {
+			return;
+		}
+
 		if (defaultValue is JsonObject { Count: 0 }) {
 			// OpenAPI.NET omits empty JsonObjects from Default, so add the keyword directly to preserve the empty object.
 			schema.Extensions ??= new Dictionary<string, IOpenApiExtension>(1, StringComparer.Ordinal);
