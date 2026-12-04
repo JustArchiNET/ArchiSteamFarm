@@ -637,7 +637,7 @@ internal sealed class RemoteCommunication : IAsyncDisposable, IDisposable {
 							if (diffRequestID != Guid.Empty) {
 								diffResponse = await Backend.PollResult(WebBrowser, Bot.SteamID, diffRequestID, cancellationToken).ConfigureAwait(false);
 							} else {
-								diffResponse = await Backend.AnnounceDiffForListing(WebBrowser, Bot.SteamID, inventoryAddedChanged, checksum, acceptedMatchableTypes, (uint) inventory.Count, matchEverything, tradeToken, previousInventoryState.Keys, previousChecksum, nickname, avatarHash, cancellationToken).ConfigureAwait(false);
+								diffResponse = await Backend.AnnounceDiffForListing(WebBrowser, Bot.SteamID, inventoryAddedChanged, checksum, acceptedMatchableTypes, (uint) inventory.Count, matchEverything, tradeToken, previousChecksum, previousInventoryState.Keys, nickname, avatarHash, cancellationToken).ConfigureAwait(false);
 							}
 
 							if (diffResponse == null) {

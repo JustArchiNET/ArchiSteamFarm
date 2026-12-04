@@ -44,7 +44,7 @@ internal sealed class AnnouncementDiffRequest : AnnouncementRequestBase {
 	[JsonRequired]
 	private ImmutableHashSet<ulong> RemovedAssetIDs { get; init; }
 
-	internal AnnouncementDiffRequest(Guid guid, ulong steamID, IReadOnlyCollection<AssetForListing> inventory, string inventoryChecksum, IReadOnlyCollection<EAssetType> matchableTypes, uint totalInventoryCount, bool matchEverything, byte maxTradeHoldDuration, string tradeToken, IReadOnlyCollection<ulong> removedAssetIDs, string previousInventoryChecksum, string? nickname = null, string? avatarHash = null) : base(guid, steamID, inventoryChecksum, matchableTypes, totalInventoryCount, matchEverything, maxTradeHoldDuration, tradeToken, nickname, avatarHash) {
+	internal AnnouncementDiffRequest(Guid guid, ulong steamID, IReadOnlyCollection<AssetForListing> inventory, string inventoryChecksum, IReadOnlyCollection<EAssetType> matchableTypes, uint totalInventoryCount, bool matchEverything, byte maxTradeHoldDuration, string tradeToken, string previousInventoryChecksum, IReadOnlyCollection<ulong> removedAssetIDs, string? nickname = null, string? avatarHash = null) : base(guid, steamID, inventoryChecksum, matchableTypes, totalInventoryCount, matchEverything, maxTradeHoldDuration, tradeToken, nickname, avatarHash) {
 		ArgumentOutOfRangeException.ThrowIfEqual(guid, Guid.Empty);
 
 		if ((steamID == 0) || !new SteamID(steamID).IsIndividualAccount) {
@@ -65,11 +65,11 @@ internal sealed class AnnouncementDiffRequest : AnnouncementRequestBase {
 			throw new ArgumentOutOfRangeException(nameof(tradeToken));
 		}
 
-		ArgumentNullException.ThrowIfNull(removedAssetIDs);
 		ArgumentException.ThrowIfNullOrEmpty(previousInventoryChecksum);
+		ArgumentNullException.ThrowIfNull(removedAssetIDs);
 
 		Inventory = [.. inventory];
-		RemovedAssetIDs = [.. removedAssetIDs];
 		PreviousInventoryChecksum = previousInventoryChecksum;
+		RemovedAssetIDs = [.. removedAssetIDs];
 	}
 }
