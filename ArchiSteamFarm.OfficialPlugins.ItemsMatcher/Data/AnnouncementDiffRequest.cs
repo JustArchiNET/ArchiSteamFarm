@@ -38,13 +38,13 @@ internal sealed class AnnouncementDiffRequest : AnnouncementRequestBase {
 
 	[JsonInclude]
 	[JsonRequired]
-	private ImmutableHashSet<AssetForListing> InventoryRemoved { get; init; }
+	private string PreviousInventoryChecksum { get; init; }
 
 	[JsonInclude]
 	[JsonRequired]
-	private string PreviousInventoryChecksum { get; init; }
+	private ImmutableHashSet<ulong> RemovedAssetIDs { get; init; }
 
-	internal AnnouncementDiffRequest(Guid guid, ulong steamID, IReadOnlyCollection<AssetForListing> inventory, string inventoryChecksum, IReadOnlyCollection<EAssetType> matchableTypes, uint totalInventoryCount, bool matchEverything, byte maxTradeHoldDuration, string tradeToken, IReadOnlyCollection<AssetForListing> inventoryRemoved, string previousInventoryChecksum, string? nickname = null, string? avatarHash = null) : base(guid, steamID, inventoryChecksum, matchableTypes, totalInventoryCount, matchEverything, maxTradeHoldDuration, tradeToken, nickname, avatarHash) {
+	internal AnnouncementDiffRequest(Guid guid, ulong steamID, IReadOnlyCollection<AssetForListing> inventory, string inventoryChecksum, IReadOnlyCollection<EAssetType> matchableTypes, uint totalInventoryCount, bool matchEverything, byte maxTradeHoldDuration, string tradeToken, IReadOnlyCollection<ulong> removedAssetIDs, string previousInventoryChecksum, string? nickname = null, string? avatarHash = null) : base(guid, steamID, inventoryChecksum, matchableTypes, totalInventoryCount, matchEverything, maxTradeHoldDuration, tradeToken, nickname, avatarHash) {
 		ArgumentOutOfRangeException.ThrowIfEqual(guid, Guid.Empty);
 
 		if ((steamID == 0) || !new SteamID(steamID).IsIndividualAccount) {
@@ -65,11 +65,11 @@ internal sealed class AnnouncementDiffRequest : AnnouncementRequestBase {
 			throw new ArgumentOutOfRangeException(nameof(tradeToken));
 		}
 
-		ArgumentNullException.ThrowIfNull(inventoryRemoved);
+		ArgumentNullException.ThrowIfNull(removedAssetIDs);
 		ArgumentException.ThrowIfNullOrEmpty(previousInventoryChecksum);
 
 		Inventory = [.. inventory];
-		InventoryRemoved = [.. inventoryRemoved];
+		RemovedAssetIDs = [.. removedAssetIDs];
 		PreviousInventoryChecksum = previousInventoryChecksum;
 	}
 }
