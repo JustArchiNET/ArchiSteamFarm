@@ -267,6 +267,22 @@ public sealed class MobileAuthenticator : IDisposable {
 		// In this case, we'll accept all pending confirmations one-by-one, synchronously (as Steam can't handle them in parallel)
 		// We totally ignore actual result returned by those calls, abort only if request timed out
 		foreach (Confirmation confirmation in confirmations) {
+			// time, confirmationHash pair are one-time use, wait 1 second to guarantee new values
+			// Don't re-use values from the failed multi request, as it may have partially succeeded
+			await Task.Delay(1000, cancellationToken).ConfigureAwait(false);
+
+			time = await GetSteamTime(cancellationToken).ConfigureAwait(false);
+			if (time == 0) {
+				throw new InvalidOperationException(nameof(time));
+			}
+
+			confirmationHash = GenerateConfirmationHash(time, "conf");
+			if (string.IsNullOrEmpty(confirmationHash)) {
+				Bot.ArchiLogger.LogNullError(confirmationHash);
+
+				return false;
+			}
+
 			bool? confirmationResult = await Bot.ArchiWebHandler.HandleConfirmation(deviceID, confirmationHash, time, confirmation.ID, confirmation.Nonce, accept, cancellationToken).ConfigureAwait(false);
 
 			if (!confirmationResult.HasValue) {
