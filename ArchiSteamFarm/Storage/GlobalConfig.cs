@@ -152,6 +152,9 @@ public sealed class GlobalConfig {
 	[PublicAPI]
 	public static readonly ImmutableHashSet<string> DefaultPluginsUpdateList = [];
 
+	[PublicAPI]
+	public static readonly ImmutableHashSet<ushort> DefaultSteamAllowedPorts = [];
+
 	[JsonIgnore]
 	[PublicAPI]
 	public WebProxy? WebProxy {
@@ -301,6 +304,11 @@ public sealed class GlobalConfig {
 
 	[JsonInclude]
 	public bool ShutdownIfPossible { get; init; } = DefaultShutdownIfPossible;
+
+	[JsonDisallowNull]
+	[JsonInclude]
+	[SwaggerItemsMinMax(MinimumUint = 1, MaximumUint = ushort.MaxValue)]
+	public ImmutableHashSet<ushort> SteamAllowedPorts { get; init; } = DefaultSteamAllowedPorts;
 
 	[JsonInclude]
 	[MaxLength(SteamChatMessage.MaxMessagePrefixBytes / SteamChatMessage.ReservedEscapeMessageBytes)]
@@ -453,6 +461,9 @@ public sealed class GlobalConfig {
 	public bool ShouldSerializeShutdownIfPossible() => !Saving || (ShutdownIfPossible != DefaultShutdownIfPossible);
 
 	[UsedImplicitly]
+	public bool ShouldSerializeSteamAllowedPorts() => !Saving || ((SteamAllowedPorts != DefaultSteamAllowedPorts) && !SteamAllowedPorts.SetEquals(DefaultSteamAllowedPorts));
+
+	[UsedImplicitly]
 	public bool ShouldSerializeSteamMessagePrefix() => !Saving || (SteamMessagePrefix != DefaultSteamMessagePrefix);
 
 	[UsedImplicitly]
@@ -521,6 +532,10 @@ public sealed class GlobalConfig {
 
 		if (!Enum.IsDefined(PluginsUpdateMode)) {
 			return (false, Strings.FormatErrorConfigPropertyInvalid(nameof(PluginsUpdateMode), PluginsUpdateMode));
+		}
+
+		if (SteamAllowedPorts.Contains(0)) {
+			return (false, Strings.FormatErrorConfigPropertyInvalid(nameof(SteamAllowedPorts), 0));
 		}
 
 		if (!string.IsNullOrEmpty(SteamMessagePrefix) && !SteamChatMessage.IsValidPrefix(SteamMessagePrefix)) {

@@ -23,11 +23,14 @@
 
 using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using ArchiSteamFarm.Collections;
+using ArchiSteamFarm.Core;
 using ArchiSteamFarm.Helpers.Json;
+using ArchiSteamFarm.Storage;
 using JetBrains.Annotations;
 using SteamKit2.Discovery;
 
@@ -41,7 +44,11 @@ internal sealed class InMemoryServerListProvider : IServerListProvider {
 	[JsonInclude]
 	private ConcurrentList<ServerRecordEndPoint> ServerRecords { get; init; } = [];
 
-	public Task<IEnumerable<ServerRecord>> FetchServerListAsync() => Task.FromResult(ServerRecords.Where(static server => !string.IsNullOrEmpty(server.Host) && server is { Port: > 0, ProtocolTypes: > 0 }).Select(static server => ServerRecord.CreateServer(server.Host, server.Port, server.ProtocolTypes)));
+	public Task<IEnumerable<ServerRecord>> FetchServerListAsync() {
+		ImmutableHashSet<ushort> allowedPorts = ASF.GlobalConfig?.SteamAllowedPorts ?? GlobalConfig.DefaultSteamAllowedPorts;
+
+		return Task.FromResult(ServerRecords.Where(server => !string.IsNullOrEmpty(server.Host) && server is { Port: > 0, ProtocolTypes: > 0 } && (allowedPorts.IsEmpty || allowedPorts.Contains(server.Port))).Select(static server => ServerRecord.CreateServer(server.Host, server.Port, server.ProtocolTypes)));
+	}
 
 	public Task UpdateServerListAsync(IEnumerable<ServerRecord> endpoints) {
 		ArgumentNullException.ThrowIfNull(endpoints);
