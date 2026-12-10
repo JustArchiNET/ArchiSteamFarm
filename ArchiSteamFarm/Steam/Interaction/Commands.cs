@@ -250,7 +250,7 @@ public sealed class Commands {
 					case "LOOT^" when args.Length > 2:
 						return await ResponseAdvancedLoot(access, args[1], args[2], cancellationToken).ConfigureAwait(false);
 					case "LOOT&" when args.Length > 4:
-						return await ResponseAdvancedLootByAssetRarity(access, args[1], args[2], args[3], Utilities.GetArgsAsText(args, 4, ","), cancellationToken: cancellationToken).ConfigureAwait(false);
+						return await ResponseAdvancedLootByAssetRarity(access, args[1], args[2], args[3], Utilities.GetArgsAsText(args, 4, ","), steamID, cancellationToken).ConfigureAwait(false);
 					case "LOOT&" when args.Length > 3:
 						return await ResponseAdvancedLootByAssetRarity(access, args[1], args[2], args[3], cancellationToken).ConfigureAwait(false);
 					case "LOOT@" when args.Length > 2:

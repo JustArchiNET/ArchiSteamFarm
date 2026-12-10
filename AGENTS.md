@@ -66,6 +66,7 @@ npm run-script deploy --prefix ASF-ui
 
 - Preserve tabs, file-scoped namespaces, `.editorconfig` naming, Apache 2.0 file headers, and final newlines.
 - Keep nullable annotations accurate; guard public/internal inputs consistently. Preserve cancellation tokens and use `ConfigureAwait(false)`.
+- Multi-bot command dispatchers must pass the caller Steam ID into `Commands.GetProxyAccess()` for every selected target bot; local-bot overloads do not proxy access.
 - Use existing NLog/`ArchiLogger`, serialization, collection, Steam, IPC, and plugin abstractions; avoid `.Result`, `.Wait()`, and ad-hoc logging.
 - Validate enums and use the established argument/null/invalid-operation exceptions.
 - Release treats warnings as errors. Do not suppress analyzers unless justified; account for trimming and single-file/native variants.
