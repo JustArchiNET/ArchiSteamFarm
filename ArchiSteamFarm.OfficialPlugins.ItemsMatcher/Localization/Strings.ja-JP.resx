@@ -61,7 +61,7 @@
 		</value>
   </resheader>
   <data name="ActivelyMatchingItemsRound" xml:space="preserve">
-		<value>すべてのうち、{0} セットにマッチしたためこのラウンドを終了します。</value>
+		<value>今回のラウンドでは、合計 {0}セットのマッチングが完了しました。</value>
 		<comment>{0} will be replaced by number of sets traded</comment>
 	</data>
   <data name="ListingAnnouncing" xml:space="preserve">

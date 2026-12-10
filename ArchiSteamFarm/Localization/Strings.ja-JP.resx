@@ -81,7 +81,9 @@
 		<comment>{0} will be replaced by version number</comment>
 	</data>
 	<data name="ErrorEarlyFatalExceptionPrint" xml:space="preserve">
-		<value>例外: {0} () {1} StackTrace: {2}</value>
+		<value>例外: {0}() {1}
+スタックトレース:
+{2}</value>
 		<comment>{0} will be replaced by function name, {1} will be replaced by exception message, {2} will be replaced by entire stack trace. Please note that this string should include newlines for formatting.</comment>
 	</data>
 	<data name="ErrorExitingWithNonZeroErrorCode" xml:space="preserve">
@@ -89,22 +91,22 @@
 		<comment>{0} will be replaced by error code (number)</comment>
 	</data>
 	<data name="ErrorFailingRequest" xml:space="preserve">
-		<value>要求が失敗: {0}</value>
+		<value>失敗したリクエスト: {0}</value>
 		<comment>{0} will be replaced by URL of the request</comment>
 	</data>
 	<data name="ErrorGlobalConfigNotLoaded" xml:space="preserve">
-		<value>グローバル設定がロードできませんでした。{0} が存在し、有効であるかどうか確認してください！不明な点があれば、wikiのセッティングガイドを参照してください。</value>
+		<value>グローバル設定を読み込めませんでした。{0} が存在し、有効であることを確認してください！対処方法が分からない場合は、Wiki の「セットアップ」ガイドに従ってください。</value>
 		<comment>{0} will be replaced by file's path</comment>
 	</data>
 	<data name="ErrorIsInvalid" xml:space="preserve">
-		<value>{0} は無効です！</value>
+		<value>{0} が無効です！</value>
 		<comment>{0} will be replaced by object's name</comment>
 	</data>
 	<data name="ErrorNoBotsDefined" xml:space="preserve">
 		<value>Bot が定義されていません。ASFの設定を忘れましたか？わからなければ、wikiの「設定」ガイドに従ってください。</value>
 	</data>
 	<data name="ErrorObjectIsNull" xml:space="preserve">
-		<value>{0} は空(null) です！</value>
+		<value>{0} が null です！</value>
 		<comment>{0} will be replaced by object's name</comment>
 	</data>
 	<data name="ErrorParsingObject" xml:space="preserve">
@@ -112,26 +114,26 @@
 		<comment>{0} will be replaced by object's name</comment>
 	</data>
 	<data name="ErrorRequestFailedTooManyTimes" xml:space="preserve">
-		<value>要求を {0} 回試行し、失敗しました！</value>
+		<value>{0}回試行しましたが、リクエストに失敗しました！</value>
 		<comment>{0} will be replaced by maximum number of tries</comment>
 	</data>
 	<data name="ErrorUpdateCheckFailed" xml:space="preserve">
-		<value>最新のバージョンを確認できませんでした！</value>
+		<value>最新バージョンを確認できませんでした！</value>
 	</data>
 	<data name="ErrorUpdateNoAssetForThisVersion" xml:space="preserve">
-		<value>現在実行中のバージョンに関するアセットが無いため、更新を続行できませんでした！そのバージョンへの自動更新は不可能です。</value>
+		<value>現在実行中のバージョンに対応する配布ファイルがないため、更新を続行できませんでした！そのバージョンへの自動更新はできません。</value>
 	</data>
 	<data name="ErrorUpdateNoAssets" xml:space="preserve">
-		<value>そのバージョンにはアセットが含まれていないため、更新を続行できませんでした！</value>
+		<value>そのバージョンには配布ファイルが含まれていないため、更新を続行できませんでした！</value>
 	</data>
 	<data name="ErrorUserInputRunningInHeadlessMode" xml:space="preserve">
-		<value>ユーザー入力のリクエストを受け取りましたが、プロセスは headless モードで実行されています！</value>
+		<value>ユーザー入力の要求を受け取りましたが、プロセスはヘッドレスモードで動作しています！</value>
 	</data>
 	<data name="Exiting" xml:space="preserve">
 		<value>終了中...</value>
 	</data>
 	<data name="WarningFailed" xml:space="preserve">
-		<value>失敗！</value>
+		<value>失敗しました！</value>
 	</data>
 	<data name="GlobalConfigChanged" xml:space="preserve">
 		<value>グローバル設定ファイルが変更されました！</value>
@@ -140,7 +142,7 @@
 		<value>グローバル設定ファイルが削除されました！</value>
 	</data>
 	<data name="IgnoringTrade" xml:space="preserve">
-		<value>トレードを無視: {0}</value>
+		<value>トレードを無視しています: {0}</value>
 		<comment>{0} will be replaced by trade number</comment>
 	</data>
 	<data name="LoggingIn" xml:space="preserve">
@@ -148,39 +150,39 @@
 		<comment>{0} will be replaced by service's name</comment>
 	</data>
 	<data name="NoBotsAreRunning" xml:space="preserve">
-		<value>bot が実行されていません。終了しています...</value>
+		<value>動作中のボットがないため、終了します…</value>
 	</data>
 	<data name="RefreshingOurSession" xml:space="preserve">
-		<value>セッションを更新！</value>
+		<value>セッションを更新しています！</value>
 	</data>
 	<data name="RejectingTrade" xml:space="preserve">
-		<value>トレードを拒否: {0}</value>
+		<value>トレードを拒否中: {0}</value>
 		<comment>{0} will be replaced by trade number</comment>
 	</data>
 	<data name="Restarting" xml:space="preserve">
 		<value>再起動中...</value>
 	</data>
 	<data name="Starting" xml:space="preserve">
-		<value>開始中...</value>
+		<value>起動中…</value>
 	</data>
 	<data name="Success" xml:space="preserve">
-		<value>成功！</value>
+		<value>成功しました！</value>
 	</data>
 	<data name="UnlockingParentalAccount" xml:space="preserve">
-		<value>親アカウントのロックを解除しています...</value>
+		<value>アカウントのペアレンタルロックを解除中…</value>
 	</data>
 	<data name="UpdateCheckingNewVersion" xml:space="preserve">
-		<value>新しいバージョンをチェックしています...</value>
+		<value>新しいバージョンを確認中…</value>
 	</data>
 	<data name="UpdateDownloadingNewVersion" xml:space="preserve">
-		<value>新しいバージョンをダウンロードしています： {0} ({1} MB) ... 待っている間、作者への寄付をご検討ください！ :)</value>
+		<value>新しいバージョンをダウンロード中: {0} ({1} MB)… お待ちの間に、開発活動を評価していただけるなら、寄付をご検討ください！ :)</value>
 		<comment>{0} will be replaced by version string, {1} will be replaced by update size (in megabytes)</comment>
 	</data>
 	<data name="UpdateFinished" xml:space="preserve">
-		<value>アップデート完了！</value>
+		<value>更新処理が完了しました！</value>
 	</data>
 	<data name="UpdateNewVersionAvailable" xml:space="preserve">
-		<value>新しい ASF のバージョンが利用可能です！更新をご検討ください！</value>
+		<value>ASF の新しいバージョンが利用可能です！更新をご検討ください！</value>
 	</data>
 	<data name="UpdateVersionInfo" xml:space="preserve">
 		<value>現在のバージョン: {0} | 最新バージョン: {1}</value>
@@ -191,19 +193,19 @@
 		<comment>Please note that this translation should end with space</comment>
 	</data>
 	<data name="UserInputQrCodeLogin" xml:space="preserve">
-		<value>SteamモバイルアプリでQRコードをスキャンしてログインし、認証情報を使ってログインするには、Yと入力します。 </value>
+		<value>Steam モバイルアプリで QR コードをスキャンしてログインする場合は Y、認証情報を使用してログインする場合は N を入力してください： </value>
 		<comment>Please note that this translation should end with space</comment>
 	</data>
 	<data name="QrCodeLoginUrl" xml:space="preserve">
-		<value>SteamモバイルアプリでこのQRコードをスキャンしてください（Steamが更新されると新しいQRコードが印刷されます）： {0}</value>
+		<value>Steam モバイルアプリでこの QR コードをスキャンしてください (Steam が QR コードを更新すると、新しいコードが表示されます): {0}</value>
 		<comment>{0} will be replaced by the Steam QR challenge URL</comment>
 	</data>
 	<data name="ErrorQrCodeLoginAccountMismatch" xml:space="preserve">
-		<value>{0}として認証されたQRコードログインは、設定されたSteamログインと一致しません： {1}。 Botの設定でSteamLoginと同じSteamアカウントでスキャンしてください スキャンしたアカウントを使用したい場合は、SteamLoginを設定から削除してください。</value>
+		<value>QR コードによるログインで {0} として認証されましたが、設定されている Steam ログイン名と一致しません: {1}。ボット設定の SteamLogin と同じ Steam アカウントでスキャンするか、スキャンしたアカウントを使用したい場合は設定から SteamLogin を削除してください。</value>
 		<comment>{0} will be replaced by authenticated account name, {1} will be replaced by configured Steam login</comment>
 	</data>
 	<data name="UserInputSteam2FA" xml:space="preserve">
-		<value>Steam 認証アプリの二次認証コードを入力してください: </value>
+		<value>Steam 認証アプリの2要素認証コードを入力してください： </value>
 		<comment>Please note that this translation should end with space</comment>
 	</data>
 	<data name="UserInputSteamGuard" xml:space="preserve">
@@ -211,32 +213,32 @@
 		<comment>Please note that this translation should end with space</comment>
 	</data>
 	<data name="UserInputSteamLogin" xml:space="preserve">
-		<value>あなたの Steam アカウント名を入力してください: </value>
+		<value>Steam のログイン名を入力してください： </value>
 		<comment>Please note that this translation should end with space</comment>
 	</data>
 	<data name="UserInputSteamParentalCode" xml:space="preserve">
-		<value>Steam parental code を入力してください: </value>
+		<value>Steam のペアレンタルコードを入力してください： </value>
 		<comment>Please note that this translation should end with space</comment>
 	</data>
 	<data name="UserInputSteamPassword" xml:space="preserve">
-		<value>あなたの Steam パスワードを入力してください: </value>
+		<value>Steam のパスワードを入力してください： </value>
 		<comment>Please note that this translation should end with space</comment>
 	</data>
 	<data name="WarningUnknownValuePleaseReport" xml:space="preserve">
-		<value>{0} に不明な値を受信しました。この問題を報告してください: {1}</value>
+		<value>{0} の不明な値を受信しました。報告してください: {1}</value>
 		<comment>{0} will be replaced by object's name, {1} will be replaced by value for that object</comment>
 	</data>
 	<data name="IPCReady" xml:space="preserve">
-		<value>IPC サーバーの準備ができました！</value>
+		<value>IPC サーバーの準備が完了しました！</value>
 	</data>
 	<data name="IPCStarting" xml:space="preserve">
-		<value>IPC サーバーを起動しています...</value>
+		<value>IPC サーバーを起動中…</value>
 	</data>
 	<data name="BotAlreadyStopped" xml:space="preserve">
-		<value>この bot は既に停止しています！</value>
+		<value>このボットはすでに停止しています！</value>
 	</data>
 	<data name="BotNotFound" xml:space="preserve">
-		<value>{0} という名前の bot を見つけられませんでした！</value>
+		<value>{0} という名前のボットが見つかりませんでした！</value>
 		<comment>{0} will be replaced by bot's name query (string)</comment>
 	</data>
 	<data name="BotStatusOverview" xml:space="preserve">
@@ -244,189 +246,189 @@
 		<comment>{0} will be replaced by number of active bots, {1} will be replaced by total number of bots, {2} will be replaced by total number of games left to farm, {3} will be replaced by total number of cards left to farm</comment>
 	</data>
 	<data name="BotStatusIdling" xml:space="preserve">
-		<value>Botはファーミングしています: {0} ({1}, 残りカード{2} つ) 合計{3} つのゲーム({4} つのカード) が残っています(あと~{5})</value>
+		<value>ボットはカード収集中です: {0} ({1}, 残りカード {2} 枚)、収集対象は残り合計 {3} 本のゲーム ({4} 枚のカード) です (残り約 {5})。</value>
 		<comment>{0} will be replaced by game's ID (number), {1} will be replaced by game's name, {2} will be replaced by number of cards left to farm, {3} will be replaced by total number of games to farm, {4} will be replaced by total number of cards to farm, {5} will be replaced by translated TimeSpan string (such as "1 day, 5 hours and 30 minutes")</comment>
 	</data>
 	<data name="BotStatusIdlingList" xml:space="preserve">
-		<value>Botはファーミングしています: {0} 合計{1} つのゲーム({2} つのカード) が残っています(あと~{3})</value>
+		<value>ボットはカード収集中です: {0}、収集対象は残り合計 {1} 本のゲーム ({2} 枚のカード) です (残り約 {3})。</value>
 		<comment>{0} will be replaced by list of the games (IDs, numbers), {1} will be replaced by total number of games to farm, {2} will be replaced by total number of cards to farm, {3} will be replaced by translated TimeSpan string (such as "1 day, 5 hours and 30 minutes")</comment>
 	</data>
 	<data name="CheckingFirstBadgePage" xml:space="preserve">
-		<value>最初のバッジのページを確認しています...</value>
+		<value>最初のバッジページを確認中…</value>
 	</data>
 	<data name="CheckingOtherBadgePages" xml:space="preserve">
-		<value>他のバッジのページを確認しています...</value>
+		<value>その他のバッジページを確認中…</value>
 	</data>
 	<data name="ChosenFarmingAlgorithm" xml:space="preserve">
-		<value>選択されたファーミングアルゴリズム: {0}</value>
+		<value>選択されたカード収集アルゴリズム: {0}</value>
 		<comment>{0} will be replaced by the name of chosen farming algorithm</comment>
 	</data>
 	<data name="Done" xml:space="preserve">
-		<value>完了！</value>
+		<value>完了しました！</value>
 	</data>
 	<data name="GamesToIdle" xml:space="preserve">
 		<value>合計 {0} 個のゲーム ({1} 枚のカード) をファーミングできます (残り ～{2})</value>
 		<comment>{0} will be replaced by number of games, {1} will be replaced by number of cards, {2} will be replaced by translated TimeSpan string (such as "1 day, 5 hours and 30 minutes")</comment>
 	</data>
 	<data name="IdlingFinished" xml:space="preserve">
-		<value>ファーミングが終了しました！</value>
+		<value>カード収集が終了しました！</value>
 	</data>
 	<data name="IdlingFinishedForGame" xml:space="preserve">
-		<value>ファーミングを完了: {0} ({1}) プレイ時間は{2}！</value>
+		<value>カード収集が完了しました: {0} ({1})、プレイ時間は {2} でした！</value>
 		<comment>{0} will be replaced by game's ID (number), {1} will be replaced by game's name, {2} will be replaced by translated TimeSpan string (such as "1 day, 5 hours and 30 minutes")</comment>
 	</data>
 	<data name="IdlingFinishedForGames" xml:space="preserve">
-		<value>ゲームのファーミングを完了: {0}</value>
+		<value>カード収集が完了したゲーム: {0}</value>
 		<comment>{0} will be replaced by list of the games (IDs, numbers), separated by a comma</comment>
 	</data>
 	<data name="IdlingStatusForGame" xml:space="preserve">
-		<value>{0} ({1}) のファーミング状態: 残りカード {2} 枚</value>
+		<value>{0} ({1}) のカード収集状況: 残りカード {2} 枚</value>
 		<comment>{0} will be replaced by game's ID (number), {1} will be replaced by game's name, {2} will be replaced by number of cards left to farm</comment>
 	</data>
 	<data name="IdlingStopped" xml:space="preserve">
-		<value>ファーミング停止！</value>
+		<value>カード収集が停止しました！</value>
 	</data>
 	<data name="IgnoredPermanentPauseEnabled" xml:space="preserve">
-		<value>永続的一時停止が有効なため、このリクエストを無視します！</value>
+		<value>無期限の一時停止が有効になっているため、このリクエストを無視します！</value>
 	</data>
 	<data name="NothingToIdle" xml:space="preserve">
 		<value>このアカウントにはファームするものがありません！</value>
 	</data>
 	<data name="NowIdling" xml:space="preserve">
-		<value>ファーミング中: {0} ({1})</value>
+		<value>カード収集中: {0} ({1})</value>
 		<comment>{0} will be replaced by game's ID (number), {1} will be replaced by game's name</comment>
 	</data>
 	<data name="NowIdlingList" xml:space="preserve">
-		<value>ファーミング中: {0}</value>
+		<value>カード収集中: {0}</value>
 		<comment>{0} will be replaced by list of the games (IDs, numbers), separated by a comma</comment>
 	</data>
 	<data name="PlayingNotAvailable" xml:space="preserve">
-		<value>現在プレイできません。後で再試行します！</value>
+		<value>現在ゲームをプレイできません。後でもう一度試行します！</value>
 	</data>
 	<data name="StillIdling" xml:space="preserve">
-		<value>ファーミングを継続中: {0} ({1})</value>
+		<value>カード収集を継続中: {0} ({1})</value>
 		<comment>{0} will be replaced by game's ID (number), {1} will be replaced by game's name</comment>
 	</data>
 	<data name="StillIdlingList" xml:space="preserve">
-		<value>ファーミングを継続中: {0}</value>
+		<value>カード収集を継続中: {0}</value>
 		<comment>{0} will be replaced by list of the games (IDs, numbers), separated by a comma</comment>
 	</data>
 	<data name="StoppedIdling" xml:space="preserve">
-		<value>ファーミングを停止: {0} ({1})</value>
+		<value>カード収集を停止しました: {0} ({1})</value>
 		<comment>{0} will be replaced by game's ID (number), {1} will be replaced by game's name</comment>
 	</data>
 	<data name="StoppedIdlingList" xml:space="preserve">
-		<value>ファーミングを停止: {0}</value>
+		<value>カード収集を停止しました: {0}</value>
 		<comment>{0} will be replaced by list of the games (IDs, numbers), separated by a comma</comment>
 	</data>
 	<data name="UnknownCommand" xml:space="preserve">
 		<value>不明なコマンドです！</value>
 	</data>
 	<data name="WarningCouldNotCheckBadges" xml:space="preserve">
-		<value>バッジの情報を取得できませんでした。後で再試行します！</value>
+		<value>バッジ情報を取得できませんでした。後でもう一度試行します！</value>
 	</data>
 	<data name="WarningCouldNotCheckCardsStatus" xml:space="preserve">
-		<value>カードの状態を確認できませんでした: {0} ({1}) 後で再試行します！</value>
+		<value>カード収集状況を確認できませんでした: {0} ({1})、後でもう一度試行します！</value>
 		<comment>{0} will be replaced by game's ID (number), {1} will be replaced by game's name</comment>
 	</data>
 	<data name="BotAcceptingGift" xml:space="preserve">
-		<value>ギフトを受領: {0}...</value>
+		<value>ギフトを受け取り中: {0}…</value>
 		<comment>{0} will be replaced by giftID (number)</comment>
 	</data>
 	<data name="BotAccountLimited" xml:space="preserve">
-		<value>このアカウントは制限されています。解除されるまでファーミングは利用できません！</value>
+		<value>このアカウントは制限されています。制限が解除されるまでカード収集は利用できません！</value>
 	</data>
 	<data name="BotAddLicense" xml:space="preserve">
-		<value>ID: {0} | 状態: {1}</value>
+		<value>ID: {0} | ステータス: {1}</value>
 		<comment>{0} will be replaced by game's ID (number), {1} will be replaced by status string</comment>
 	</data>
 	<data name="BotAddLicenseNoItems" xml:space="preserve">
-		<value>アプリやパッケージが許可されていません</value>
+		<value>アプリやパッケージは付与されませんでした</value>
 		<comment>Used in place of the list of granted IDs when Steam reports no granted apps or packages. This does not indicate why no grants were reported.</comment>
 	</data>
 	<data name="BotAddLicenseWithItems" xml:space="preserve">
-		<value>ID: {0} |状態: {1} |項目: {2}</value>
+		<value>ID: {0} | ステータス: {1} | アイテム: {2}</value>
 		<comment>{0} will be replaced by game's ID (number), {1} will be replaced by status string, {2} will be replaced by list of granted IDs (numbers), separated by a comma, or a localized message indicating that no apps or packages were granted</comment>
 	</data>
 	<data name="BotAlreadyRunning" xml:space="preserve">
-		<value>その bot は既に実行されています！</value>
+		<value>このボットはすでに動作しています！</value>
 	</data>
 	<data name="BotAuthenticatorConverting" xml:space="preserve">
-		<value>.maFileをASFフォーマットに変換しています...</value>
+		<value>.maFile を ASF 形式に変換中…</value>
 	</data>
 	<data name="BotAuthenticatorImportFinished" xml:space="preserve">
-		<value>モバイル認証のインポートを完了しました！</value>
+		<value>モバイル認証システムのインポートが正常に完了しました！</value>
 	</data>
 	<data name="BotAuthenticatorToken" xml:space="preserve">
-		<value>二次認証トークン: {0}</value>
+		<value>2要素認証トークン: {0}</value>
 		<comment>{0} will be replaced by generated 2FA token (string)</comment>
 	</data>
 	<data name="BotAutomaticIdlingNowPaused" xml:space="preserve">
-		<value>自動ファーミングを一時停止しました！</value>
+		<value>自動カード収集を一時停止しました！</value>
 	</data>
 	<data name="BotAutomaticIdlingNowResumed" xml:space="preserve">
-		<value>自動ファーミングを再開しました！</value>
+		<value>自動カード収集を再開しました！</value>
 	</data>
 	<data name="BotAutomaticIdlingPausedAlready" xml:space="preserve">
-		<value>自動ファーミングは既に一時停止されています！</value>
+		<value>自動カード収集はすでに一時停止されています！</value>
 	</data>
 	<data name="BotAutomaticIdlingResumedAlready" xml:space="preserve">
-		<value>自動ファーミングは既に再開されています！</value>
+		<value>自動カード収集はすでに再開されています！</value>
 	</data>
 	<data name="BotConnected" xml:space="preserve">
 		<value>Steam に接続しました！</value>
 	</data>
 	<data name="BotDisconnected" xml:space="preserve">
-		<value>Steam から切断しました！</value>
+		<value>Steam から切断されました！</value>
 	</data>
 	<data name="BotDisconnecting" xml:space="preserve">
 		<value>切断中...</value>
 	</data>
 	<data name="BotInstanceNotStartingBecauseDisabled" xml:space="preserve">
-		<value>設定ファイル内で無効化されているため、この bot のインスタンスを起動しません！</value>
+		<value>設定ファイルで無効になっているため、このボットインスタンスを起動しません！</value>
 	</data>
 	<data name="BotInvalidAuthenticatorDuringLogin" xml:space="preserve">
-		<value>TwoFactorCodeMismatch エラーを {0} 回受信しました。二次認証資格が有効でないか、時刻が同期されていません。中断します！</value>
+		<value>TwoFactorCodeMismatch エラーコードを {0}回連続で受信しました。2要素認証の認証情報が無効になっているか、システム時刻が同期されていないため、処理を中止します！</value>
 		<comment>{0} will be replaced by maximum allowed number of failed 2FA attempts</comment>
 	</data>
 	<data name="BotLoggedOff" xml:space="preserve">
-		<value>Steam からログオフ: {0}</value>
+		<value>Steam からログアウトしました: {0}</value>
 		<comment>{0} will be replaced by logging off reason (string)</comment>
 	</data>
 	<data name="BotLoggedOn" xml:space="preserve">
-		<value>{0} へのログインに成功しました。</value>
+		<value>{0} として正常にログインしました。</value>
 		<comment>{0} will be replaced by steam ID (number)</comment>
 	</data>
 	<data name="BotLoggingIn" xml:space="preserve">
 		<value>ログイン中...</value>
 	</data>
 	<data name="BotLogonSessionReplaced" xml:space="preserve">
-		<value>このアカウントは別の ASF インスタンスで使用されているようです。未定義の挙動のため、実行し続けることができません！</value>
+		<value>このアカウントは別の ASF インスタンスで使用されているようです。これは未定義の動作となるため、実行を継続しません！</value>
 	</data>
 	<data name="BotLootingFailed" xml:space="preserve">
-		<value>トレードのオファーに失敗しました！</value>
+		<value>トレードオファーの送信に失敗しました！</value>
 	</data>
 	<data name="BotLootingMasterNotDefined" xml:space="preserve">
-		<value>Master 権限に定義されている bot がないため、トレードは送信できません！</value>
+		<value>Master 権限を持つユーザーが設定されていないため、トレードオファーを送信できませんでした！</value>
 	</data>
 	<data name="BotLootingSuccess" xml:space="preserve">
-		<value>トレードオファーを正常に送信しました！</value>
+		<value>トレードオファーが正常に送信されました！</value>
 	</data>
 	<data name="BotSendingTradeToYourself" xml:space="preserve">
 		<value>自分自身にトレードを送信することはできません！</value>
 	</data>
 	<data name="BotNoASFAuthenticator" xml:space="preserve">
-		<value>その bot は ASF 二次認証が有効ではありません！認証システムを ASF 二次認証としてインポートするのを忘れていませんか？</value>
+		<value>このボットでは ASF の2要素認証が有効になっていません！認証システムを ASF の2要素認証としてインポートし忘れていませんか？</value>
 	</data>
 	<data name="BotNotConnected" xml:space="preserve">
-		<value>この bot のインスタンスは接続されていません！</value>
+		<value>このボットインスタンスは接続されていません！</value>
 	</data>
 	<data name="BotNotOwnedYet" xml:space="preserve">
-		<value>所有していない: {0}</value>
+		<value>未所有: {0}</value>
 		<comment>{0} will be replaced by query (string)</comment>
 	</data>
 	<data name="BotOwnedAlreadyWithName" xml:space="preserve">
-		<value>所有している: {0} | {1}</value>
+		<value>所有済み: {0} | {1}</value>
 		<comment>{0} will be replaced by game's ID (number), {1} will be replaced by game's name</comment>
 	</data>
 	<data name="BotPointsBalance" xml:space="preserve">
@@ -434,47 +436,47 @@
 		<comment>{0} will be replaced by the points balance value (integer)</comment>
 	</data>
 	<data name="BotRateLimitExceeded" xml:space="preserve">
-		<value>回数制限を超過しました。{0} のクールダウン後に再試行します。</value>
+		<value>レート制限を超過しました。{0}の待機時間が経過した後に再試行します…</value>
 		<comment>{0} will be replaced by translated TimeSpan string (such as "25 minutes")</comment>
 	</data>
 	<data name="BotReconnecting" xml:space="preserve">
 		<value>再接続中...</value>
 	</data>
 	<data name="BotRedeem" xml:space="preserve">
-		<value>キー: {0} | 状態: {1}</value>
+		<value>キー: {0} | ステータス: {1}</value>
 		<comment>{0} will be replaced by cd-key (string), {1} will be replaced by status string</comment>
 	</data>
 	<data name="BotRedeemWithItems" xml:space="preserve">
-		<value>キー: {0} |状態: {1} |項目: {2}</value>
+		<value>キー: {0} | ステータス: {1} | アイテム: {2}</value>
 		<comment>{0} will be replaced by cd-key (string), {1} will be replaced by status string, {2} will be replaced by list of key-value pairs, separated by a comma</comment>
 	</data>
 	<data name="BotRemovedExpiredLoginKey" xml:space="preserve">
 		<value>期限切れのログインキーを削除しました！</value>
 	</data>
 	<data name="BotStatusNotIdling" xml:space="preserve">
-		<value>Botは何もファーミングしていません。</value>
+		<value>ボットはカード収集を行っていません。</value>
 	</data>
 	<data name="BotStatusLimited" xml:space="preserve">
-		<value>Botが制限中のため、ファーミングでカードを得ることができません。</value>
+		<value>ボットは制限されているため、カード収集でカードを獲得できません。</value>
 	</data>
 	<data name="BotStatusConnecting" xml:space="preserve">
-		<value>bot は Steam Network に接続しています。</value>
+		<value>ボットは Steam ネットワークに接続中です。</value>
 	</data>
 	<data name="BotStatusNotRunning" xml:space="preserve">
-		<value>bot は実行されていません。</value>
+		<value>ボットは動作していません。</value>
 	</data>
 	<data name="BotStatusPaused" xml:space="preserve">
-		<value>bot は停止中か、マニュアルモードで実行中です。</value>
+		<value>ボットは一時停止中、または手動モードで動作しています。</value>
 	</data>
 	<data name="BotStatusPlayingNotAvailable" xml:space="preserve">
-		<value>bot は現在使用されています。</value>
+		<value>ボットは現在使用中です。</value>
 	</data>
 	<data name="BotUnableToLogin" xml:space="preserve">
 		<value>Steam にログインできませんでした: {0}/{1}</value>
 		<comment>{0} will be replaced by failure reason (string), {1} will be replaced by extended failure reason (string)</comment>
 	</data>
 	<data name="ErrorIsEmpty" xml:space="preserve">
-		<value>{0} は空です！</value>
+		<value>{0} が空です！</value>
 		<comment>{0} will be replaced by object's name</comment>
 	</data>
 	<data name="UnusedKeys" xml:space="preserve">
@@ -482,33 +484,33 @@
 		<comment>{0} will be replaced by list of cd-keys (strings), separated by a comma</comment>
 	</data>
 	<data name="WarningFailedWithError" xml:space="preserve">
-		<value>エラーのため失敗しました: {0}</value>
+		<value>エラーにより失敗しました: {0}</value>
 		<comment>{0} will be replaced by failure reason (string)</comment>
 	</data>
 	<data name="BotConnectionLost" xml:space="preserve">
-		<value>Steam Network への接続が失われました。再接続しています...</value>
+		<value>Steam ネットワークとの接続が失われました。再接続中…</value>
 	</data>
 	<data name="BotAccountFree" xml:space="preserve">
-		<value>アカウントは現在無料です：農業プロセスが利用可能です！</value>
+		<value>アカウントは現在使用されていません：カード収集を開始できます！</value>
 	</data>
 	<data name="BotAccountOccupied" xml:space="preserve">
-		<value>現在アカウントは使用中です: アカウントが開放されたとき、ASFはファーミングを再開します...</value>
+		<value>アカウントは現在使用中です: 使用されなくなった時点で、ASF はカード収集を再開します…</value>
 	</data>
 	<data name="BotConnecting" xml:space="preserve">
 		<value>接続中...</value>
 	</data>
 	<data name="BotHeartBeatFailed" xml:space="preserve">
-		<value>クライアントとの切断に失敗しました。bot のインスタンスを放棄します！</value>
+		<value>クライアントの切断に失敗しました。このボットインスタンスの動作を断念します！</value>
 	</data>
 	<data name="BotStopping" xml:space="preserve">
 		<value>停止中...</value>
 	</data>
 	<data name="ErrorBotConfigInvalid" xml:space="preserve">
-		<value>bot の設定が有効ではありません。{0} の内容を確認して再度試してください！</value>
+		<value>ボットの設定が無効です。{0} の内容を確認して、もう一度試してください！</value>
 		<comment>{0} will be replaced by file's path</comment>
 	</data>
 	<data name="ErrorDatabaseInvalid" xml:space="preserve">
-		<value>永続的データベースをロードできませんでした。この問題が続く場合、{0} を削除してデータベースを再生成してください！</value>
+		<value>永続データベースを読み込めませんでした。問題が解決しない場合は、データベースを再作成するために {0} を削除してください！</value>
 		<comment>{0} will be replaced by file's path</comment>
 	</data>
 	<data name="Initializing" xml:space="preserve">
@@ -516,24 +518,24 @@
 		<comment>{0} will be replaced by service name that is being initialized</comment>
 	</data>
 	<data name="WarningPrivacyPolicy" xml:space="preserve">
-		<value>ASF が正確には何をしているか心配な場合は、wiki 上でプライバシーポリシーの項を確認してください！</value>
+		<value>ASF が実際に何を行っているのか気になる場合は、Wiki のプライバシーポリシーのセクションを確認してください！</value>
 	</data>
 	<data name="Welcome" xml:space="preserve">
-		<value>どうやら最初の起動のようですね。ようこそ！</value>
+		<value>このプログラムを起動するのは初めてのようですね。ようこそ！</value>
 	</data>
 	<data name="ErrorInvalidCurrentCulture" xml:space="preserve">
-		<value>指定された CurrentCulture が有効ではありません。ASFはデフォルトで実行されます！</value>
+		<value>指定された CurrentCulture が無効なため、ASF はデフォルトの設定で動作を続けます！</value>
 	</data>
 	<data name="TranslationIncomplete" xml:space="preserve">
 		<value>ASF はあなたの言語 {0} の使用を試みますが、この言語の翻訳の完成度は {1} です。もしかしたらあなたが翻訳の向上を助けられるかもしれませんよ？</value>
 		<comment>{0} will be replaced by culture code, such as "en-US", {1} will be replaced by completeness percentage, such as "78.5%"</comment>
 	</data>
 	<data name="IdlingGameNotPossible" xml:space="preserve">
-		<value>そのゲームをプレイ出来ないため、{0} ({1}) のファーミングは一時的に無効にされています。</value>
+		<value>ASF は現在そのゲームをプレイできないため、{0} ({1}) のカード収集は一時的に無効になっています。</value>
 		<comment>{0} will be replaced by game's ID (number), {1} will be replaced by game's name</comment>
 	</data>
 	<data name="WarningIdlingGameMismatch" xml:space="preserve">
-		<value>ASFは {0} ({1}) のIDの不一致を検出しました。代わりに {2} のIDを使用します。</value>
+		<value>ASF は {0} ({1}) の ID の不一致を検出したため、代わりに {2} の ID を使用します。</value>
 		<comment>{0} will be replaced by game's ID (number), {1} will be replaced by game's name, {2} will be replaced by game's ID (number)</comment>
 	</data>
 	<data name="BotVersion" xml:space="preserve">
@@ -541,16 +543,16 @@
 		<comment>{0} will be replaced by program's name (e.g. "ASF"), {1} will be replaced by program's version (e.g. "1.0.0.0"). This string typically has nothing to translate and you should leave it as it is, unless you need to change the format, e.g. in RTL languages.</comment>
 	</data>
 	<data name="BotAccountLocked" xml:space="preserve">
-		<value>このアカウントはロックされています。ファーミングプロセスは永久的に利用できません！</value>
+		<value>このアカウントはロックされているため、カード収集は永続的に利用できません！</value>
 	</data>
 	<data name="BotStatusLocked" xml:space="preserve">
-		<value>Botがロックされているため、ファーミングでカードを得ることができません。</value>
+		<value>ボットはロックされているため、カード収集でカードを獲得できません。</value>
 	</data>
 	<data name="ErrorFunctionOnlyInHeadlessMode" xml:space="preserve">
-		<value>この機能は headless モードでのみ利用可能です！</value>
+		<value>この機能はヘッドレスモードでのみ利用できます！</value>
 	</data>
 	<data name="BotOwnedAlready" xml:space="preserve">
-		<value>所有している: {0}</value>
+		<value>所有済み: {0}</value>
 		<comment>{0} will be replaced by game's ID (number), {1} will be replaced by game's name</comment>
 	</data>
 	<data name="ErrorAccessDenied" xml:space="preserve">
@@ -560,41 +562,41 @@
 		<value>あなたの指定した更新チャンネルよりも新しいバージョンを使用しています。プレリリースバージョンはバグの報告と問題への対処、フィードバックのできるユーザー向けであることに留意してください - テクニカルサポートは行われません。</value>
 	</data>
 	<data name="BotStats" xml:space="preserve">
-		<value>Current memory usage: {0} MB.
-Process uptime: {1}</value>
+		<value>現在のメモリ使用量: {0} MB。
+プロセスの稼働時間: {1}</value>
 		<comment>{0} will be replaced by number (in megabytes) of memory being used, {1} will be replaced by translated TimeSpan string (such as "25 minutes"). Please note that this string should include newlines for formatting.</comment>
 	</data>
 	<data name="BotOwnsOverviewPerGame" xml:space="preserve">
-		<value>{0}/{1} bot は既に {2} を所有しています。</value>
+		<value>{0}/{1} のボットがすでにゲーム {2} を所有しています。</value>
 		<comment>{0} will be replaced by number of bots that already own particular game being checked, {1} will be replaced by total number of bots that were checked during the process, {2} will be replaced by game's ID (number)</comment>
 	</data>
 	<data name="BotRefreshingPackagesData" xml:space="preserve">
-		<value>パッケージデータを更新しています...</value>
+		<value>パッケージデータを更新中…</value>
 	</data>
 	<data name="WarningDeprecated" xml:space="preserve">
-		<value>{0} は廃止予定であり、将来のバージョンのプログラムで削除されます。代わりに {1} を使用してください。</value>
+		<value>{0} の使用は非推奨となっており、今後のバージョンで削除されます。代わりに {1} を使用してください。</value>
 		<comment>{0} will be replaced by the name of deprecated property (such as argument, config property or likewise), {1} will be replaced by the name of valid replacement (such as another argument or config property)</comment>
 	</data>
 	<data name="BotAcceptedDonationTrade" xml:space="preserve">
-		<value>承認された寄付トレード: {0}</value>
+		<value>寄付のトレードオファーを承認しました: {0}</value>
 		<comment>{0} will be replaced by trade's ID (number)</comment>
 	</data>
 	<data name="WarningWorkaroundTriggered" xml:space="preserve">
-		<value>{0} バグへの解決策が適用されました。</value>
+		<value>{0} の不具合に対する回避処理が実行されました。</value>
 		<comment>{0} will be replaced by the bug's name provided by ASF</comment>
 	</data>
 	<data name="TargetBotNotConnected" xml:space="preserve">
-		<value>対象 bot のインスタンスは接続されていません！</value>
+		<value>対象のボットインスタンスは接続されていません！</value>
 	</data>
 	<data name="BotWalletBalance" xml:space="preserve">
 		<value>ウォレット残高: {0} {1}</value>
 		<comment>{0} will be replaced by wallet balance value, {1} will be replaced by currency name</comment>
 	</data>
 	<data name="BotHasNoWallet" xml:space="preserve">
-		<value>bot にウォレット残高がありません。</value>
+		<value>ボットにはウォレットがありません。</value>
 	</data>
 	<data name="BotLevel" xml:space="preserve">
-		<value>bot のレベルは {0} です。</value>
+		<value>ボットのレベルは {0} です。</value>
 		<comment>{0} will be replaced by bot's level</comment>
 	</data>
 	<data name="BotInventory" xml:space="preserve">
@@ -602,76 +604,76 @@ Process uptime: {1}</value>
 		<comment>{0} will be replaced by appID (number), {1} will be replaced by contextID (number), {2} will be replaced by app's name (string), {3} will be replaced by name of the context (string), {4} will be replaced by number of assets in the specified inventory (number).</comment>
 	</data>
 	<data name="ActivelyMatchingItems" xml:space="preserve">
-		<value>Steam アイテムをマッチさせています: #{0}</value>
+		<value>Steam アイテムのマッチング中、ラウンド #{0}…</value>
 		<comment>{0} will be replaced by round number</comment>
 	</data>
 	<data name="DoneActivelyMatchingItems" xml:space="preserve">
-		<value>Steam アイテムのマッチが完了しました: #{0}</value>
+		<value>Steam アイテムのマッチング完了、ラウンド #{0}。</value>
 		<comment>{0} will be replaced by round number</comment>
 	</data>
 	<data name="ErrorAborted" xml:space="preserve">
 		<value>中断しました！</value>
 	</data>
 	<data name="WarningExcessiveBotsCount" xml:space="preserve">
-		<value>推奨の上限値よりも多くの個人 bot を実行しているようです ({0})。この設定はサポートされておらず、アカウントの凍結を含むさまざまな問題を引き起こす可能性があります。詳しくは FAQ をチェックしてください。</value>
+		<value>個人用ボットアカウントの稼働数が推奨上限 ({0}) を超えています。この構成はサポート対象外であり、アカウントの利用停止を含む、Steam に関連するさまざまな問題が発生する可能性があることに注意してください。詳細は FAQ を参照してください。</value>
 		<comment>{0} will be replaced by our maximum recommended bots count (number)</comment>
 	</data>
 	<data name="PluginLoaded" xml:space="preserve">
-		<value>{0} が正常にロードされました！</value>
+		<value>{0} が正常に読み込まれました！</value>
 		<comment>{0} will be replaced by the name of the custom ASF plugin</comment>
 	</data>
 	<data name="PluginLoading" xml:space="preserve">
-		<value>{0} V{1} をロード中…</value>
+		<value>{0} V{1} を読み込み中…</value>
 		<comment>{0} will be replaced by the name of the custom ASF plugin, {1} will be replaced by its version</comment>
 	</data>
 	<data name="NothingFound" xml:space="preserve">
-		<value>何も見つかりません！</value>
+		<value>何も見つかりませんでした！</value>
 	</data>
 	<data name="PluginsWarning" xml:space="preserve">
 		<value>ASFに1つ以上のカスタムプラグインをロードしました。私たちはModのセットアップのためにサポートを提供することはできません。何か問題が発生した場合はModの開発者に問い合わせてください。</value>
 	</data>
 	<data name="PleaseWait" xml:space="preserve">
-		<value>しばらくお待ちください…</value>
+		<value>お待ちください…</value>
 	</data>
 	<data name="EnterCommand" xml:space="preserve">
-		<value>コマンドを入力: </value>
+		<value>コマンドを入力してください： </value>
 	</data>
 	<data name="Executing" xml:space="preserve">
 		<value>実行中…</value>
 	</data>
 	<data name="InteractiveConsoleEnabled" xml:space="preserve">
-		<value>対話型コンソールがアクティブになりました。コマンドモードに入るには「c」と入力します。</value>
+		<value>対話型コンソールが有効になりました。コマンドモードに切り替えるには 'c' を入力してください。</value>
 	</data>
 	<data name="BotGamesToRedeemInBackgroundCount" xml:space="preserve">
-		<value>bot のバックグラウンドキューに {0} つのゲームが残っています。</value>
+		<value>ボットのバックグラウンドキューには、残り {0}本のゲームがあります。</value>
 		<comment>{0} will be replaced by remaining number of games in BGR's queue</comment>
 	</data>
 	<data name="ErrorSingleInstanceRequired" xml:space="preserve">
-		<value>ASF プロセスはすでにこの作業ディレクトリに対して実行中です。中止します！</value>
+		<value>この作業ディレクトリではすでに ASF プロセスが動作しているため、処理を中止します！</value>
 	</data>
 	<data name="BotHandledConfirmations" xml:space="preserve">
-		<value>{0} 件の確認を正常に処理しました。</value>
+		<value>{0}件の確認処理が正常に完了しました！</value>
 		<comment>{0} will be replaced by number of confirmations</comment>
 	</data>
 	<data name="BotExtraIdlingCooldown" xml:space="preserve">
-		<value>ファームできる状態になったことを確認するために {0} まで待機しています…</value>
+		<value>カード収集を開始できる状態であることを確認するため、最大 {0} 待機します…</value>
 		<comment>{0} will be replaced by translated TimeSpan string (such as "1 minute")</comment>
 	</data>
 	<data name="UpdateCleanup" xml:space="preserve">
-		<value>更新後に古いファイルをクリーンアップしています…</value>
+		<value>更新後の古いファイルを削除中…</value>
 	</data>
 	<data name="BotGeneratingSteamParentalCode" xml:space="preserve">
-		<value>Steam parental code (保護者による使用制限用のコード) を生成中、しばらく掛かりそうだ。設定に書いておくことをオススメします。</value>
+		<value>Steam のペアレンタルコードを生成中です。時間がかかる場合があるため、代わりに設定ファイルで指定することを検討してください…</value>
 	</data>
 	<data name="IPCConfigChanged" xml:space="preserve">
 		<value>IPC 設定が変更されました！</value>
 	</data>
 	<data name="BotTradeOfferResult" xml:space="preserve">
-		<value>トレード {0} は {1} に確定しました。理由は {2} です。</value>
+		<value>トレードオファー {0} は、{1} と判定されました。理由: {2}。</value>
 		<comment>{0} will be replaced by trade offer ID (number), {1} will be replaced by internal ASF enum name, {2} will be replaced by technical reason why the trade was determined to be in this state</comment>
 	</data>
 	<data name="BotInvalidPasswordDuringLogin" xml:space="preserve">
-		<value>エラーコード InvalidPassword (無効なパスワード ) を {0} 回連続で受け取りました。このアカウントのパスワードが間違っている可能性が高いです。</value>
+		<value>InvalidPassword エラーコードを {0}回連続で受信しました。このアカウントのパスワードが間違っている可能性が非常に高いため、処理を中止します！</value>
 		<comment>{0} will be replaced by maximum allowed number of failed login attempts</comment>
 	</data>
 	<data name="Result" xml:space="preserve">
@@ -756,7 +758,7 @@ Process uptime: {1}</value>
 		<value>ASF が最近頻繁にクラッシュしているため、プロセスの初期化が無効化されています。構成を確認・修正したうえで、設定ディレクトリ内の ASF.crash ファイルを削除するか、本当に理解している場合のみ --ignore-unsupported-environment を指定してください。</value>
 	</data>
 	<data name="IdlingGameNotPossiblePrivate" xml:space="preserve">
-		<value>{0}（{1}）のファーミングは無効です。このゲームは現在プライベート設定になっています。ASF でファーミングを行いたい場合は、プライバシー設定の変更を検討してください。</value>
+		<value>{0} ({1}) のカード収集は、このゲームが現在プライベートに設定されているため無効になっています。ASF でそのゲームのカード収集を行いたい場合は、プライバシー設定の変更を検討してください。</value>
 		<comment>{0} will be replaced by game's ID (number), {1} will be replaced by game's name</comment>
 	</data>
 	<data name="WarningSkipping" xml:space="preserve">
@@ -814,25 +816,25 @@ Process uptime: {1}</value>
 		<comment>{0} will be replaced by text input from the user.</comment>
 	</data>
 	<data name="WarningNoSystemRequiredLinuxDependencies" xml:space="preserve">
-		<value>--system-requiredと宣言しましたが、その機能を動作させるために必要な依存関係がOSにありません。 正常に動作するように阻害を必要としない場合は、この警告を無視することもできますが、dbusをインストールすることを検討してください。</value>
+		<value>--system-required が指定されていますが、この機能の動作に必要な依存関係が OS にありません。dbus のインストールを検討してください。ただし、スリープ抑制機能が正常に動作する必要がなければ、この警告は無視しても問題ありません。</value>
 	</data>
 	<data name="WarningBotDatabaseComponentDecryptionFailed" xml:space="preserve">
 		<value>{0} データベースコンポーネントの復号に失敗しました。ボットの {1} を変更した直後であれば、これは問題ない場合があります。その場合、次回起動時にはこの警告は表示されなくなるはずです。そうでない場合は、失敗した正確な原因を調査してください。</value>
 		<comment>{0} will be replaced by bot database component's name (string), {1} will be replaced by bot config component's name (string).</comment>
 	</data>
 	<data name="WarningNoValidKeysFound" xml:space="preserve">
-		<value>返済のために有効なキーが.keysファイルに見つかりませんでした。キーが正しい形式であることを確認してください。</value>
+		<value>.keys ファイル内に引き換え可能な有効なキーが見つかりませんでした。キーが正しい形式で記述されていることを確認してください。</value>
 	</data>
 	<data name="InfoKeysImported" xml:space="preserve">
-		<value>{0} キーを.keyファイルから正常にインポートしました。</value>
+		<value>.keys ファイルから {0}個のキーを正常にインポートしました。</value>
 		<comment>{0} will be replaced by number of imported keys (integer).</comment>
 	</data>
 	<data name="InfoKeysImportedSkipped" xml:space="preserve">
-		<value>.keys ファイルから {0} キーを正しくインポートしました。 {1} 行は正しい形式ではないためスキップされました。コメントまたは空の行です。</value>
+		<value>.keys ファイルから {0}個のキーを正常にインポートしました。形式が正しくない行、コメント行、または空行に該当する {1}行はスキップされました。</value>
 		<comment>{0} will be replaced by number of imported keys (integer), {1} will be replaced by number of skipped lines (integer).</comment>
 	</data>
 	<data name="InfoKeysLoaded" xml:space="preserve">
-		<value>{0} キーをキューから読み込みました。</value>
+		<value>キューから {0}個のキーを読み込みました。</value>
 		<comment>{0} will be replaced by number of keys (integer) in the queue.</comment>
 	</data>
 </root>
