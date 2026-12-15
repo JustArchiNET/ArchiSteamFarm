@@ -81,7 +81,7 @@ public sealed class Bot : IAsyncDisposable, IDisposable {
 
 	internal static ConcurrentDictionary<string, Bot>? Bots { get; private set; }
 	internal static StringComparer? BotsComparer { get; private set; }
-	internal static EOSType OSType { get; private set; } = EOSType.Unknown;
+	internal static EOSType OSType { get; private set; } = EOSType.OSUnknown;
 
 	private static readonly SemaphoreSlim BotsSemaphore = new(1, 1);
 
@@ -2997,7 +2997,7 @@ public sealed class Bot : IAsyncDisposable, IDisposable {
 			Username = username
 		};
 
-		if (OSType == EOSType.Unknown) {
+		if (OSType == EOSType.OSUnknown) {
 			OSType = logOnDetails.ClientOSType;
 		}
 
