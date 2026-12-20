@@ -49,6 +49,9 @@ using SteamKit2;
 namespace ArchiSteamFarm;
 
 internal static class Program {
+	private const string RestartArgument = "--ASF-RESTART";
+	private const ushort RestartProcessPreflightDelay = 5000; // In milliseconds
+
 	internal static bool AllowCrashFileRemoval { get; set; }
 	internal static bool ConfigMigrate { get; private set; } = true;
 	internal static bool ConfigWatch { get; private set; } = true;
@@ -65,6 +68,8 @@ internal static class Program {
 
 	private static bool InputCryptkeyManually;
 	private static bool Minimized;
+	private static int RestartInProgress;
+	private static bool Restarting;
 	private static bool SystemRequired;
 
 	internal static async Task Exit(byte exitCode = 0) {
@@ -77,27 +82,15 @@ internal static class Program {
 	}
 
 	internal static async Task Restart() {
-		if (!await InitShutdownSequence().ConfigureAwait(false)) {
+		if (Interlocked.Exchange(ref RestartInProgress, 1) != 0) {
 			return;
 		}
 
-		string executableName = Path.GetFileNameWithoutExtension(OS.ProcessFileName);
-
-		ArgumentException.ThrowIfNullOrEmpty(executableName);
-
-		IEnumerable<string> arguments = Environment.GetCommandLineArgs().Skip(executableName.Equals(SharedInfo.AssemblyName, StringComparison.Ordinal) ? 1 : 0);
-
 		try {
-			Process.Start(OS.ProcessFileName, string.Join(' ', arguments));
-		} catch (Exception e) {
-			ASF.ArchiLogger.LogGenericException(e);
+			await RestartInternal().ConfigureAwait(false);
+		} finally {
+			Interlocked.Exchange(ref RestartInProgress, 0);
 		}
-
-		// Give new process some time to take over the window (if needed)
-		await Task.Delay(5000).ConfigureAwait(false);
-
-		ShutdownResetEvent.TrySetResult(0);
-		Environment.Exit(0);
 	}
 
 	private static void HandleCryptKeyArgument(string cryptKey) {
@@ -269,7 +262,7 @@ internal static class Program {
 			}
 		}
 
-		bool uniqueInstance = await OS.RegisterProcess(cancellationToken).ConfigureAwait(false);
+		bool uniqueInstance = await OS.RegisterProcess(Restarting, cancellationToken).ConfigureAwait(false);
 
 		// Init core loggers according to user's preferences
 		Logging.InitCoreLoggers(uniqueInstance);
@@ -558,6 +551,10 @@ internal static class Program {
 
 		foreach (string arg in args) {
 			switch (arg.ToUpperInvariant()) {
+				case RestartArgument when noArgumentValueNext():
+					Restarting = true;
+
+					break;
 				case "--CRYPTKEY" when noArgumentValueNext():
 					cryptKeyNext = true;
 
@@ -704,6 +701,75 @@ internal static class Program {
 		}
 
 		return true;
+	}
+
+	private static async Task RestartInternal() {
+		string executableName = Path.GetFileNameWithoutExtension(OS.ProcessFileName);
+
+		ArgumentException.ThrowIfNullOrEmpty(executableName);
+
+		List<string> arguments = [.. Environment.GetCommandLineArgs().Skip(executableName.Equals(SharedInfo.AssemblyName, StringComparison.Ordinal) ? 1 : 0)];
+
+		if (!arguments.Contains(RestartArgument, StringComparer.OrdinalIgnoreCase)) {
+			arguments.Add(RestartArgument);
+		}
+
+		bool useShellExecute = OperatingSystem.IsWindows() && !Service && !Console.IsInputRedirected && !Console.IsOutputRedirected;
+
+		ProcessStartInfo startInfo = new(OS.ProcessFileName) {
+			WorkingDirectory = Directory.GetCurrentDirectory(),
+			UseShellExecute = useShellExecute
+		};
+
+		if (useShellExecute) {
+			startInfo.Arguments = string.Join(' ', arguments.Select(OS.EscapeProcessArgument));
+		} else {
+			foreach (string argument in arguments) {
+				startInfo.ArgumentList.Add(argument);
+			}
+		}
+
+		Process? restartProcess;
+
+		try {
+			restartProcess = Process.Start(startInfo);
+		} catch (Exception e) {
+			ASF.ArchiLogger.LogGenericException(e);
+			ASF.ArchiLogger.LogGenericError(Strings.ErrorRestartFailed);
+
+			return;
+		}
+
+		if (restartProcess == null) {
+			ASF.ArchiLogger.LogGenericError(Strings.ErrorRestartFailed);
+
+			return;
+		}
+
+		using (restartProcess) {
+			await Task.Delay(RestartProcessPreflightDelay).ConfigureAwait(false);
+
+			if (restartProcess.HasExited) {
+				ASF.ArchiLogger.LogGenericError(Strings.FormatErrorRestartProcessExited(restartProcess.ExitCode));
+
+				return;
+			}
+
+			if (!await InitShutdownSequence().ConfigureAwait(false)) {
+				try {
+					restartProcess.Kill(true);
+				} catch (InvalidOperationException) {
+					// The replacement exited concurrently
+				} catch (Exception e) {
+					ASF.ArchiLogger.LogGenericException(e);
+				}
+
+				return;
+			}
+
+			ShutdownResetEvent.TrySetResult(0);
+			Environment.Exit(0);
+		}
 	}
 
 	private static async Task Shutdown(byte exitCode = 0) {

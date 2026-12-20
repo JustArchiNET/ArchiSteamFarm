@@ -26,6 +26,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Security.Cryptography;
@@ -43,6 +44,8 @@ using Tmds.DBus.Protocol;
 namespace ArchiSteamFarm.Core;
 
 internal static class OS {
+	private const byte MaxRestartProcessRegistrationTries = 30; // At two seconds per try, this covers the parent's shutdown sequence
+
 	// We need to keep this one assigned and not calculated on-demand
 	internal static readonly string ProcessFileName = Environment.ProcessPath ?? throw new InvalidOperationException(nameof(ProcessFileName));
 
@@ -105,6 +108,45 @@ internal static class OS {
 		}
 	}
 
+	internal static string EscapeProcessArgument(string argument) {
+		ArgumentNullException.ThrowIfNull(argument);
+
+		if ((argument.Length > 0) && !argument.Any(static character => char.IsWhiteSpace(character) || (character == '"'))) {
+			return argument;
+		}
+
+		StringBuilder result = new(argument.Length + 2);
+
+		result.Append('"');
+
+		int backslashes = 0;
+
+		foreach (char character in argument) {
+			switch (character) {
+				case '\\':
+					backslashes++;
+
+					continue;
+				case '"':
+					result.Append('\\', (backslashes * 2) + 1);
+
+					break;
+				default:
+					result.Append('\\', backslashes);
+
+					break;
+			}
+
+			result.Append(character);
+			backslashes = 0;
+		}
+
+		result.Append('\\', backslashes * 2);
+		result.Append('"');
+
+		return result.ToString();
+	}
+
 	internal static string GetOsResourceName(string objectName) {
 		ArgumentException.ThrowIfNullOrEmpty(objectName);
 
@@ -145,7 +187,7 @@ internal static class OS {
 		return false;
 	}
 
-	internal static async Task<bool> RegisterProcess(CancellationToken cancellationToken = default) {
+	internal static async Task<bool> RegisterProcess(bool restart = false, CancellationToken cancellationToken = default) {
 		if (SingleInstance != null) {
 			return false;
 		}
@@ -157,7 +199,9 @@ internal static class OS {
 
 		Mutex? singleInstance = null;
 
-		for (byte i = 0; i < WebBrowser.MaxTries; i++) {
+		byte maxTries = restart ? MaxRestartProcessRegistrationTries : WebBrowser.MaxTries;
+
+		for (byte i = 0; i < maxTries; i++) {
 			if (i > 0) {
 				await Task.Delay(2000, cancellationToken).ConfigureAwait(false);
 			}
