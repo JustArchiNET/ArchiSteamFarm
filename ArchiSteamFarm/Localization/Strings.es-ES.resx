@@ -651,6 +651,13 @@ Tiempo de actividad del proceso: {1}</value>
 	<data name="ErrorSingleInstanceRequired" xml:space="preserve">
 		<value>El proceso de ASF ya se está ejecutando para este directorio, ¡abortando!</value>
 	</data>
+	<data name="ErrorRestartFailed" xml:space="preserve">
+		<value>No se puede reiniciar ASF, el proceso actual continuará ejecutándose.</value>
+	</data>
+	<data name="ErrorRestartProcessExited" xml:space="preserve">
+		<value>El proceso de reemplazo de ASF terminó con el código {0} antes de que se pudiera completar el reinicio.</value>
+		<comment>{0} will be replaced by process exit code (number)</comment>
+	</data>
 	<data name="BotHandledConfirmations" xml:space="preserve">
 		<value>¡Se atendieron correctamente {0} confirmaciones!</value>
 		<comment>{0} will be replaced by number of confirmations</comment>

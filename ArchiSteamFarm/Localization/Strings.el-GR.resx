@@ -652,6 +652,13 @@ StackTrace:
 	<data name="ErrorSingleInstanceRequired" xml:space="preserve">
 		<value>Η διαδικασία ASF εκτελείται ήδη για αυτόν τον κατάλογο εργασίας, ματαίωση!</value>
 	</data>
+	<data name="ErrorRestartFailed" xml:space="preserve">
+		<value>Δεν είναι δυνατή η επανεκκίνηση του ASF, η τρέχουσα διεργασία θα συνεχίσει να εκτελείται.</value>
+	</data>
+	<data name="ErrorRestartProcessExited" xml:space="preserve">
+		<value>Η διαδικασία αντικατάστασης ASF τερμάτισε με κωδικό {0} πριν από την επανεκκίνηση μπορεί να ολοκληρωθεί.</value>
+		<comment>{0} will be replaced by process exit code (number)</comment>
+	</data>
 	<data name="BotHandledConfirmations" xml:space="preserve">
 		<value>Επεξεργάστηκαν {0} επιβεβαιώσεις με επιτυχία!</value>
 		<comment>{0} will be replaced by number of confirmations</comment>

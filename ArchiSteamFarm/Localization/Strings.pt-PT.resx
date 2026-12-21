@@ -652,6 +652,13 @@ Tempo de execução: {1}</value>
 	<data name="ErrorSingleInstanceRequired" xml:space="preserve">
 		<value>O ASF já está em execução nesta diretoria de trabalho, a abortar!</value>
 	</data>
+	<data name="ErrorRestartFailed" xml:space="preserve">
+		<value>Não é possível reiniciar o ASF, o processo atual continuará em execução.</value>
+	</data>
+	<data name="ErrorRestartProcessExited" xml:space="preserve">
+		<value>O processo de substituição do ASF terminou com o código {0} antes da reinicialização ser concluída.</value>
+		<comment>{0} will be replaced by process exit code (number)</comment>
+	</data>
 	<data name="BotHandledConfirmations" xml:space="preserve">
 		<value>{0} confirmações tratadas com sucesso!</value>
 		<comment>{0} will be replaced by number of confirmations</comment>

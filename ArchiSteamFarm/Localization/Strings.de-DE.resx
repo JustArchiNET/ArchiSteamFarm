@@ -653,6 +653,13 @@ Prozesslaufzeit: {1}</value>
 	<data name="ErrorSingleInstanceRequired" xml:space="preserve">
 		<value>Der ASF-Prozess läuft bereits für dieses Arbeitsverzeichnis. Der Vorgang wird abgebrochen!</value>
 	</data>
+	<data name="ErrorRestartFailed" xml:space="preserve">
+		<value>ASF kann nicht neu gestartet werden, der aktuelle Prozess wird fortgesetzt.</value>
+	</data>
+	<data name="ErrorRestartProcessExited" xml:space="preserve">
+		<value>Der ASF-Prozess wurde mit dem Code {0} beendet, bevor der Neustart abgeschlossen werden konnte.</value>
+		<comment>{0} will be replaced by process exit code (number)</comment>
+	</data>
 	<data name="BotHandledConfirmations" xml:space="preserve">
 		<value>Es wurde(n) {0} Bestätigung(en) erfolgreich durchgeführt!</value>
 		<comment>{0} will be replaced by number of confirmations</comment>

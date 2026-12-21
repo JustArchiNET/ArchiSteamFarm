@@ -652,6 +652,13 @@
 	<data name="ErrorSingleInstanceRequired" xml:space="preserve">
 		<value>Процес ASF вже працює для цього робочого каталогу, припиняю роботу!</value>
 	</data>
+	<data name="ErrorRestartFailed" xml:space="preserve">
+		<value>Неможливо перезапустити ASF, поточний процес буде продовжуватися.</value>
+	</data>
+	<data name="ErrorRestartProcessExited" xml:space="preserve">
+		<value>Процес заміни ASF вийшов з кодом {0} до того, як може бути завершений перезапуск.</value>
+		<comment>{0} will be replaced by process exit code (number)</comment>
+	</data>
 	<data name="BotHandledConfirmations" xml:space="preserve">
 		<value>Успішно оброблено {0} підтверджень!</value>
 		<comment>{0} will be replaced by number of confirmations</comment>

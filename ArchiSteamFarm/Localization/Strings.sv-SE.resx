@@ -653,6 +653,13 @@ Processens drifttid: {1}</value>
 	<data name="ErrorSingleInstanceRequired" xml:space="preserve">
 		<value>ASF-processen körs redan för denna arbetande-mapp, avbryter!</value>
 	</data>
+	<data name="ErrorRestartFailed" xml:space="preserve">
+		<value>Det går inte att starta om ASF, den aktuella processen kommer att fortsätta att köras.</value>
+	</data>
+	<data name="ErrorRestartProcessExited" xml:space="preserve">
+		<value>Den ersättande ASF-processen avslutades med kod {0} innan omstart kunde slutföras.</value>
+		<comment>{0} will be replaced by process exit code (number)</comment>
+	</data>
 	<data name="BotHandledConfirmations" xml:space="preserve">
 		<value>Lyckad hantering av {0} bekräftelser!</value>
 		<comment>{0} will be replaced by number of confirmations</comment>

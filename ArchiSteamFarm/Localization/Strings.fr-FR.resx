@@ -652,6 +652,13 @@ Durée de fonctionnement : {1}</value>
 	<data name="ErrorSingleInstanceRequired" xml:space="preserve">
 		<value>Le processus ASF est déjà en cours d'exécution pour ce répertoire de travail, interruption !</value>
 	</data>
+	<data name="ErrorRestartFailed" xml:space="preserve">
+		<value>Impossible de redémarrer ASF, le processus actuel va continuer à s'exécuter.</value>
+	</data>
+	<data name="ErrorRestartProcessExited" xml:space="preserve">
+		<value>Le processus ASF de remplacement a quitté avec le code {0} avant que le redémarrage ne puisse être terminé.</value>
+		<comment>{0} will be replaced by process exit code (number)</comment>
+	</data>
 	<data name="BotHandledConfirmations" xml:space="preserve">
 		<value>{0} confirmations gérées avec succès !</value>
 		<comment>{0} will be replaced by number of confirmations</comment>

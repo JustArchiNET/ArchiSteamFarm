@@ -650,6 +650,13 @@ Tempo di attività: {1}</value>
 	<data name="ErrorSingleInstanceRequired" xml:space="preserve">
 		<value>ASF è già in esecuzione per questa cartella di lavoro, interrompo!</value>
 	</data>
+	<data name="ErrorRestartFailed" xml:space="preserve">
+		<value>Impossibile riavviare ASF, il processo corrente continuerà in esecuzione.</value>
+	</data>
+	<data name="ErrorRestartProcessExited" xml:space="preserve">
+		<value>Il processo di sostituzione di ASF è uscito con il codice {0} prima che il riavvio possa essere completato.</value>
+		<comment>{0} will be replaced by process exit code (number)</comment>
+	</data>
 	<data name="BotHandledConfirmations" xml:space="preserve">
 		<value>{0} conferme gestite con successo!</value>
 		<comment>{0} will be replaced by number of confirmations</comment>

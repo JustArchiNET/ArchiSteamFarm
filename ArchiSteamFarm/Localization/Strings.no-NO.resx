@@ -624,6 +624,13 @@ prosess oppgang: {1}</value>
 	<data name="ErrorSingleInstanceRequired" xml:space="preserve">
 		<value>ASF-prosessen kjører allerede for denne arbeidsmappen, avbryt !</value>
 	</data>
+	<data name="ErrorRestartFailed" xml:space="preserve">
+		<value>Kan ikke restarte ASF, den gjeldende prosessen vil fortsette å kjøre.</value>
+	</data>
+	<data name="ErrorRestartProcessExited" xml:space="preserve">
+		<value>Erstattet ASF-prosessen har avsluttet med kode {0} før omstart kan fullføres.</value>
+		<comment>{0} will be replaced by process exit code (number)</comment>
+	</data>
 	<data name="BotHandledConfirmations" xml:space="preserve">
 		<value>{0} ble håndtert bekreftelsene!</value>
 		<comment>{0} will be replaced by number of confirmations</comment>

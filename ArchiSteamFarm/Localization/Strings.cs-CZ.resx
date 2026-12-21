@@ -652,6 +652,13 @@ StackTrace:
 	<data name="ErrorSingleInstanceRequired" xml:space="preserve">
 		<value>Proces ASF již běží v této pracovní složce, přerušuji!</value>
 	</data>
+	<data name="ErrorRestartFailed" xml:space="preserve">
+		<value>Nelze restartovat ASF, aktuální proces bude pokračovat.</value>
+	</data>
+	<data name="ErrorRestartProcessExited" xml:space="preserve">
+		<value>Náhradní ASF proces skončil s kódem {0} před dokončením restartu.</value>
+		<comment>{0} will be replaced by process exit code (number)</comment>
+	</data>
 	<data name="BotHandledConfirmations" xml:space="preserve">
 		<value>Úspěšně provedl {0} potvrzení!</value>
 		<comment>{0} will be replaced by number of confirmations</comment>

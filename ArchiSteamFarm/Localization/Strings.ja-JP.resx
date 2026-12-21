@@ -651,6 +651,13 @@
 	<data name="ErrorSingleInstanceRequired" xml:space="preserve">
 		<value>この作業ディレクトリではすでに ASF プロセスが動作しているため、処理を中止します！</value>
 	</data>
+	<data name="ErrorRestartFailed" xml:space="preserve">
+		<value>ASFを再起動できません。現在のプロセスは実行され続けます。</value>
+	</data>
+	<data name="ErrorRestartProcessExited" xml:space="preserve">
+		<value>再起動が完了する前に、置き換えASFプロセスはコード {0} で終了しました。</value>
+		<comment>{0} will be replaced by process exit code (number)</comment>
+	</data>
 	<data name="BotHandledConfirmations" xml:space="preserve">
 		<value>{0}件の確認処理が正常に完了しました！</value>
 		<comment>{0} will be replaced by number of confirmations</comment>

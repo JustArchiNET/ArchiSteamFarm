@@ -652,6 +652,13 @@ Czas procesu: {1}</value>
 	<data name="ErrorSingleInstanceRequired" xml:space="preserve">
 		<value>Proces ASF jest już uruchomiony dla tego katalogu roboczego, anulowanie!</value>
 	</data>
+	<data name="ErrorRestartFailed" xml:space="preserve">
+		<value>Nie można ponownie uruchomić ASF, bieżący proces będzie kontynuowany.</value>
+	</data>
+	<data name="ErrorRestartProcessExited" xml:space="preserve">
+		<value>Zastąpienie ASF zakończyło się kodem {0} zanim możliwe będzie zakończenie restartu.</value>
+		<comment>{0} will be replaced by process exit code (number)</comment>
+	</data>
 	<data name="BotHandledConfirmations" xml:space="preserve">
 		<value>Pomyślnie obsłużono {0} potwierdzeń!</value>
 		<comment>{0} will be replaced by number of confirmations</comment>

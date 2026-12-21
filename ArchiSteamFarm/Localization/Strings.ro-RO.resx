@@ -652,6 +652,13 @@ Proces: {1}</value>
 	<data name="ErrorSingleInstanceRequired" xml:space="preserve">
 		<value>Procesul ASF se desfășoară deja pentru acest fișier de lucru, eșuat!</value>
 	</data>
+	<data name="ErrorRestartFailed" xml:space="preserve">
+		<value>Imposibil de repornit ASF, procesul curent va continua.</value>
+	</data>
+	<data name="ErrorRestartProcessExited" xml:space="preserve">
+		<value>Procesul ASF de înlocuire a ieșit cu codul {0} înainte ca repornirea să poată fi finalizată.</value>
+		<comment>{0} will be replaced by process exit code (number)</comment>
+	</data>
 	<data name="BotHandledConfirmations" xml:space="preserve">
 		<value>S-au gestionat cu succes {0} confirmări!</value>
 		<comment>{0} will be replaced by number of confirmations</comment>
