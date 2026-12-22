@@ -237,9 +237,6 @@ internal static class ArchiKestrel {
 		// Use routing for our API controllers, this should be called once we're done with all the static files mess
 		app.UseRouting();
 
-		// We want to protect our API with IPCPassword and additional security, this should be called after routing, so the middleware won't have to deal with API endpoints that do not exist
-		app.UseWhen(static context => context.Request.Path.StartsWithSegments("/Api", StringComparison.OrdinalIgnoreCase), static appBuilder => appBuilder.UseMiddleware<ApiAuthenticationMiddleware>());
-
 		// Add support for CORS policy in order to allow userscripts and other third-party integrations to communicate with ASF API
 		string? ipcPassword = ASF.GlobalConfig != null ? ASF.GlobalConfig.IPCPassword : GlobalConfig.DefaultIPCPassword;
 
@@ -247,6 +244,9 @@ internal static class ArchiKestrel {
 			// We apply CORS policy only with IPCPassword set as an extra authentication measure
 			app.UseCors();
 		}
+
+		// We want to protect our API with IPCPassword and additional security, this should be called after routing, so the middleware won't have to deal with API endpoints that do not exist
+		app.UseWhen(static context => context.Request.Path.StartsWithSegments("/Api", StringComparison.OrdinalIgnoreCase), static appBuilder => appBuilder.UseMiddleware<ApiAuthenticationMiddleware>());
 
 		// Add support for websockets that we use e.g. in /Api/NLog
 		app.UseWebSockets();
@@ -347,7 +347,7 @@ internal static class ArchiKestrel {
 
 		if (!string.IsNullOrEmpty(ipcPassword)) {
 			// We apply CORS policy only with IPCPassword set as an extra authentication measure
-			services.AddCors(static options => options.AddDefaultPolicy(static policyBuilder => policyBuilder.AllowAnyOrigin()));
+			services.AddCors(static options => options.AddDefaultPolicy(static policyBuilder => policyBuilder.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader()));
 		}
 
 		// Add support for output caching

@@ -81,6 +81,7 @@ npm run-script deploy --prefix ASF-ui
 - Plugin discovery uses `[Export(typeof(IPlugin))]` and `System.Composition`. Implement only required interfaces and clean up bot/disposal references.
 - Official plugins must remain version-compatible. Preserve plugin callback cancellation and partial-initialization null checks.
 - IPC request/response types, routes, JSON shapes, authorization, and Swagger metadata require backward-compatible or explicitly migrated changes.
+- IPC with a password must retain arbitrary-origin browser userscript support. Keep CORS preflight before authentication and allow required methods and headers; only passwordless IPC may enforce browser-origin restrictions.
 - ASF-ui reads `swagger.json` (`ASF-ui/src/utils/fetchConfigSchema.js`): enum `x-definition` (plus `format: flags`), dictionary `x-key-type`, `uniqueItems` and `default`, finding schemas through operations whether inlined or referenced. Keep that metadata on inlined and nullable schemas too.
 - For generic OpenAPI tools, integer enums also carry their `enum` values (plus `null` when the schema is nullable) and `format`. `[Flags]` enums don't, because any combination of their values is valid.
 - UI source is under `ASF-ui/src` (Vue 2/Webpack/ESLint). Coordinate IPC-dependent UI changes and submodule gitlinks explicitly.

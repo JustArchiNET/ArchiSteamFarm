@@ -123,7 +123,7 @@ internal sealed class ApiAuthenticationMiddleware {
 
 		if (string.IsNullOrEmpty(ipcPassword)) {
 			if (IPAddress.IsLoopback(clientIP)) {
-				return (HttpStatusCode.OK, true);
+				return (IsBrowserRequestAllowed(context, ipcPassword) ? HttpStatusCode.OK : HttpStatusCode.Forbidden, true);
 			}
 
 			if (ForwardedHeadersOptions.KnownIPNetworks.Count == 0) {
@@ -134,11 +134,11 @@ internal sealed class ApiAuthenticationMiddleware {
 				IPAddress mappedClientIP = clientIP.MapToIPv4();
 
 				if (ForwardedHeadersOptions.KnownIPNetworks.Any(network => network.Contains(mappedClientIP))) {
-					return (HttpStatusCode.OK, true);
+					return (IsBrowserRequestAllowed(context, ipcPassword) ? HttpStatusCode.OK : HttpStatusCode.Forbidden, true);
 				}
 			}
 
-			return (ForwardedHeadersOptions.KnownIPNetworks.Any(network => network.Contains(clientIP)) ? HttpStatusCode.OK : HttpStatusCode.Forbidden, true);
+			return (ForwardedHeadersOptions.KnownIPNetworks.Any(network => network.Contains(clientIP)) && IsBrowserRequestAllowed(context, ipcPassword) ? HttpStatusCode.OK : HttpStatusCode.Forbidden, true);
 		}
 
 		if (!context.Request.Headers.TryGetValue(HeadersField, out StringValues passwords) && !context.Request.Query.TryGetValue("password", out passwords)) {
@@ -186,5 +186,74 @@ internal sealed class ApiAuthenticationMiddleware {
 
 			return (authorized ? HttpStatusCode.OK : HttpStatusCode.Unauthorized, true);
 		}
+	}
+
+	private static bool IsBrowserRequestAllowed(HttpContext context, string? ipcPassword) {
+		ArgumentNullException.ThrowIfNull(context);
+
+		if (!string.IsNullOrEmpty(ipcPassword)) {
+			return true;
+		}
+
+		StringValues fetchSites = context.Request.Headers["Sec-Fetch-Site"];
+		string? fetchSite = null;
+
+		if (fetchSites.Count > 0) {
+			if (fetchSites.Count > 1) {
+				return false;
+			}
+
+			fetchSite = fetchSites[0];
+
+			if (string.IsNullOrEmpty(fetchSite) || (!fetchSite.Equals("cross-site", StringComparison.OrdinalIgnoreCase) && !fetchSite.Equals("same-origin", StringComparison.OrdinalIgnoreCase) && !fetchSite.Equals("same-site", StringComparison.OrdinalIgnoreCase) && !fetchSite.Equals("none", StringComparison.OrdinalIgnoreCase))) {
+				return false;
+			}
+
+			if (fetchSite.Equals("cross-site", StringComparison.OrdinalIgnoreCase)) {
+				return false;
+			}
+		}
+
+		StringValues origins = context.Request.Headers.Origin;
+
+		if (origins.Count == 0) {
+			bool isWebSocketRequest = context.WebSockets.IsWebSocketRequest || context.Request.Headers.Upgrade.ToString().Equals("websocket", StringComparison.OrdinalIgnoreCase);
+
+			return !isWebSocketRequest && IsLoopbackHost(context.Request.Host.Host) && ((fetchSite == null) || fetchSite.Equals("none", StringComparison.OrdinalIgnoreCase) || fetchSite.Equals("same-origin", StringComparison.OrdinalIgnoreCase));
+		}
+
+		if ((origins.Count != 1) || string.IsNullOrEmpty(origins[0])) {
+			return false;
+		}
+
+		string origin = origins[0]!;
+
+		if (origin.Equals("null", StringComparison.OrdinalIgnoreCase) || !Uri.TryCreate(origin, UriKind.Absolute, out Uri? originUri) || !string.IsNullOrEmpty(originUri.UserInfo) || (originUri.AbsolutePath != "/") || !string.IsNullOrEmpty(originUri.Query) || !string.IsNullOrEmpty(originUri.Fragment)) {
+			return false;
+		}
+
+		if (!IsLoopbackHost(context.Request.Host.Host)) {
+			return false;
+		}
+
+		string requestOrigin = $"{context.Request.Scheme}://{context.Request.Host.ToUriComponent()}";
+
+		if (!Uri.TryCreate(requestOrigin, UriKind.Absolute, out Uri? requestOriginUri)) {
+			return false;
+		}
+
+		return originUri.Scheme.Equals(requestOriginUri.Scheme, StringComparison.OrdinalIgnoreCase) && originUri.IdnHost.Equals(requestOriginUri.IdnHost, StringComparison.OrdinalIgnoreCase) && (originUri.Port == requestOriginUri.Port);
+	}
+
+	private static bool IsLoopbackHost(string host) {
+		if (string.IsNullOrEmpty(host)) {
+			return false;
+		}
+
+		if (host.Equals("localhost", StringComparison.OrdinalIgnoreCase)) {
+			return true;
+		}
+
+		return IPAddress.TryParse(host, out IPAddress? ipAddress) && IPAddress.IsLoopback(ipAddress.IsIPv4MappedToIPv6 ? ipAddress.MapToIPv4() : ipAddress);
 	}
 }
