@@ -24,6 +24,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.Json.Nodes;
@@ -69,7 +70,7 @@ internal sealed class Bot : TestBase {
 			throw new InvalidOperationException(nameof(botDatabase));
 		}
 
-		ASF.GlobalDatabase ??= emptyObject.ToJsonObject<GlobalDatabase>();
+		Core.ASF.GlobalDatabase ??= emptyObject.ToJsonObject<GlobalDatabase>();
 
 		return constructor.Invoke([botName, botConfig, botDatabase]) is Steam.Bot result ? result : throw new InvalidOperationException(nameof(result));
 	}
@@ -83,7 +84,7 @@ internal sealed class Bot : TestBase {
 
 		const ulong steamID = 76561197960265729;
 
-		string? commandPrefix = ASF.GlobalConfig != null ? ASF.GlobalConfig.CommandPrefix : GlobalConfig.DefaultCommandPrefix;
+		string? commandPrefix = Core.ASF.GlobalConfig != null ? Core.ASF.GlobalConfig.CommandPrefix : GlobalConfig.DefaultCommandPrefix;
 		string message = $"{commandPrefix}{whitespace}";
 
 		Steam.Bot bot = GenerateBot();
@@ -465,6 +466,17 @@ internal sealed class Bot : TestBase {
 		AssertResultMatchesExpectation(expectedResult, itemsToSend);
 	}
 
+	[TestMethod]
+	internal void RejectsInvalidBotNamesInGetFilePath() {
+		string[] invalidBotNames = ["subdir/bot", @"subdir\bot", @"D:\ASF\bot", @"\\server\share\bot"];
+
+		foreach (string botName in invalidBotNames) {
+			foreach (EBotFileType fileType in Enum.GetValues<EBotFileType>()) {
+				Assert.ThrowsExactly<ArgumentException>(() => GetFilePath(botName, fileType));
+			}
+		}
+	}
+
 	[DataRow(" ")]
 	[DataRow("\t")]
 	[DataRow("\r\n")]
@@ -475,6 +487,15 @@ internal sealed class Bot : TestBase {
 		Steam.Bot bot = GenerateBot();
 
 		Assert.IsNull(await bot.Commands.Response(EBotUserAccess.Owner, message, cancellationToken: CancellationToken).ConfigureAwait(false));
+	}
+
+	[TestMethod]
+	internal void ReturnsBotFilesDirectlyInConfigDirectory() {
+		string configDirectory = Path.GetFullPath(SharedInfo.ConfigDirectory);
+
+		foreach (string directory in Enum.GetValues<EBotFileType>().Select(static fileType => Path.GetDirectoryName(GetFilePath("Test", fileType)) ?? throw new InvalidOperationException())) {
+			Assert.AreEqual(configDirectory, Path.GetFullPath(directory));
+		}
 	}
 
 	[TestMethod]

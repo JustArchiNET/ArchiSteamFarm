@@ -654,6 +654,10 @@ public sealed class Bot : IAsyncDisposable, IDisposable {
 	public static string GetFilePath(string botName, EBotFileType fileType) {
 		ArgumentException.ThrowIfNullOrEmpty(botName);
 
+		if (!ASF.IsValidBotName(botName)) {
+			throw new ArgumentException(null, nameof(botName));
+		}
+
 		if (!Enum.IsDefined(fileType)) {
 			throw new InvalidEnumArgumentException(nameof(fileType), (int) fileType, typeof(EBotFileType));
 		}

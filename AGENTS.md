@@ -70,6 +70,7 @@ npm run-script deploy --prefix ASF-ui
 - Self-restarts must be serialized, validate the replacement before initiating irreversible shutdown, and prevent Windows interactive replacements from inheriting a potentially dead console.
 - Use existing NLog/`ArchiLogger`, serialization, collection, Steam, IPC, and plugin abstractions; avoid `.Result`, `.Wait()`, and ad-hoc logging.
 - Validate enums and use the established argument/null/invalid-operation exceptions.
+- Bot names must be a single filename component. Enforce `ASF.IsValidBotName` at input boundaries and `Bot.GetFilePath` must fail closed for invalid names; never rely on `Path.GetRelativePath` as a rooting check.
 - Release treats warnings as errors. Do not suppress analyzers unless justified; account for trimming and single-file/native variants.
 - Package versions belong in `Directory.Packages.props`; projects reference packages without version duplication.
 - MSTest 4 uses method-level parallelization and `TestBase` helpers. Keep tests isolated; use `[DataRow]`, `[TestCategory("Manual")]`, and `OSCondition` consistently.

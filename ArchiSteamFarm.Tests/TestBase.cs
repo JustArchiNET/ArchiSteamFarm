@@ -25,7 +25,6 @@ using System;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
-using ArchiSteamFarm.Core;
 using ArchiSteamFarm.Helpers.Json;
 using ArchiSteamFarm.NLog;
 using ArchiSteamFarm.Web;
@@ -49,9 +48,9 @@ internal abstract class TestBase {
 	protected async Task<T> WithWebBrowser<T>(Func<CancellationToken, Task<T>> action) {
 		ArgumentNullException.ThrowIfNull(action);
 
-		WebBrowser? previousWebBrowser = ASF.WebBrowser;
+		WebBrowser? previousWebBrowser = Core.ASF.WebBrowser;
 
-		PropertyInfo webBrowserProperty = typeof(ASF).GetProperty(nameof(ASF.WebBrowser)) ?? throw new InvalidOperationException(nameof(ASF.WebBrowser));
+		PropertyInfo webBrowserProperty = typeof(Core.ASF).GetProperty(nameof(Core.ASF.WebBrowser)) ?? throw new InvalidOperationException(nameof(Core.ASF.WebBrowser));
 
 		using WebBrowser webBrowser = new(new ArchiLogger("Test"));
 

@@ -172,7 +172,11 @@ public static class ASF {
 			return false;
 		}
 
-		return Path.GetRelativePath(".", botName) == botName;
+		if (Path.IsPathRooted(botName) || botName.Contains('/', StringComparison.Ordinal) || botName.Contains('\\', StringComparison.Ordinal)) {
+			return false;
+		}
+
+		return Path.GetFileName(botName) == botName;
 	}
 
 	internal static async Task RestartOrExit(CancellationToken cancellationToken = default) {
