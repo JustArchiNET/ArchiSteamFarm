@@ -30,7 +30,7 @@ namespace ArchiSteamFarm.Tests;
 
 #pragma warning disable CA1812 // False positive, the class is used during MSTest
 [TestClass]
-internal sealed class Trading {
+internal sealed class TradingTests {
 	[TestMethod]
 	internal void ExploitingNewSetsIsFairButNotNeutral() {
 		HashSet<Asset> inventory = [

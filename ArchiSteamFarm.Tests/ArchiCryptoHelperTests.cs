@@ -33,11 +33,11 @@ namespace ArchiSteamFarm.Tests;
 
 #pragma warning disable CA1812 // False positive, the class is used during MSTest
 [TestClass]
-internal sealed class ArchiCryptoHelper : TestBase {
+internal sealed class ArchiCryptoHelperTests : TestBase {
 	private const string TestPassword = "a2o41PuPdZNDLw9AT6dZt5pLVC23MN9O7NfKI4a0MWJgWWIAVGt3naYiIA0BhPel";
 
 	[UsedImplicitly]
-	public ArchiCryptoHelper(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
+	public ArchiCryptoHelperTests(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
 
 	[DataRow(ECryptoMethod.PlainText)]
 	[DataRow(ECryptoMethod.AES)]

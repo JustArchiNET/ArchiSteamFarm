@@ -74,6 +74,7 @@ npm run-script deploy --prefix ASF-ui
 - Release treats warnings as errors. Do not suppress analyzers unless justified; account for trimming and single-file/native variants.
 - Package versions belong in `Directory.Packages.props`; projects reference packages without version duplication.
 - MSTest 4 uses method-level parallelization and `TestBase` helpers. Keep tests isolated; use `[DataRow]`, `[TestCategory("Manual")]`, and `OSCondition` consistently.
+- Test fixture class names end in `Tests`, and their filenames match the class names. Do not widen production member accessibility for tests; use reflection for private members instead.
 - Manual/network/live-service tests stay outside normal CI unless they become deterministic.
 
 ## Plugins, IPC, UI, and Localization

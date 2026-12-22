@@ -22,28 +22,49 @@
 // limitations under the License.
 
 using System;
-using System.Buffers;
+using System.IO;
+using System.Threading.Tasks;
 using JetBrains.Annotations;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using static ArchiSteamFarm.Helpers.SerializableFile;
 
 namespace ArchiSteamFarm.Tests;
 
 #pragma warning disable CA1812 // False positive, the class is used during MSTest
 [TestClass]
-internal sealed class QrCodeHelper : TestBase {
-	private static readonly SearchValues<char> AllowedQrAscii = SearchValues.Create("█▀▄ \r\n");
-
+internal sealed class SerializableFileTests : TestBase {
 	[UsedImplicitly]
-	public QrCodeHelper(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
+	public SerializableFileTests(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
 
 	[TestMethod]
-	internal void GenerateAsciiContainsQrModules() {
-		string result = Helpers.QrCodeHelper.GenerateAscii("https://s.team/q/l/test");
+	internal async Task StaticWriteTests() {
+		string expectedFileContent = $"ASF-test-{Guid.NewGuid()}";
 
-		Print(result);
+		string tempFileName = Path.GetTempFileName();
 
-		Assert.IsFalse(string.IsNullOrWhiteSpace(result));
-		Assert.IsFalse(result.AsSpan().ContainsAnyExcept(AllowedQrAscii));
+		try {
+			Assert.IsTrue(File.Exists(tempFileName));
+		} finally {
+			File.Delete(tempFileName);
+		}
+
+		Assert.IsFalse(File.Exists(tempFileName));
+
+		try {
+			await Write(tempFileName, expectedFileContent, CancellationToken).ConfigureAwait(false);
+
+			Assert.IsTrue(File.Exists(tempFileName));
+			Assert.AreEqual(expectedFileContent, await File.ReadAllTextAsync(tempFileName, CancellationToken).ConfigureAwait(false));
+
+			expectedFileContent += "-2";
+
+			await Write(tempFileName, expectedFileContent, CancellationToken).ConfigureAwait(false);
+
+			Assert.IsTrue(File.Exists(tempFileName));
+			Assert.AreEqual(expectedFileContent, await File.ReadAllTextAsync(tempFileName, CancellationToken).ConfigureAwait(false));
+		} finally {
+			File.Delete(tempFileName);
+		}
 	}
 }
-#pragma warning restore CA1812
+#pragma warning restore CA1812 // False positive, the class is used during MSTest

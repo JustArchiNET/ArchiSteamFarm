@@ -38,12 +38,12 @@ namespace ArchiSteamFarm.Tests;
 #pragma warning disable CA1812 // False positive, the class is used during MSTest
 [DoNotParallelize]
 [TestClass]
-internal sealed class GitHubPluginUpdates : TestBase {
+internal sealed class GitHubPluginUpdatesTests : TestBase {
 	private const string PluginName = "ArchiSteamFarm.OfficialPlugins.Monitoring";
 	private const string Repository = "JustArchiNET/ArchiSteamFarm";
 
 	[UsedImplicitly]
-	public GitHubPluginUpdates(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
+	public GitHubPluginUpdatesTests(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
 
 	[TestCategory("Manual")]
 	[TestMethod]

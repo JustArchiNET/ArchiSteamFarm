@@ -29,7 +29,7 @@ namespace ArchiSteamFarm.Tests;
 
 #pragma warning disable CA1812 // False positive, the class is used during MSTest
 [TestClass]
-internal sealed class SteamUtilities {
+internal sealed class SteamUtilitiesTests {
 	[DataRow("730", EGameIdentifier.Application, EGameIdentifier.Application, 730U)]
 	[DataRow("730", EGameIdentifier.Package, EGameIdentifier.Package, 730U)]
 	[DataRow("app/730", EGameIdentifier.Package, EGameIdentifier.Application, 730U)]

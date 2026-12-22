@@ -30,9 +30,9 @@ namespace ArchiSteamFarm.Tests;
 
 #pragma warning disable CA1812 // False positive, the class is used during MSTest
 [TestClass]
-internal sealed class ASF : TestBase {
+internal sealed class ASFTests : TestBase {
 	[UsedImplicitly]
-	public ASF(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
+	public ASFTests(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
 
 	[DataRow("Test")]
 	[DataRow("Test Bot")]

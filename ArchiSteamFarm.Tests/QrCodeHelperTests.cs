@@ -22,49 +22,29 @@
 // limitations under the License.
 
 using System;
-using System.IO;
-using System.Threading.Tasks;
+using System.Buffers;
 using JetBrains.Annotations;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using static ArchiSteamFarm.Helpers.SerializableFile;
+using static ArchiSteamFarm.Helpers.QrCodeHelper;
 
 namespace ArchiSteamFarm.Tests;
 
 #pragma warning disable CA1812 // False positive, the class is used during MSTest
 [TestClass]
-internal sealed class SerializableFile : TestBase {
+internal sealed class QrCodeHelperTests : TestBase {
+	private static readonly SearchValues<char> AllowedQrAscii = SearchValues.Create("█▀▄ \r\n");
+
 	[UsedImplicitly]
-	public SerializableFile(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
+	public QrCodeHelperTests(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
 
 	[TestMethod]
-	internal async Task StaticWriteTests() {
-		string expectedFileContent = $"ASF-test-{Guid.NewGuid()}";
+	internal void GenerateAsciiContainsQrModules() {
+		string result = GenerateAscii("https://s.team/q/l/test");
 
-		string tempFileName = Path.GetTempFileName();
+		Print(result);
 
-		try {
-			Assert.IsTrue(File.Exists(tempFileName));
-		} finally {
-			File.Delete(tempFileName);
-		}
-
-		Assert.IsFalse(File.Exists(tempFileName));
-
-		try {
-			await Write(tempFileName, expectedFileContent, CancellationToken).ConfigureAwait(false);
-
-			Assert.IsTrue(File.Exists(tempFileName));
-			Assert.AreEqual(expectedFileContent, await File.ReadAllTextAsync(tempFileName, CancellationToken).ConfigureAwait(false));
-
-			expectedFileContent += "-2";
-
-			await Write(tempFileName, expectedFileContent, CancellationToken).ConfigureAwait(false);
-
-			Assert.IsTrue(File.Exists(tempFileName));
-			Assert.AreEqual(expectedFileContent, await File.ReadAllTextAsync(tempFileName, CancellationToken).ConfigureAwait(false));
-		} finally {
-			File.Delete(tempFileName);
-		}
+		Assert.IsFalse(string.IsNullOrWhiteSpace(result));
+		Assert.IsFalse(result.AsSpan().ContainsAnyExcept(AllowedQrAscii));
 	}
 }
-#pragma warning restore CA1812 // False positive, the class is used during MSTest
+#pragma warning restore CA1812

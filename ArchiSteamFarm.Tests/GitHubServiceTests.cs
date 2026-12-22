@@ -25,10 +25,10 @@ using System;
 using System.Collections.Immutable;
 using System.Threading.Tasks;
 using ArchiSteamFarm.Localization;
-using ArchiSteamFarm.Web.GitHub;
 using ArchiSteamFarm.Web.GitHub.Data;
 using JetBrains.Annotations;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using static ArchiSteamFarm.Web.GitHub.GitHubService;
 
 namespace ArchiSteamFarm.Tests;
 
@@ -46,7 +46,7 @@ internal sealed class GitHubServiceTests : TestBase {
 	[DataRow(true)]
 	[DataRow(false)]
 	public async Task GetLatestReleaseReturnsLatestRelease(bool stable) {
-		ReleaseResponse? release = await WithWebBrowser(cancellationToken => GitHubService.GetLatestRelease(Repository, stable, cancellationToken)).ConfigureAwait(false);
+		ReleaseResponse? release = await WithWebBrowser(cancellationToken => GetLatestRelease(Repository, stable, cancellationToken)).ConfigureAwait(false);
 
 		Print(release);
 
@@ -67,9 +67,9 @@ internal sealed class GitHubServiceTests : TestBase {
 	[TestMethod]
 	public async Task GetReleaseReturnsRequestedRelease() {
 		ReleaseResponse? release = await WithWebBrowser(static async cancellationToken => {
-				ReleaseResponse? latestRelease = await GitHubService.GetLatestRelease(Repository, cancellationToken: cancellationToken).ConfigureAwait(false);
+				ReleaseResponse? latestRelease = await GetLatestRelease(Repository, cancellationToken: cancellationToken).ConfigureAwait(false);
 
-				return latestRelease != null ? await GitHubService.GetRelease(Repository, latestRelease.Tag, cancellationToken).ConfigureAwait(false) : null;
+				return latestRelease != null ? await GetRelease(Repository, latestRelease.Tag, cancellationToken).ConfigureAwait(false) : null;
 			}
 		).ConfigureAwait(false);
 
@@ -88,7 +88,7 @@ internal sealed class GitHubServiceTests : TestBase {
 	[TestCategory("Manual")]
 	[TestMethod]
 	public async Task GetReleasesReturnsRequestedCount() {
-		ImmutableList<ReleaseResponse>? releases = await WithWebBrowser(static cancellationToken => GitHubService.GetReleases(Repository, 2, cancellationToken)).ConfigureAwait(false);
+		ImmutableList<ReleaseResponse>? releases = await WithWebBrowser(static cancellationToken => GetReleases(Repository, 2, cancellationToken)).ConfigureAwait(false);
 
 		Print(releases);
 

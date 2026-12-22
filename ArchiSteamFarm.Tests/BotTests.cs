@@ -33,6 +33,7 @@ using ArchiSteamFarm.Core;
 using ArchiSteamFarm.Helpers.Json;
 using ArchiSteamFarm.Steam;
 using ArchiSteamFarm.Steam.Data;
+using ArchiSteamFarm.Steam.Exchange;
 using ArchiSteamFarm.Steam.Storage;
 using ArchiSteamFarm.Storage;
 using JetBrains.Annotations;
@@ -43,14 +44,14 @@ namespace ArchiSteamFarm.Tests;
 
 #pragma warning disable CA1812 // False positive, the class is used during MSTest
 [TestClass]
-internal sealed class Bot : TestBase {
+internal sealed class BotTests : TestBase {
 	[UsedImplicitly]
-	public Bot(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
+	public BotTests(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
 
-	internal static Steam.Bot GenerateBot(string botName = "Test") {
+	internal static Bot GenerateBot(string botName = "Test") {
 		ArgumentException.ThrowIfNullOrEmpty(botName);
 
-		ConstructorInfo? constructor = typeof(Steam.Bot).GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic, [typeof(string), typeof(BotConfig), typeof(BotDatabase)]);
+		ConstructorInfo? constructor = typeof(Bot).GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic, [typeof(string), typeof(BotConfig), typeof(BotDatabase)]);
 
 		if (constructor == null) {
 			throw new InvalidOperationException(nameof(constructor));
@@ -70,9 +71,9 @@ internal sealed class Bot : TestBase {
 			throw new InvalidOperationException(nameof(botDatabase));
 		}
 
-		Core.ASF.GlobalDatabase ??= emptyObject.ToJsonObject<GlobalDatabase>();
+		ASF.GlobalDatabase ??= emptyObject.ToJsonObject<GlobalDatabase>();
 
-		return constructor.Invoke([botName, botConfig, botDatabase]) is Steam.Bot result ? result : throw new InvalidOperationException(nameof(result));
+		return constructor.Invoke([botName, botConfig, botDatabase]) is Bot result ? result : throw new InvalidOperationException(nameof(result));
 	}
 
 	[DataRow(" ")]
@@ -84,10 +85,10 @@ internal sealed class Bot : TestBase {
 
 		const ulong steamID = 76561197960265729;
 
-		string? commandPrefix = Core.ASF.GlobalConfig != null ? Core.ASF.GlobalConfig.CommandPrefix : GlobalConfig.DefaultCommandPrefix;
+		string? commandPrefix = ASF.GlobalConfig != null ? ASF.GlobalConfig.CommandPrefix : GlobalConfig.DefaultCommandPrefix;
 		string message = $"{commandPrefix}{whitespace}";
 
-		Steam.Bot bot = GenerateBot();
+		Bot bot = GenerateBot();
 
 		await bot.Commands.HandleMessage(steamID, message, CancellationToken).ConfigureAwait(false);
 		await bot.Commands.HandleMessage(1, 1, steamID, message, CancellationToken).ConfigureAwait(false);
@@ -484,7 +485,7 @@ internal sealed class Bot : TestBase {
 	internal async Task ResponseIgnoresWhitespaceOnlyCommands(string message) {
 		ArgumentNullException.ThrowIfNull(message);
 
-		Steam.Bot bot = GenerateBot();
+		Bot bot = GenerateBot();
 
 		Assert.IsNull(await bot.Commands.Response(EBotUserAccess.Owner, message, cancellationToken: CancellationToken).ConfigureAwait(false));
 	}
@@ -500,7 +501,7 @@ internal sealed class Bot : TestBase {
 
 	[TestMethod]
 	internal void SetUserInputAcceptsQrCodeLoginChoice() {
-		Steam.Bot bot = GenerateBot();
+		Bot bot = GenerateBot();
 
 		Assert.IsTrue(bot.SetUserInput(EUserInputType.QrCodeLogin, "Y"));
 		Assert.IsTrue(bot.SetUserInput(EUserInputType.QrCodeLogin, "n"));
@@ -532,14 +533,14 @@ internal sealed class Bot : TestBase {
 
 		HashSet<Asset> items = [];
 
-		for (byte i = 0; i < Steam.Exchange.Trading.MaxItemsPerTrade; i++) {
+		for (byte i = 0; i < Trading.MaxItemsPerTrade; i++) {
 			items.Add(CreateCard(1, realAppID: appID));
 			items.Add(CreateCard(2, realAppID: appID));
 		}
 
 		HashSet<Asset> itemsToSend = GetItemsForFullBadge(items, 2, appID);
 
-		Assert.IsLessThanOrEqualTo(Steam.Exchange.Trading.MaxItemsPerTrade, itemsToSend.Count);
+		Assert.IsLessThanOrEqualTo(Trading.MaxItemsPerTrade, itemsToSend.Count);
 	}
 
 	[TestMethod]
@@ -563,7 +564,7 @@ internal sealed class Bot : TestBase {
 
 		HashSet<Asset> itemsToSend = GetItemsForFullBadge(items, itemsPerSet);
 
-		Assert.IsLessThanOrEqualTo(Steam.Exchange.Trading.MaxItemsPerTrade, itemsToSend.Count);
+		Assert.IsLessThanOrEqualTo(Trading.MaxItemsPerTrade, itemsToSend.Count);
 	}
 
 	[TestMethod]
@@ -600,10 +601,10 @@ internal sealed class Bot : TestBase {
 
 	private static Asset CreateCard(ulong classID, ulong instanceID = 0, uint amount = 1, bool marketable = false, bool tradable = false, uint realAppID = Asset.SteamAppID, EAssetType type = EAssetType.TradingCard, EAssetRarity rarity = EAssetRarity.Common) => new(Asset.SteamAppID, Asset.SteamCommunityContextID, classID, amount, new InventoryDescription(Asset.SteamAppID, classID, instanceID, marketable, tradable, realAppID, type, rarity));
 
-	private static HashSet<Asset> GetItemsForFullBadge(IReadOnlyCollection<Asset> inventory, byte cardsPerSet, uint appID, ushort maxItems = Steam.Exchange.Trading.MaxItemsPerTrade) => GetItemsForFullBadge(inventory, new Dictionary<uint, byte> { { appID, cardsPerSet } }, maxItems);
+	private static HashSet<Asset> GetItemsForFullBadge(IReadOnlyCollection<Asset> inventory, byte cardsPerSet, uint appID, ushort maxItems = Trading.MaxItemsPerTrade) => GetItemsForFullBadge(inventory, new Dictionary<uint, byte> { { appID, cardsPerSet } }, maxItems);
 
-	private static HashSet<Asset> GetItemsForFullBadge(IReadOnlyCollection<Asset> inventory, [SuppressMessage("ReSharper", "SuggestBaseTypeForParameter")] Dictionary<uint, byte> cardsPerSet, ushort maxItems = Steam.Exchange.Trading.MaxItemsPerTrade) {
-		Dictionary<(uint AppID, ulong ContextID, uint RealAppID, EAssetType Type, EAssetRarity Rarity), List<uint>> inventorySets = Steam.Exchange.Trading.GetInventorySets(inventory);
+	private static HashSet<Asset> GetItemsForFullBadge(IReadOnlyCollection<Asset> inventory, [SuppressMessage("ReSharper", "SuggestBaseTypeForParameter")] Dictionary<uint, byte> cardsPerSet, ushort maxItems = Trading.MaxItemsPerTrade) {
+		Dictionary<(uint AppID, ulong ContextID, uint RealAppID, EAssetType Type, EAssetRarity Rarity), List<uint>> inventorySets = Trading.GetInventorySets(inventory);
 
 		return [.. GetItemsForFullSets(inventory, inventorySets.ToDictionary(static kv => kv.Key, kv => (SetsToExtract: inventorySets[kv.Key][0], cardsPerSet[kv.Key.RealAppID])), maxItems)];
 	}

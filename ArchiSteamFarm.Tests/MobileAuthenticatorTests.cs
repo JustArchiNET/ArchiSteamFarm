@@ -25,13 +25,15 @@ using System;
 using System.Reflection;
 using System.Text.Json.Nodes;
 using ArchiSteamFarm.Helpers.Json;
+using ArchiSteamFarm.Steam;
+using ArchiSteamFarm.Steam.Security;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace ArchiSteamFarm.Tests;
 
 #pragma warning disable CA1812 // False positive, the class is used during MSTest
 [TestClass]
-internal sealed class MobileAuthenticator {
+internal sealed class MobileAuthenticatorTests {
 	[DataRow("qrg+wW8/u/TDt2i/+FQuPhuVrmY=", (ulong) 1337, "QFo72j9TnG+uRXe9EIJs4zyBPo0=")]
 	[DataRow("qrg+wW8/u/TDt2i/+FQuPhuVrmY=", (ulong) 1337, "mYbCKs8ZvsVN2odCMxpvidrIu1c=", "conf")]
 	[DataRow("qrg+wW8/u/TDt2i/+FQuPhuVrmY=", (ulong) 1723332288, "hiEx+JBqJqFJnSSL+dEthPHOmsc=")]
@@ -42,13 +44,13 @@ internal sealed class MobileAuthenticator {
 		ArgumentOutOfRangeException.ThrowIfZero(time);
 		ArgumentException.ThrowIfNullOrEmpty(expectedCode);
 
-		MethodInfo? method = typeof(Steam.Security.MobileAuthenticator).GetMethod(nameof(GenerateConfirmationHash), BindingFlags.Instance | BindingFlags.NonPublic, [typeof(ulong), typeof(string)]);
+		MethodInfo? method = typeof(MobileAuthenticator).GetMethod(nameof(GenerateConfirmationHash), BindingFlags.Instance | BindingFlags.NonPublic, [typeof(ulong), typeof(string)]);
 
 		if (method == null) {
 			throw new InvalidOperationException(nameof(method));
 		}
 
-		using Steam.Security.MobileAuthenticator authenticator = GenerateMobileAuthenticator(identitySecret, identitySecret);
+		using MobileAuthenticator authenticator = GenerateMobileAuthenticator(identitySecret, identitySecret);
 
 		string? result = method.Invoke(authenticator, [time, tag]) as string;
 
@@ -64,7 +66,7 @@ internal sealed class MobileAuthenticator {
 		ArgumentOutOfRangeException.ThrowIfZero(time);
 		ArgumentException.ThrowIfNullOrEmpty(expectedCode);
 
-		using Steam.Security.MobileAuthenticator authenticator = GenerateMobileAuthenticator(sharedSecret, sharedSecret);
+		using MobileAuthenticator authenticator = GenerateMobileAuthenticator(sharedSecret, sharedSecret);
 
 		string? result = authenticator.GenerateTokenForTime(time);
 
@@ -72,7 +74,7 @@ internal sealed class MobileAuthenticator {
 		Assert.AreEqual(expectedCode, result);
 	}
 
-	private static Steam.Security.MobileAuthenticator GenerateMobileAuthenticator(string identitySecret, string sharedSecret) {
+	private static MobileAuthenticator GenerateMobileAuthenticator(string identitySecret, string sharedSecret) {
 		ArgumentException.ThrowIfNullOrEmpty(identitySecret);
 		ArgumentException.ThrowIfNullOrEmpty(sharedSecret);
 
@@ -81,13 +83,13 @@ internal sealed class MobileAuthenticator {
 			["shared_secret"] = sharedSecret
 		};
 
-		Steam.Security.MobileAuthenticator? result = jsonObject.ToJsonObject<Steam.Security.MobileAuthenticator>();
+		MobileAuthenticator? result = jsonObject.ToJsonObject<MobileAuthenticator>();
 
 		if (result == null) {
 			throw new InvalidOperationException(nameof(result));
 		}
 
-		Steam.Bot bot = Bot.GenerateBot();
+		Bot bot = BotTests.GenerateBot();
 
 		result.Init(bot);
 

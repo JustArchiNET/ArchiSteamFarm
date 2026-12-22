@@ -34,9 +34,9 @@ namespace ArchiSteamFarm.Tests;
 
 #pragma warning disable CA1812 // False positive, the class is used during MSTest
 [TestClass]
-internal sealed class SteamChatMessage : TestBase {
+internal sealed class SteamChatMessageTests : TestBase {
 	[UsedImplicitly]
-	public SteamChatMessage(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
+	public SteamChatMessageTests(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
 
 	[TestMethod]
 	internal async Task CanSplitEvenWithStupidlyLongPrefix() {
