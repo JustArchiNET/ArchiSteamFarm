@@ -492,7 +492,7 @@ StackTrace :
 		<value>Connexion au réseau Steam perdue. Reconnexion...</value>
 	</data>
 	<data name="BotAccountFree" xml:space="preserve">
-		<value>Le compte est actuellement gratuit : le processus de farming est disponible !</value>
+		<value>Le compte est actuellement libre : le processus de collecte est disponible !</value>
 	</data>
 	<data name="BotAccountOccupied" xml:space="preserve">
 		<value>Ce compte est actuellement utilisé : ASF reprendra la collecte quand celui-ci sera libre...</value>
@@ -766,7 +766,7 @@ Durée de fonctionnement : {1}</value>
 		<value>Votre ASF a planté trop de fois récemment, et en raison de cela l'initialisation du processus a été désactivée. Recherchez et corrigez votre configuration puis supprimez le fichier ASF.crash de votre dossier de configuration. Si vous savez vraiment ce que vous faites, utilizes l'argument --ignore-unsupported-environment.</value>
 	</data>
 	<data name="IdlingGameNotPossiblePrivate" xml:space="preserve">
-		<value>L'agriculture {0} ({1}) est désactivée, car ce jeu est actuellement marqué comme privé. Si vous avez l'intention d'ASF de cultiver ce jeu, alors envisagez de modifier ses paramètres de confidentialité.</value>
+		<value>La collecte de {0} ({1}) est désactivée, car ce jeu est actuellement marqué comme privé. Si vous souhaitez employer ASF avec ce jeu, alors envisagez de modifier ses paramètres de confidentialité.</value>
 		<comment>{0} will be replaced by game's ID (number), {1} will be replaced by game's name</comment>
 	</data>
 	<data name="WarningSkipping" xml:space="preserve">

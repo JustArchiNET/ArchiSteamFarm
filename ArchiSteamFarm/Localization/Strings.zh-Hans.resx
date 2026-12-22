@@ -656,7 +656,7 @@
 		<value>无法重启 ASF，当前进程将继续运行。</value>
 	</data>
 	<data name="ErrorRestartProcessExited" xml:space="preserve">
-		<value>替换 ASF 进程在重启完成之前用代码 {0} 退出。</value>
+		<value>在重启完成之前，替换 ASF 进程以代码 {0} 退出。</value>
 		<comment>{0} will be replaced by process exit code (number)</comment>
 	</data>
 	<data name="BotHandledConfirmations" xml:space="preserve">
