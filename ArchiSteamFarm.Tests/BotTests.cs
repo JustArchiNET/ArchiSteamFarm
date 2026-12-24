@@ -26,7 +26,6 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using ArchiSteamFarm.Core;
@@ -51,12 +50,6 @@ internal sealed class BotTests : TestBase {
 	internal static Bot GenerateBot(string botName = "Test") {
 		ArgumentException.ThrowIfNullOrEmpty(botName);
 
-		ConstructorInfo? constructor = typeof(Bot).GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic, [typeof(string), typeof(BotConfig), typeof(BotDatabase)]);
-
-		if (constructor == null) {
-			throw new InvalidOperationException(nameof(constructor));
-		}
-
 		JsonObject emptyObject = new();
 
 		BotConfig? botConfig = emptyObject.ToJsonObject<BotConfig>();
@@ -73,7 +66,7 @@ internal sealed class BotTests : TestBase {
 
 		ASF.GlobalDatabase ??= emptyObject.ToJsonObject<GlobalDatabase>();
 
-		return constructor.Invoke([botName, botConfig, botDatabase]) is Bot result ? result : throw new InvalidOperationException(nameof(result));
+		return InvokeConstructor<Bot>(botName, botConfig, botDatabase);
 	}
 
 	[DataRow(" ")]

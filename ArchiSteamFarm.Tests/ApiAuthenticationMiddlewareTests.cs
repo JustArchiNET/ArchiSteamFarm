@@ -24,7 +24,6 @@
 using System;
 using System.IO;
 using System.Net;
-using System.Reflection;
 using System.Threading.Tasks;
 using ArchiSteamFarm.IPC.Integration;
 using JetBrains.Annotations;
@@ -203,13 +202,7 @@ internal sealed class ApiAuthenticationMiddlewareTests : TestBase {
 	private static bool IsBrowserRequestAllowed(HttpContext context, string? ipcPassword) {
 		ArgumentNullException.ThrowIfNull(context);
 
-		MethodInfo? method = typeof(ApiAuthenticationMiddleware).GetMethod("IsBrowserRequestAllowed", BindingFlags.Static | BindingFlags.NonPublic, [typeof(HttpContext), typeof(string)]);
-
-		if (method == null) {
-			throw new InvalidOperationException(nameof(method));
-		}
-
-		return method.Invoke(null, [context, ipcPassword]) is bool result ? result : throw new InvalidOperationException(nameof(result));
+		return InvokeMethod<bool>(GetMethod(typeof(ApiAuthenticationMiddleware), "IsBrowserRequestAllowed"), null, context, ipcPassword);
 	}
 }
 #pragma warning restore CA1812 // False positive, the class is used during MSTest

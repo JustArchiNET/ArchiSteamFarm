@@ -22,7 +22,6 @@
 // limitations under the License.
 
 using System;
-using System.Reflection;
 using System.Text.Json.Nodes;
 using ArchiSteamFarm.Helpers.Json;
 using ArchiSteamFarm.Steam;
@@ -33,7 +32,9 @@ namespace ArchiSteamFarm.Tests;
 
 #pragma warning disable CA1812 // False positive, the class is used during MSTest
 [TestClass]
-internal sealed class MobileAuthenticatorTests {
+internal sealed class MobileAuthenticatorTests : TestBase {
+	public MobileAuthenticatorTests(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
+
 	[DataRow("qrg+wW8/u/TDt2i/+FQuPhuVrmY=", (ulong) 1337, "QFo72j9TnG+uRXe9EIJs4zyBPo0=")]
 	[DataRow("qrg+wW8/u/TDt2i/+FQuPhuVrmY=", (ulong) 1337, "mYbCKs8ZvsVN2odCMxpvidrIu1c=", "conf")]
 	[DataRow("qrg+wW8/u/TDt2i/+FQuPhuVrmY=", (ulong) 1723332288, "hiEx+JBqJqFJnSSL+dEthPHOmsc=")]
@@ -44,17 +45,10 @@ internal sealed class MobileAuthenticatorTests {
 		ArgumentOutOfRangeException.ThrowIfZero(time);
 		ArgumentException.ThrowIfNullOrEmpty(expectedCode);
 
-		MethodInfo? method = typeof(MobileAuthenticator).GetMethod(nameof(GenerateConfirmationHash), BindingFlags.Instance | BindingFlags.NonPublic, [typeof(ulong), typeof(string)]);
-
-		if (method == null) {
-			throw new InvalidOperationException(nameof(method));
-		}
-
 		using MobileAuthenticator authenticator = GenerateMobileAuthenticator(identitySecret, identitySecret);
 
-		string? result = method.Invoke(authenticator, [time, tag]) as string;
+		string result = InvokeMethod<string>(GetMethod(typeof(MobileAuthenticator), nameof(GenerateConfirmationHash)), authenticator, time, tag);
 
-		Assert.IsNotNull(result);
 		Assert.AreEqual(expectedCode, result);
 	}
 

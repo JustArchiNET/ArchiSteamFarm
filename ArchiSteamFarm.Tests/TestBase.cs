@@ -22,6 +22,7 @@
 // limitations under the License.
 
 using System;
+using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
@@ -44,19 +45,35 @@ internal abstract class TestBase {
 		TestContext = testContext;
 	}
 
-	protected static PropertyInfo GetProperty(object target, string name) {
-		ArgumentNullException.ThrowIfNull(target);
+	protected static MethodInfo GetMethod(Type type, string name) {
+		ArgumentNullException.ThrowIfNull(type);
 		ArgumentException.ThrowIfNullOrEmpty(name);
 
-		for (Type? type = target.GetType(); type != null; type = type.BaseType) {
-			PropertyInfo? property = type.GetProperty(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+		return type.GetMethod(name, BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic) ?? throw new InvalidOperationException(name);
+	}
 
-			if (property != null) {
-				return property;
-			}
-		}
+	protected static PropertyInfo GetProperty(object target, string name) {
+		ArgumentNullException.ThrowIfNull(target);
 
-		throw new InvalidOperationException(nameof(name));
+		return GetProperty(target.GetType(), name);
+	}
+
+	protected static T InvokeConstructor<T>(params object?[] arguments) {
+		ArgumentNullException.ThrowIfNull(arguments);
+
+		ConstructorInfo constructor = typeof(T).GetConstructor(
+			BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public,
+			[.. arguments.Select(static argument => argument?.GetType() ?? throw new InvalidOperationException(nameof(argument)))]
+		) ?? throw new InvalidOperationException(typeof(T).FullName);
+
+		return constructor.Invoke(arguments) is T result ? result : throw new InvalidOperationException(constructor.DeclaringType?.FullName);
+	}
+
+	protected static T InvokeMethod<T>(MethodInfo method, object? target, params object?[] arguments) {
+		ArgumentNullException.ThrowIfNull(method);
+		ArgumentNullException.ThrowIfNull(arguments);
+
+		return method.Invoke(target, arguments) is T result ? result : throw new InvalidOperationException(method.Name);
 	}
 
 	protected void Print<T>(T obj) => TestContext.WriteLine(obj?.ToJsonText(true) ?? "null");
@@ -74,7 +91,7 @@ internal abstract class TestBase {
 
 		WebBrowser? previousWebBrowser = ASF.WebBrowser;
 
-		PropertyInfo webBrowserProperty = typeof(ASF).GetProperty(nameof(ASF.WebBrowser)) ?? throw new InvalidOperationException(nameof(ASF.WebBrowser));
+		PropertyInfo webBrowserProperty = GetProperty(typeof(ASF), nameof(ASF.WebBrowser));
 
 		using WebBrowser webBrowser = new(new ArchiLogger("Test"));
 
@@ -85,5 +102,20 @@ internal abstract class TestBase {
 		} finally {
 			webBrowserProperty.SetValue(null, previousWebBrowser);
 		}
+	}
+
+	private static PropertyInfo GetProperty(Type type, string name) {
+		ArgumentNullException.ThrowIfNull(type);
+		ArgumentException.ThrowIfNullOrEmpty(name);
+
+		for (Type? currentType = type; currentType != null; currentType = currentType.BaseType) {
+			PropertyInfo? property = currentType.GetProperty(name, BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+
+			if (property != null) {
+				return property;
+			}
+		}
+
+		throw new InvalidOperationException(nameof(name));
 	}
 }

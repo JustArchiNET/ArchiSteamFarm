@@ -35,9 +35,8 @@ namespace ArchiSteamFarm.Tests;
 [TestClass]
 internal sealed class ItemsMatcherListingTests : TestBase {
 	private static readonly Assembly ItemsMatcherAssembly = Assembly.Load($"{nameof(ArchiSteamFarm)}.{nameof(OfficialPlugins)}.ItemsMatcher");
-
 	private static readonly Type AssetForListingType = ItemsMatcherAssembly.GetType($"{nameof(ArchiSteamFarm)}.{nameof(OfficialPlugins)}.ItemsMatcher.Data.AssetForListing", true) ?? throw new InvalidOperationException(nameof(AssetForListingType));
-	private static readonly MethodInfo GetDeduplicatedAssetsForListingMethod = ItemsMatcherAssembly.GetType($"{nameof(ArchiSteamFarm)}.{nameof(OfficialPlugins)}.ItemsMatcher.RemoteCommunication", true)?.GetMethod("GetDeduplicatedAssetsForListing", BindingFlags.Static | BindingFlags.NonPublic) ?? throw new InvalidOperationException(nameof(GetDeduplicatedAssetsForListingMethod));
+	private static readonly MethodInfo GetDeduplicatedAssetsForListingMethod = GetMethod(ItemsMatcherAssembly.GetType($"{nameof(ArchiSteamFarm)}.{nameof(OfficialPlugins)}.ItemsMatcher.RemoteCommunication", true) ?? throw new InvalidOperationException(nameof(GetDeduplicatedAssetsForListingMethod)), "GetDeduplicatedAssetsForListing");
 
 	public ItemsMatcherListingTests(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
 
@@ -136,9 +135,7 @@ internal sealed class ItemsMatcherListingTests : TestBase {
 		object previous = CreateAsset(1, 0, 0, 10);
 		object current = CreateAsset(1, 0, 0, 10, false);
 
-		MethodInfo requiresVerification = AssetForListingType.GetMethod("RequiresBackendVerification", BindingFlags.Instance | BindingFlags.NonPublic) ?? throw new InvalidOperationException(nameof(requiresVerification));
-
-		bool result = (bool) requiresVerification.Invoke(current, [previous])!;
+		bool result = InvokeMethod<bool>(GetMethod(AssetForListingType, "RequiresBackendVerification"), current, previous);
 
 		Assert.IsFalse(result);
 	}
@@ -191,11 +188,7 @@ internal sealed class ItemsMatcherListingTests : TestBase {
 		((IDictionary) set).Add(1UL, targetAmount);
 		((IDictionary) state).Add((Asset.SteamAppID, Asset.SteamCommunityContextID, 1U, EAssetType.TradingCard, EAssetRarity.Common), set);
 
-		object? result = GetDeduplicatedAssetsForListingMethod.Invoke(null, [assetList, state, previousList]);
-
-		if (result is not IEnumerable selectedAssets) {
-			throw new InvalidOperationException(nameof(result));
-		}
+		IEnumerable selectedAssets = InvokeMethod<IEnumerable>(GetDeduplicatedAssetsForListingMethod, null, assetList, state, previousList);
 
 		List<ulong> selectedAssetIDs = [
 			.. from object selectedAsset in selectedAssets select (ulong) GetProperty(selectedAsset, "AssetID").GetValue(selectedAsset)!
