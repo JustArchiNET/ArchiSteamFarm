@@ -1,0 +1,209 @@
+// ----------------------------------------------------------------------------------------------
+//     _                _      _  ____   _                           _____
+//    / \    _ __  ___ | |__  (_)/ ___| | |_  ___   __ _  _ __ ___  |  ___|__ _  _ __  _ __ ___
+//   / _ \  | '__|/ __|| '_ \ | |\___ \ | __|/ _ \ / _` || '_ ` _ \ | |_  / _` || '__|| '_ ` _ \
+//  / ___ \ | |  | (__ | | | || | ___) || |_|  __/| (_| || | | | | ||  _|| (_| || |   | | | | | |
+// /_/   \_\|_|   \___||_| |_||_||____/  \__|\___| \__,_||_| |_| |_||_|   \__,_||_|   |_| |_| |_|
+// ----------------------------------------------------------------------------------------------
+// |
+// Copyright 2015-2026 Łukasz "JustArchi" Domeradzki
+// Contact: JustArchi@JustArchi.net
+// |
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+// |
+// http://www.apache.org/licenses/LICENSE-2.0
+// |
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using ArchiSteamFarm.Steam.Data;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace ArchiSteamFarm.Tests;
+
+#pragma warning disable CA1812 // False positive, the class is used internally by MSTest
+[TestClass]
+internal sealed class ItemsMatcherListingTests : TestBase {
+	private static readonly Assembly ItemsMatcherAssembly = Assembly.Load($"{nameof(ArchiSteamFarm)}.{nameof(OfficialPlugins)}.ItemsMatcher");
+
+	private static readonly Type AssetForListingType = ItemsMatcherAssembly.GetType($"{nameof(ArchiSteamFarm)}.{nameof(OfficialPlugins)}.ItemsMatcher.Data.AssetForListing", true) ?? throw new InvalidOperationException(nameof(AssetForListingType));
+	private static readonly MethodInfo GetDeduplicatedAssetsForListingMethod = ItemsMatcherAssembly.GetType($"{nameof(ArchiSteamFarm)}.{nameof(OfficialPlugins)}.ItemsMatcher.RemoteCommunication", true)?.GetMethod("GetDeduplicatedAssetsForListing", BindingFlags.Static | BindingFlags.NonPublic) ?? throw new InvalidOperationException(nameof(GetDeduplicatedAssetsForListingMethod));
+
+	public ItemsMatcherListingTests(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
+
+	[TestMethod]
+	internal void DeduplicationAvoidsRemovingAnUnchangedRowToChangeAnother() {
+		object firstPrevious = CreateAsset(1, 0, 0, 5);
+		object secondPrevious = CreateAsset(2, 1, 1, 10);
+
+		object first = CreateAsset(1, 0, 0, 5);
+		object second = CreateAsset(2, 10, 9, 10);
+
+		ulong[] selectedAssetIDs = Deduplicate((object[]) [first, second], (object[]) [firstPrevious, secondPrevious], 10);
+
+		CollectionAssert.AreEqual(new ulong[] { 1, 2 }, selectedAssetIDs);
+	}
+
+	[TestMethod]
+	internal void DeduplicationAvoidsUnnecessaryBackendVerification() {
+		object stablePrevious = CreateAsset(1, 0, 0, 10);
+		object changedPrevious = CreateAsset(2, 1, 1, 1);
+		SetProperty(changedPrevious, "ClassID", 2UL);
+
+		object stableCurrent = CreateAsset(1, 5, 0, 10);
+		object changedCurrent = CreateAsset(2, 10, 1, 1);
+
+		ulong[] selectedAssetIDs = Deduplicate((object[]) [stableCurrent, changedCurrent], (object[]) [stablePrevious, changedPrevious], 10);
+
+		CollectionAssert.AreEqual(new ulong[] { 1 }, selectedAssetIDs);
+	}
+
+	[TestMethod]
+	internal void DeduplicationCanPreservePreviousAmountAfterStackGrowth() {
+		object stablePrevious = CreateAsset(1, 0, 0, 5);
+		object changedPrevious = CreateAsset(2, 1, 1, 20);
+		SetProperty(changedPrevious, "ClassID", 2UL);
+
+		object stableCurrent = CreateAsset(1, 5, 0, 10);
+		object changedCurrent = CreateAsset(2, 10, 1, 20);
+
+		ulong[] selectedAssetIDs = Deduplicate((object[]) [stableCurrent, changedCurrent], (object[]) [stablePrevious, changedPrevious], 5);
+
+		CollectionAssert.AreEqual(new ulong[] { 1 }, selectedAssetIDs);
+	}
+
+	[TestMethod]
+	internal void DeduplicationPrefersPreviouslyAnnouncedRepresentative() {
+		object previous = CreateAsset(1, 0, 0, 10);
+		object first = CreateAsset(1, 5, 0, 10);
+		object second = CreateAsset(2, 10, 1, 10);
+
+		ulong[] selectedAssetIDs = Deduplicate((object[]) [first, second], (object[]) [previous], 10);
+
+		CollectionAssert.AreEqual(new ulong[] { 1 }, selectedAssetIDs);
+	}
+
+	[TestMethod]
+	internal void DeduplicationPreservesMaximumUnchangedBackendRows() {
+		object firstPrevious = CreateAsset(1, 0, 0, 5);
+		object secondPrevious = CreateAsset(2, 1, 1, 10);
+
+		object first = CreateAsset(1, 0, 0, 5);
+		object second = CreateAsset(2, 10, 9, 10);
+
+		ulong[] selectedAssetIDs = Deduplicate((object[]) [first, second], (object[]) [firstPrevious, secondPrevious], 5);
+
+		CollectionAssert.AreEqual(new ulong[] { 1 }, selectedAssetIDs);
+	}
+
+	[TestMethod]
+	internal void DeduplicationPreservesTradableRepresentativePreference() {
+		object previous = CreateAsset(1, 0, 0, 10, false);
+		object first = CreateAsset(1, 0, 0, 10, false);
+		object second = CreateAsset(2, 10, 1, 10);
+
+		ulong[] selectedAssetIDs = Deduplicate((object[]) [first, second], (object[]) [previous], 10);
+
+		CollectionAssert.AreEqual(new ulong[] { 2 }, selectedAssetIDs);
+	}
+
+	[TestMethod]
+	internal void DeduplicationPreservesUnitStacksAcrossIndexChurn() {
+		object firstPrevious = CreateAsset(1, 0, 0, 1);
+		object secondPrevious = CreateAsset(2, 1, 1, 1);
+
+		object inserted = CreateAsset(3, 0, 0, 1);
+		object first = CreateAsset(1, 1, 3, 1);
+		object second = CreateAsset(2, 2, 1, 1);
+
+		ulong[] selectedAssetIDs = Deduplicate((object[]) [inserted, first, second], (object[]) [firstPrevious, secondPrevious], 2);
+
+		CollectionAssert.AreEqual(new ulong[] { 1, 2 }, selectedAssetIDs);
+	}
+
+	[TestMethod]
+	internal void DeduplicationTreatsDecreasedTradabilityAsConservative() {
+		object previous = CreateAsset(1, 0, 0, 10);
+		object current = CreateAsset(1, 0, 0, 10, false);
+
+		MethodInfo requiresVerification = AssetForListingType.GetMethod("RequiresBackendVerification", BindingFlags.Instance | BindingFlags.NonPublic) ?? throw new InvalidOperationException(nameof(requiresVerification));
+
+		bool result = (bool) requiresVerification.Invoke(current, [previous])!;
+
+		Assert.IsFalse(result);
+	}
+
+	[TestMethod]
+	internal void DeduplicationUsesFewestStableFallbackRepresentatives() {
+		object first = CreateAsset(1, 20, 0, 5);
+		object second = CreateAsset(2, 0, 0, 15);
+
+		ulong[] selectedAssetIDs = Deduplicate((object[]) [first, second], (object[]) [], 15);
+
+		CollectionAssert.AreEqual(new ulong[] { 2 }, selectedAssetIDs);
+	}
+
+	private static object CreateAsset(ulong assetID, uint index, ulong previousAssetID, uint amount, bool tradable = true) {
+		object asset = Activator.CreateInstance(AssetForListingType, true) ?? throw new InvalidOperationException(nameof(asset));
+
+		SetProperty(asset, "Amount", amount);
+		SetProperty(asset, "AssetID", assetID);
+		SetProperty(asset, "ClassID", 1UL);
+		SetProperty(asset, "Index", index);
+		SetProperty(asset, "PreviousAssetID", previousAssetID);
+		SetProperty(asset, "Rarity", EAssetRarity.Common);
+		SetProperty(asset, "RealAppID", 1U);
+		SetProperty(asset, "Tradable", tradable);
+		SetProperty(asset, "Type", EAssetType.TradingCard);
+
+		return asset;
+	}
+
+	private static ulong[] Deduplicate(IEnumerable<object> assets, IEnumerable<object> previouslyAnnouncedAssets, uint targetAmount) {
+		Type listType = typeof(List<>).MakeGenericType(AssetForListingType);
+		object assetList = Activator.CreateInstance(listType) ?? throw new InvalidOperationException(nameof(assetList));
+		object previousList = Activator.CreateInstance(listType) ?? throw new InvalidOperationException(nameof(previousList));
+
+		foreach (object asset in assets) {
+			((IList) assetList).Add(asset);
+		}
+
+		foreach (object asset in previouslyAnnouncedAssets) {
+			((IList) previousList).Add(asset);
+		}
+
+		Type keyType = typeof(ValueTuple<uint, ulong, uint, EAssetType, EAssetRarity>);
+		Type setType = typeof(Dictionary<ulong, uint>);
+		Type stateType = typeof(Dictionary<,>).MakeGenericType(keyType, setType);
+		object state = Activator.CreateInstance(stateType) ?? throw new InvalidOperationException(nameof(state));
+		object set = Activator.CreateInstance(setType) ?? throw new InvalidOperationException(nameof(set));
+
+		((IDictionary) set).Add(1UL, targetAmount);
+		((IDictionary) state).Add((Asset.SteamAppID, Asset.SteamCommunityContextID, 1U, EAssetType.TradingCard, EAssetRarity.Common), set);
+
+		object? result = GetDeduplicatedAssetsForListingMethod.Invoke(null, [assetList, state, previousList]);
+
+		if (result is not IEnumerable selectedAssets) {
+			throw new InvalidOperationException(nameof(result));
+		}
+
+		List<ulong> selectedAssetIDs = [
+			.. from object selectedAsset in selectedAssets select (ulong) GetProperty(selectedAsset, "AssetID").GetValue(selectedAsset)!
+		];
+
+		selectedAssetIDs.Sort();
+
+		return [.. selectedAssetIDs];
+	}
+}
+#pragma warning restore CA1812 // False positive, the class is used internally by MSTest

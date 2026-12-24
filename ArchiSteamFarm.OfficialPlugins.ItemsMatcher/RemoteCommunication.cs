@@ -25,6 +25,7 @@ using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -495,28 +496,7 @@ internal sealed class RemoteCommunication : IAsyncDisposable, IDisposable {
 					}
 				}
 
-				HashSet<AssetForListing> assetsForListingFiltered = [];
-
-				foreach (AssetForListing asset in assetsForListing.Where(asset => state.TryGetValue((Asset.SteamAppID, Asset.SteamCommunityContextID, asset.RealAppID, asset.Type, asset.Rarity), out Dictionary<ulong, uint>? setState) && setState.TryGetValue(asset.ClassID, out uint targetAmount) && (targetAmount > 0)).OrderByDescending(static asset => asset.Tradable).ThenByDescending(static asset => asset.Index)) {
-					(uint AppID, ulong ContextID, uint RealAppID, EAssetType Type, EAssetRarity Rarity) key = (Asset.SteamAppID, Asset.SteamCommunityContextID, asset.RealAppID, asset.Type, asset.Rarity);
-
-					if (!state.TryGetValue(key, out Dictionary<ulong, uint>? setState) || !setState.TryGetValue(asset.ClassID, out uint targetAmount) || (targetAmount == 0)) {
-						// We're not interested in this combination
-						continue;
-					}
-
-					if (asset.Amount >= targetAmount) {
-						asset.Amount = targetAmount;
-
-						if (setState.Remove(asset.ClassID) && (setState.Count == 0)) {
-							state.Remove(key);
-						}
-					} else {
-						setState[asset.ClassID] = targetAmount - asset.Amount;
-					}
-
-					assetsForListingFiltered.Add(asset);
-				}
+				HashSet<AssetForListing> assetsForListingFiltered = GetDeduplicatedAssetsForListing(assetsForListing, state, BotCache.LastAnnouncedAssetsForListing);
 
 				assetsForListing.RemoveAll(asset => !assetsForListingFiltered.Contains(asset));
 
@@ -857,6 +837,123 @@ internal sealed class RemoteCommunication : IAsyncDisposable, IDisposable {
 				MatchActivelyTimer.Change(TimeSpan.Zero, TimeSpan.FromHours(6));
 			}
 		}
+	}
+
+	private static void FillRemainingAmount(IEnumerable<(AssetForListing Asset, uint AvailableAmount, uint AllocatedAmount, bool PreviouslyAnnounced)> candidates, [SuppressMessage("ReSharper", "SuggestBaseTypeForParameter")] HashSet<AssetForListing> selectedAssets, ref uint remainingAmount) {
+		ArgumentNullException.ThrowIfNull(candidates);
+		ArgumentNullException.ThrowIfNull(selectedAssets);
+
+		foreach ((AssetForListing asset, uint availableAmount, uint allocatedAmount, bool _) in candidates
+			.OrderByDescending(static candidate => candidate.AvailableAmount - candidate.AllocatedAmount)
+			.ThenByDescending(static candidate => candidate.PreviouslyAnnounced)
+			.ThenBy(static candidate => candidate.Asset.AssetID)
+		) {
+			uint amount = Math.Min(remainingAmount, availableAmount - allocatedAmount);
+
+			asset.Amount = allocatedAmount + amount;
+			remainingAmount -= amount;
+
+			selectedAssets.Add(asset);
+
+			if (remainingAmount == 0) {
+				break;
+			}
+		}
+	}
+
+	private static HashSet<AssetForListing> GetDeduplicatedAssetsForListing(IReadOnlyCollection<AssetForListing> assetsForListing, IReadOnlyDictionary<(uint AppID, ulong ContextID, uint RealAppID, EAssetType Type, EAssetRarity Rarity), Dictionary<ulong, uint>> state, IReadOnlyCollection<AssetForListing> previouslyAnnouncedAssets) {
+		ArgumentNullException.ThrowIfNull(assetsForListing);
+		ArgumentNullException.ThrowIfNull(state);
+		ArgumentNullException.ThrowIfNull(previouslyAnnouncedAssets);
+
+		Dictionary<ulong, AssetForListing> previousAssets = previouslyAnnouncedAssets.ToDictionary(static asset => asset.AssetID);
+
+		Dictionary<((uint AppID, ulong ContextID, uint RealAppID, EAssetType Type, EAssetRarity Rarity) Key, ulong ClassID), List<AssetForListing>> assetsByClass = assetsForListing.GroupBy(static asset => ((Asset.SteamAppID, Asset.SteamCommunityContextID, asset.RealAppID, asset.Type, asset.Rarity), asset.ClassID)).ToDictionary(static group => group.Key, static group => group.ToList());
+
+		HashSet<AssetForListing> result = [];
+
+		foreach (((uint AppID, ulong ContextID, uint RealAppID, EAssetType Type, EAssetRarity Rarity) key, Dictionary<ulong, uint> set) in state) {
+			foreach ((ulong classID, uint targetAmount) in set) {
+				if (targetAmount == 0) {
+					continue;
+				}
+
+				if (!assetsByClass.TryGetValue((key, classID), out List<AssetForListing>? candidates) || (candidates.Count == 0)) {
+					throw new InvalidOperationException(nameof(candidates));
+				}
+
+				uint remainingAmount = targetAmount;
+
+				// Keep existing backend entries first, then fill residual amounts with the fewest additional rows.
+				List<(AssetForListing Asset, AssetForListing Previous, uint AvailableAmount, uint PreservedAmount, bool RequiresVerification)> previousCandidates = [
+					.. candidates
+						.Where(asset => previousAssets.ContainsKey(asset.AssetID))
+						.Select(asset => {
+								AssetForListing previousAsset = previousAssets[asset.AssetID];
+								uint preservedAmount = Math.Min(asset.Amount, previousAsset.Amount);
+
+								return (Asset: asset, Previous: previousAsset, AvailableAmount: asset.Amount, PreservedAmount: preservedAmount, RequiresVerification: asset.RequiresBackendVerification(previousAsset));
+							}
+						)
+						.OrderBy(static candidate => candidate.RequiresVerification)
+						.ThenByDescending(static candidate => candidate.Asset.IsSameBackendEntry(candidate.Previous))
+						.ThenBy(static candidate => candidate.PreservedAmount)
+						.ThenBy(static candidate => candidate.Asset.AssetID)
+				];
+
+				SelectPreviouslyAnnouncedAssets(
+					previousCandidates
+						.Where(static candidate => candidate.Asset.Tradable && !candidate.RequiresVerification)
+						.Select(static candidate => (candidate.Asset, candidate.Previous, candidate.AvailableAmount, candidate.PreservedAmount)),
+					result,
+					ref remainingAmount
+				);
+
+				if (remainingAmount > 0) {
+					FillRemainingAmount(
+						previousCandidates
+							.Where(candidate => candidate.Asset.Tradable && (candidate.RequiresVerification || (result.Contains(candidate.Asset) && (candidate.AvailableAmount > candidate.Asset.Amount))))
+							.Select(static candidate => (candidate.Asset, candidate.AvailableAmount, AllocatedAmount: candidate.RequiresVerification ? 0 : candidate.Asset.Amount, PreviouslyAnnounced: true))
+							.Concat(
+								candidates
+									.Where(asset => asset.Tradable && !previousAssets.ContainsKey(asset.AssetID))
+									.Select(static asset => (Asset: asset, AvailableAmount: asset.Amount, AllocatedAmount: (uint) 0, PreviouslyAnnounced: false))
+							),
+						result,
+						ref remainingAmount
+					);
+				}
+
+				SelectPreviouslyAnnouncedAssets(
+					previousCandidates
+						.Where(static candidate => !candidate.Asset.Tradable && !candidate.RequiresVerification)
+						.Select(static candidate => (candidate.Asset, candidate.Previous, candidate.AvailableAmount, candidate.PreservedAmount)),
+					result,
+					ref remainingAmount
+				);
+
+				if (remainingAmount > 0) {
+					FillRemainingAmount(
+						previousCandidates
+							.Where(candidate => !candidate.Asset.Tradable && (candidate.RequiresVerification || (result.Contains(candidate.Asset) && (candidate.AvailableAmount > candidate.Asset.Amount))))
+							.Select(static candidate => (candidate.Asset, candidate.AvailableAmount, AllocatedAmount: candidate.RequiresVerification ? 0 : candidate.Asset.Amount, PreviouslyAnnounced: true))
+							.Concat(
+								candidates
+									.Where(asset => !asset.Tradable && !previousAssets.ContainsKey(asset.AssetID))
+									.Select(static asset => (Asset: asset, AvailableAmount: asset.Amount, AllocatedAmount: (uint) 0, PreviouslyAnnounced: false))
+							),
+						result,
+						ref remainingAmount
+					);
+				}
+
+				if (remainingAmount != 0) {
+					throw new InvalidOperationException(nameof(remainingAmount));
+				}
+			}
+		}
+
+		return result;
 	}
 
 	private async Task<bool?> IsEligibleForListing(CancellationToken cancellationToken = default) {
@@ -1802,6 +1899,28 @@ internal sealed class RemoteCommunication : IAsyncDisposable, IDisposable {
 			BotCache.LastRequestAt = LastHeartBeat = DateTime.UtcNow;
 		} finally {
 			RequestsSemaphore.Release();
+		}
+	}
+
+	private static void SelectPreviouslyAnnouncedAssets(IEnumerable<(AssetForListing Asset, AssetForListing Previous, uint AvailableAmount, uint PreservedAmount)> candidates, [SuppressMessage("ReSharper", "SuggestBaseTypeForParameter")] HashSet<AssetForListing> selectedAssets, ref uint remainingAmount) {
+		ArgumentNullException.ThrowIfNull(candidates);
+		ArgumentNullException.ThrowIfNull(selectedAssets);
+
+		foreach ((AssetForListing asset, AssetForListing _, uint _, uint preservedAmount) in candidates) {
+			uint amount = Math.Min(remainingAmount, preservedAmount);
+
+			if (amount == 0) {
+				continue;
+			}
+
+			asset.Amount = amount;
+			remainingAmount -= amount;
+
+			selectedAssets.Add(asset);
+
+			if (remainingAmount == 0) {
+				break;
+			}
 		}
 	}
 }

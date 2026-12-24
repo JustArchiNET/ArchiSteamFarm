@@ -61,4 +61,14 @@ internal sealed class AssetForListing : AssetInInventory {
 			(Type == other.Type) &&
 			(Amount == other.Amount);
 	}
+
+	internal bool RequiresBackendVerification(AssetForListing other) {
+		ArgumentNullException.ThrowIfNull(other);
+
+		return (ClassID != other.ClassID) ||
+			(Rarity != other.Rarity) ||
+			(RealAppID != other.RealAppID) ||
+			(Tradable && !other.Tradable) ||
+			(Type != other.Type);
+	}
 }

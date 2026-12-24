@@ -44,7 +44,30 @@ internal abstract class TestBase {
 		TestContext = testContext;
 	}
 
+	protected static PropertyInfo GetProperty(object target, string name) {
+		ArgumentNullException.ThrowIfNull(target);
+		ArgumentException.ThrowIfNullOrEmpty(name);
+
+		for (Type? type = target.GetType(); type != null; type = type.BaseType) {
+			PropertyInfo? property = type.GetProperty(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+
+			if (property != null) {
+				return property;
+			}
+		}
+
+		throw new InvalidOperationException(nameof(name));
+	}
+
 	protected void Print<T>(T obj) => TestContext.WriteLine(obj?.ToJsonText(true) ?? "null");
+
+	protected static void SetProperty(object target, string name, object value) {
+		ArgumentNullException.ThrowIfNull(target);
+		ArgumentException.ThrowIfNullOrEmpty(name);
+		ArgumentNullException.ThrowIfNull(value);
+
+		GetProperty(target, name).SetValue(target, value);
+	}
 
 	protected async Task<T> WithWebBrowser<T>(Func<CancellationToken, Task<T>> action) {
 		ArgumentNullException.ThrowIfNull(action);
