@@ -50,7 +50,7 @@ internal sealed class ItemsMatcherListingTests : TestBase {
 
 		ulong[] selectedAssetIDs = Deduplicate((object[]) [first, second], (object[]) [firstPrevious, secondPrevious], 10);
 
-		CollectionAssert.AreEqual(new ulong[] { 1, 2 }, selectedAssetIDs);
+		Assert.AreSequenceEqual(new ulong[] { 1, 2 }, selectedAssetIDs);
 	}
 
 	[TestMethod]
@@ -64,7 +64,7 @@ internal sealed class ItemsMatcherListingTests : TestBase {
 
 		ulong[] selectedAssetIDs = Deduplicate((object[]) [stableCurrent, changedCurrent], (object[]) [stablePrevious, changedPrevious], 10);
 
-		CollectionAssert.AreEqual(new ulong[] { 1 }, selectedAssetIDs);
+		Assert.AreSequenceEqual(new ulong[] { 1 }, selectedAssetIDs);
 	}
 
 	[TestMethod]
@@ -78,7 +78,7 @@ internal sealed class ItemsMatcherListingTests : TestBase {
 
 		ulong[] selectedAssetIDs = Deduplicate((object[]) [stableCurrent, changedCurrent], (object[]) [stablePrevious, changedPrevious], 5);
 
-		CollectionAssert.AreEqual(new ulong[] { 1 }, selectedAssetIDs);
+		Assert.AreSequenceEqual(new ulong[] { 1 }, selectedAssetIDs);
 	}
 
 	[TestMethod]
@@ -89,7 +89,7 @@ internal sealed class ItemsMatcherListingTests : TestBase {
 
 		ulong[] selectedAssetIDs = Deduplicate((object[]) [first, second], (object[]) [previous], 10);
 
-		CollectionAssert.AreEqual(new ulong[] { 1 }, selectedAssetIDs);
+		Assert.AreSequenceEqual(new ulong[] { 1 }, selectedAssetIDs);
 	}
 
 	[TestMethod]
@@ -102,7 +102,7 @@ internal sealed class ItemsMatcherListingTests : TestBase {
 
 		ulong[] selectedAssetIDs = Deduplicate((object[]) [first, second], (object[]) [firstPrevious, secondPrevious], 5);
 
-		CollectionAssert.AreEqual(new ulong[] { 1 }, selectedAssetIDs);
+		Assert.AreSequenceEqual(new ulong[] { 1 }, selectedAssetIDs);
 	}
 
 	[TestMethod]
@@ -113,7 +113,7 @@ internal sealed class ItemsMatcherListingTests : TestBase {
 
 		ulong[] selectedAssetIDs = Deduplicate((object[]) [first, second], (object[]) [previous], 10);
 
-		CollectionAssert.AreEqual(new ulong[] { 2 }, selectedAssetIDs);
+		Assert.AreSequenceEqual(new ulong[] { 2 }, selectedAssetIDs);
 	}
 
 	[TestMethod]
@@ -127,7 +127,7 @@ internal sealed class ItemsMatcherListingTests : TestBase {
 
 		ulong[] selectedAssetIDs = Deduplicate((object[]) [inserted, first, second], (object[]) [firstPrevious, secondPrevious], 2);
 
-		CollectionAssert.AreEqual(new ulong[] { 1, 2 }, selectedAssetIDs);
+		Assert.AreSequenceEqual(new ulong[] { 1, 2 }, selectedAssetIDs);
 	}
 
 	[TestMethod]
@@ -147,7 +147,29 @@ internal sealed class ItemsMatcherListingTests : TestBase {
 
 		ulong[] selectedAssetIDs = Deduplicate((object[]) [first, second], (object[]) [], 15);
 
-		CollectionAssert.AreEqual(new ulong[] { 2 }, selectedAssetIDs);
+		Assert.AreSequenceEqual(new ulong[] { 2 }, selectedAssetIDs);
+	}
+
+	[TestMethod]
+	internal void DeduplicationUsesHigherIndexAsFallback() {
+		object first = CreateAsset(1, 0, 0, 1);
+		object second = CreateAsset(2, 1, 1, 1);
+
+		ulong[] selectedAssetIDs = Deduplicate((object[]) [first, second], (object[]) [], 1);
+
+		Assert.AreSequenceEqual(new ulong[] { 2 }, selectedAssetIDs);
+	}
+
+	[TestMethod]
+	internal void DeduplicationUsesHigherIndexBetweenCachedCandidates() {
+		object firstPrevious = CreateAsset(1, 0, 0, 1);
+		object secondPrevious = CreateAsset(2, 1, 1, 1);
+		object first = CreateAsset(1, 0, 0, 1);
+		object second = CreateAsset(2, 1, 1, 1);
+
+		ulong[] selectedAssetIDs = Deduplicate((object[]) [first, second], (object[]) [firstPrevious, secondPrevious], 1);
+
+		Assert.AreSequenceEqual(new ulong[] { 2 }, selectedAssetIDs);
 	}
 
 	private static object CreateAsset(ulong assetID, uint index, ulong previousAssetID, uint amount, bool tradable = true) {

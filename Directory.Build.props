@@ -17,6 +17,7 @@
 		<GenerateDocumentationFile>false</GenerateDocumentationFile>
 		<LangVersion>preview</LangVersion>
 		<ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+		<MSTestAnalysisMode>All</MSTestAnalysisMode>
 		<NeutralLanguage>en</NeutralLanguage>
 		<NoWarn>CA1028,CA1031,CS1591</NoWarn>
 		<Nullable>enable</Nullable>
@@ -51,6 +52,7 @@
 	<PropertyGroup Condition="'$(Configuration)' == 'DebugFast'">
 		<AnalysisMode>AllDisabledByDefault</AnalysisMode>
 		<DefineConstants>$(DefineConstants);DEBUG</DefineConstants>
+		<MSTestAnalysisMode>None</MSTestAnalysisMode>
 	</PropertyGroup>
 
 	<!-- Default configuration for release builds -->
