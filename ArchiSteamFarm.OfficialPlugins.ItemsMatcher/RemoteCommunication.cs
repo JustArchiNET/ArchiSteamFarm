@@ -846,6 +846,7 @@ internal sealed class RemoteCommunication : IAsyncDisposable, IDisposable {
 		foreach ((AssetForListing asset, uint availableAmount, uint allocatedAmount, bool _) in candidates
 			.OrderByDescending(static candidate => candidate.AvailableAmount - candidate.AllocatedAmount)
 			.ThenByDescending(static candidate => candidate.PreviouslyAnnounced)
+			.ThenByDescending(static candidate => candidate.Asset.Index)
 			.ThenBy(static candidate => candidate.Asset.AssetID)
 		) {
 			uint amount = Math.Min(remainingAmount, availableAmount - allocatedAmount);
@@ -898,6 +899,7 @@ internal sealed class RemoteCommunication : IAsyncDisposable, IDisposable {
 						.OrderBy(static candidate => candidate.RequiresVerification)
 						.ThenByDescending(static candidate => candidate.Asset.IsSameBackendEntry(candidate.Previous))
 						.ThenBy(static candidate => candidate.PreservedAmount)
+						.ThenByDescending(static candidate => candidate.Asset.Index)
 						.ThenBy(static candidate => candidate.Asset.AssetID)
 				];
 
