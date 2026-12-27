@@ -135,6 +135,14 @@ internal static class ArchiKestrel {
 			app.UseDeveloperExceptionPage();
 		}
 
+		// Preserve ingress values for security decisions before forwarded headers are applied
+		app.Use(static (context, next) => {
+				context.Features.Set(new ApiAuthenticationIngressRequest(context.Request.Host, context.Request.Scheme, context.Connection.RemoteIpAddress));
+
+				return next(context);
+			}
+		);
+
 		// Add support for proxies, this one comes usually after developer exception page, but could be before
 		app.UseForwardedHeaders();
 
@@ -324,6 +332,10 @@ internal static class ArchiKestrel {
 		// Add support for proxies
 		services.Configure<ForwardedHeadersOptions>(options => {
 				options.ForwardedHeaders = ForwardedHeaders.All;
+
+				// Explicitly remove trust for the loopback address, require guarantee from the user for its safety
+				options.KnownIPNetworks.Clear();
+				options.KnownProxies.Clear();
 
 				if (knownNetworks != null) {
 					foreach (IPNetwork knownNetwork in knownNetworks) {

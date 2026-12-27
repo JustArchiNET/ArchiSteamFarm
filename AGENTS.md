@@ -84,6 +84,7 @@ npm run-script deploy --prefix ASF-ui
 - ItemsMatcher announcement deduplication must reuse the cached last-announced representatives and prefer stable selections that minimize ASFB inventory rows requiring verification.
 - IPC request/response types, routes, JSON shapes, authorization, and Swagger metadata require backward-compatible or explicitly migrated changes.
 - IPC with a password must retain arbitrary-origin browser userscript support. Keep CORS preflight before authentication and allow required methods and headers; only passwordless IPC may enforce browser-origin restrictions.
+- Passwordless IPC keeps direct loopback access, but forwarded identity is trusted only for peers in explicitly configured `KnownNetworks`. In password mode, that trust controls the anti-bruteforce client identity.
 - IPC config schemas come from the controller OpenAPI request bodies. Do not reintroduce caller-selected reflection endpoints for ASF-ui type/structure discovery.
 - ASF-ui reads `swagger.json` (`ASF-ui/src/utils/fetchConfigSchema.js`): enum `x-definition` (plus `format: flags`), dictionary `x-key-type`, `uniqueItems` and `default`, finding schemas through operations whether inlined or referenced. Keep that metadata on inlined and nullable schemas too.
 - For generic OpenAPI tools, integer enums also carry their `enum` values (plus `null` when the schema is nullable) and `format`. `[Flags]` enums don't, because any combination of their values is valid.

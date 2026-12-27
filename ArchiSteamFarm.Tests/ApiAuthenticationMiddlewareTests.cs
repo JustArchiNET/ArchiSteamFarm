@@ -22,6 +22,7 @@
 // limitations under the License.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Threading.Tasks;
@@ -29,9 +30,11 @@ using ArchiSteamFarm.IPC.Integration;
 using JetBrains.Annotations;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using IPNetwork = System.Net.IPNetwork;
 
 namespace ArchiSteamFarm.Tests;
 
@@ -40,6 +43,56 @@ namespace ArchiSteamFarm.Tests;
 internal sealed class ApiAuthenticationMiddlewareTests : TestBase {
 	[UsedImplicitly]
 	public ApiAuthenticationMiddlewareTests(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
+
+	[TestMethod]
+	internal async Task AllowsForwardedHostFromExplicitLoopbackNetwork() {
+		bool nextCalled = false;
+
+		ApiAuthenticationMiddleware middleware = new(
+			_ => {
+				nextCalled = true;
+
+				return Task.CompletedTask;
+			}, Options.Create(CreateForwardedHeadersOptions([new IPNetwork(IPAddress.Loopback, 32)]))
+		);
+
+		DefaultHttpContext context = CreateContext(null, "asf.example.com", "https");
+		context.Connection.RemoteIpAddress = IPAddress.Parse("192.0.2.10");
+		context.Features.Set(new ApiAuthenticationIngressRequest(new HostString("localhost:1242"), "http", IPAddress.Loopback));
+		context.Request.Headers["Sec-Fetch-Site"] = "same-origin";
+		context.Request.Headers["X-Forwarded-Host"] = "asf.example.com";
+		context.Request.Headers["X-Forwarded-Proto"] = "https";
+		context.Request.Method = HttpMethods.Get;
+
+		await middleware.InvokeAsync(context, Options.Create(new JsonOptions())).ConfigureAwait(false);
+
+		Assert.IsTrue(nextCalled);
+	}
+
+	[TestMethod]
+	internal async Task AllowsForwardedHostFromExplicitlyTrustedProxy() {
+		bool nextCalled = false;
+
+		ApiAuthenticationMiddleware middleware = new(
+			_ => {
+				nextCalled = true;
+
+				return Task.CompletedTask;
+			}, Options.Create(CreateForwardedHeadersOptions([new IPNetwork(IPAddress.Parse("10.0.0.0"), 8)]))
+		);
+
+		DefaultHttpContext context = CreateContext(null, "asf.example.com", "https");
+		context.Connection.RemoteIpAddress = IPAddress.Parse("192.0.2.10");
+		context.Features.Set(new ApiAuthenticationIngressRequest(new HostString("localhost:1242"), "http", IPAddress.Parse("10.0.0.2")));
+		context.Request.Headers["Sec-Fetch-Site"] = "same-origin";
+		context.Request.Headers["X-Forwarded-Host"] = "asf.example.com";
+		context.Request.Headers["X-Forwarded-Proto"] = "https";
+		context.Request.Method = HttpMethods.Get;
+
+		await middleware.InvokeAsync(context, Options.Create(new JsonOptions())).ConfigureAwait(false);
+
+		Assert.IsTrue(nextCalled);
+	}
 
 	[DataRow(null, true)]
 	[DataRow("none", true)]
@@ -68,7 +121,7 @@ internal sealed class ApiAuthenticationMiddlewareTests : TestBase {
 	}
 
 	[TestMethod]
-	internal async Task AllowsSameOriginStateChangingRequest() {
+	internal async Task AllowsPasswordlessRequestFromExplicitlyTrustedLoopback() {
 		bool nextCalled = false;
 
 		ApiAuthenticationMiddleware middleware = new(
@@ -76,7 +129,54 @@ internal sealed class ApiAuthenticationMiddlewareTests : TestBase {
 				nextCalled = true;
 
 				return Task.CompletedTask;
-			}, Options.Create(new ForwardedHeadersOptions())
+			}, Options.Create(CreateForwardedHeadersOptions([new IPNetwork(IPAddress.Loopback, 32)]))
+		);
+
+		DefaultHttpContext context = CreateContext("https://asf.example.com", "asf.example.com", "https");
+		context.Connection.RemoteIpAddress = IPAddress.Parse("192.0.2.10");
+		context.Features.Set(new ApiAuthenticationIngressRequest(new HostString("localhost:1242"), "http", IPAddress.Loopback));
+		context.Request.Headers["X-Forwarded-Host"] = "asf.example.com";
+		context.Request.Headers["X-Forwarded-Proto"] = "https";
+		context.Request.Headers["Sec-Fetch-Site"] = "same-origin";
+		context.Request.Method = HttpMethods.Post;
+
+		await middleware.InvokeAsync(context, Options.Create(new JsonOptions())).ConfigureAwait(false);
+
+		Assert.IsTrue(nextCalled);
+	}
+
+	[TestMethod]
+	internal async Task AllowsPasswordlessRequestFromUnixSocket() {
+		bool nextCalled = false;
+
+		ApiAuthenticationMiddleware middleware = new(
+			_ => {
+				nextCalled = true;
+
+				return Task.CompletedTask;
+			}, Options.Create(CreateForwardedHeadersOptions(null))
+		);
+
+		DefaultHttpContext context = CreateContext(null, "localhost:1242", "http");
+		context.Connection.RemoteIpAddress = null;
+		context.Features.Set(new ApiAuthenticationIngressRequest(new HostString("localhost:1242"), "http", null));
+		context.Request.Method = HttpMethods.Get;
+
+		await middleware.InvokeAsync(context, Options.Create(new JsonOptions())).ConfigureAwait(false);
+
+		Assert.IsTrue(nextCalled);
+	}
+
+	[TestMethod]
+	internal async Task AllowsSameOriginPasswordlessRequestFromLoopback() {
+		bool nextCalled = false;
+
+		ApiAuthenticationMiddleware middleware = new(
+			_ => {
+				nextCalled = true;
+
+				return Task.CompletedTask;
+			}, Options.Create(CreateForwardedHeadersOptions(null))
 		);
 
 		DefaultHttpContext context = CreateContext("http://localhost:1242", "localhost:1242", "http");
@@ -98,6 +198,43 @@ internal sealed class ApiAuthenticationMiddlewareTests : TestBase {
 	}
 
 	[TestMethod]
+	internal void BanIdentityIgnoresUntrustedForwardedAddress() {
+		IPAddress ingressIP = IPAddress.Loopback;
+		IPAddress forwardedIP = IPAddress.Parse("192.0.2.10");
+
+		IPAddress result = InvokeMethod<IPAddress>(GetMethod(typeof(ApiAuthenticationMiddleware), "GetAuthorizationIP"), null, forwardedIP, ingressIP, false);
+
+		Assert.AreEqual(ingressIP, result);
+	}
+
+	[TestMethod]
+	internal void BanIdentityUsesForwardedAddressFromExplicitLoopbackProxy() {
+		IPAddress ingressIP = IPAddress.Loopback;
+		IPAddress forwardedIP = IPAddress.Parse("192.0.2.10");
+
+		IPAddress result = InvokeMethod<IPAddress>(GetMethod(typeof(ApiAuthenticationMiddleware), "GetAuthorizationIP"), null, forwardedIP, ingressIP, true);
+
+		Assert.AreEqual(forwardedIP, result);
+	}
+
+	[TestMethod]
+	internal void BanIdentityUsesForwardedAddressFromExplicitProxy() {
+		IPAddress ingressIP = IPAddress.Parse("10.0.0.2");
+		IPAddress forwardedIP = IPAddress.Parse("192.0.2.10");
+
+		IPAddress result = InvokeMethod<IPAddress>(GetMethod(typeof(ApiAuthenticationMiddleware), "GetAuthorizationIP"), null, forwardedIP, ingressIP, true);
+
+		Assert.AreEqual(forwardedIP, result);
+	}
+
+	[TestMethod]
+	internal void BanIdentityUsesLoopbackForUnixSocket() {
+		IPAddress result = InvokeMethod<IPAddress>(GetMethod(typeof(ApiAuthenticationMiddleware), "GetAuthorizationIP"), null, null, null, false);
+
+		Assert.AreEqual(IPAddress.Loopback, result);
+	}
+
+	[TestMethod]
 	internal async Task RejectsCrossSiteStateChangingRequestBeforeDispatch() {
 		bool nextCalled = false;
 
@@ -106,7 +243,7 @@ internal sealed class ApiAuthenticationMiddlewareTests : TestBase {
 				nextCalled = true;
 
 				return Task.CompletedTask;
-			}, Options.Create(new ForwardedHeadersOptions())
+			}, Options.Create(CreateForwardedHeadersOptions(null))
 		);
 
 		DefaultHttpContext context = CreateContext("https://example.com", "localhost:1242", "http");
@@ -120,6 +257,9 @@ internal sealed class ApiAuthenticationMiddlewareTests : TestBase {
 		Assert.AreEqual((int) HttpStatusCode.Forbidden, context.Response.StatusCode);
 		Assert.IsFalse(nextCalled);
 	}
+
+	[TestMethod]
+	internal async Task RejectsForwardedHostFromDefaultLoopbackTrust() => await RejectsForwardedHostFromLoopbackTrust(null).ConfigureAwait(false);
 
 	[TestMethod]
 	internal void RejectsHeaderlessRequestWithNonLoopbackHost() {
@@ -199,10 +339,54 @@ internal sealed class ApiAuthenticationMiddlewareTests : TestBase {
 		return context;
 	}
 
+	private static ForwardedHeadersOptions CreateForwardedHeadersOptions(IEnumerable<IPNetwork>? knownNetworks) {
+		ForwardedHeadersOptions result = new() {
+			ForwardedHeaders = ForwardedHeaders.All
+		};
+
+		result.KnownIPNetworks.Clear();
+		result.KnownProxies.Clear();
+
+		if (knownNetworks != null) {
+			foreach (IPNetwork knownNetwork in knownNetworks) {
+				result.KnownIPNetworks.Add(knownNetwork);
+			}
+		}
+
+		return result;
+	}
+
 	private static bool IsBrowserRequestAllowed(HttpContext context, string? ipcPassword) {
 		ArgumentNullException.ThrowIfNull(context);
 
-		return InvokeMethod<bool>(GetMethod(typeof(ApiAuthenticationMiddleware), "IsBrowserRequestAllowed"), null, context, ipcPassword);
+		ApiAuthenticationIngressRequest ingressRequest = new(context.Request.Host, context.Request.Scheme, context.Connection.RemoteIpAddress);
+
+		return InvokeMethod<bool>(GetMethod(typeof(ApiAuthenticationMiddleware), "IsBrowserRequestAllowed"), null, context, ingressRequest, ipcPassword, false);
+	}
+
+	private static async Task RejectsForwardedHostFromLoopbackTrust(IEnumerable<IPNetwork>? knownNetworks) {
+		bool nextCalled = false;
+
+		ApiAuthenticationMiddleware middleware = new(
+			_ => {
+				nextCalled = true;
+
+				return Task.CompletedTask;
+			}, Options.Create(CreateForwardedHeadersOptions(knownNetworks))
+		);
+
+		DefaultHttpContext context = CreateContext(null, "localhost:1242", "http");
+		context.Connection.RemoteIpAddress = IPAddress.Loopback;
+		context.Features.Set(new ApiAuthenticationIngressRequest(new HostString("evil.test:1242"), "http", IPAddress.Loopback));
+		context.Request.Headers["Sec-Fetch-Site"] = "same-origin";
+		context.Request.Headers["X-Forwarded-Host"] = "localhost:1242";
+		context.Request.Method = HttpMethods.Get;
+		context.Response.Body = new MemoryStream();
+
+		await middleware.InvokeAsync(context, Options.Create(new JsonOptions())).ConfigureAwait(false);
+
+		Assert.AreEqual((int) HttpStatusCode.Forbidden, context.Response.StatusCode);
+		Assert.IsFalse(nextCalled);
 	}
 }
 #pragma warning restore CA1812 // False positive, the class is used during MSTest

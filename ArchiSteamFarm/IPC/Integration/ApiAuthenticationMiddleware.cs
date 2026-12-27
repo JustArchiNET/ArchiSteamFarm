@@ -110,35 +110,26 @@ internal sealed class ApiAuthenticationMiddleware {
 		ArgumentNullException.ThrowIfNull(context);
 
 		IPAddress? clientIP = context.Connection.RemoteIpAddress;
+		ApiAuthenticationIngressRequest ingressRequest = context.Features.Get<ApiAuthenticationIngressRequest>() ?? new ApiAuthenticationIngressRequest(context.Request.Host, context.Request.Scheme, clientIP);
 
-		if (clientIP == null) {
-			throw new InvalidOperationException(nameof(clientIP));
-		}
+		IPAddress? ingressClientIP = ingressRequest.RemoteIpAddress;
+		bool localTransport = ingressClientIP == null;
+		bool explicitlyTrustedProxy = (ingressClientIP != null) && IsInKnownNetwork(ingressClientIP);
 
-		if (FailedAuthorizations.TryGetValue(clientIP, out byte attempts) && (attempts >= MaxFailedAuthorizationAttempts)) {
+		IPAddress authorizationIP = GetAuthorizationIP(clientIP, ingressClientIP, explicitlyTrustedProxy);
+
+		if (FailedAuthorizations.TryGetValue(authorizationIP, out byte attempts) && (attempts >= MaxFailedAuthorizationAttempts)) {
 			return (HttpStatusCode.Forbidden, false);
 		}
 
 		string? ipcPassword = ASF.GlobalConfig != null ? ASF.GlobalConfig.IPCPassword : GlobalConfig.DefaultIPCPassword;
 
 		if (string.IsNullOrEmpty(ipcPassword)) {
-			if (IPAddress.IsLoopback(clientIP)) {
-				return (IsBrowserRequestAllowed(context, ipcPassword) ? HttpStatusCode.OK : HttpStatusCode.Forbidden, true);
-			}
-
-			if (ForwardedHeadersOptions.KnownIPNetworks.Count == 0) {
+			if (!localTransport && !IPAddress.IsLoopback(ingressClientIP!) && !explicitlyTrustedProxy) {
 				return (HttpStatusCode.Forbidden, true);
 			}
 
-			if (clientIP.IsIPv4MappedToIPv6) {
-				IPAddress mappedClientIP = clientIP.MapToIPv4();
-
-				if (ForwardedHeadersOptions.KnownIPNetworks.Any(network => network.Contains(mappedClientIP))) {
-					return (IsBrowserRequestAllowed(context, ipcPassword) ? HttpStatusCode.OK : HttpStatusCode.Forbidden, true);
-				}
-			}
-
-			return (ForwardedHeadersOptions.KnownIPNetworks.Any(network => network.Contains(clientIP)) && IsBrowserRequestAllowed(context, ipcPassword) ? HttpStatusCode.OK : HttpStatusCode.Forbidden, true);
+			return (IsBrowserRequestAllowed(context, ingressRequest, ipcPassword, localTransport || explicitlyTrustedProxy) ? HttpStatusCode.OK : HttpStatusCode.Forbidden, true);
 		}
 
 		if (!context.Request.Headers.TryGetValue(HeadersField, out StringValues passwords) && !context.Request.Query.TryGetValue("password", out passwords)) {
@@ -156,7 +147,7 @@ internal sealed class ApiAuthenticationMiddleware {
 		bool authorized = ArchiCryptoHelper.VerifyHash(ipcPasswordFormat, inputPassword, ipcPassword);
 
 		while (true) {
-			if (AuthorizationTasks.TryGetValue(clientIP, out Task? task)) {
+			if (AuthorizationTasks.TryGetValue(authorizationIP, out Task? task)) {
 				await task.WaitAsync(cancellationToken).ConfigureAwait(false);
 
 				continue;
@@ -164,22 +155,22 @@ internal sealed class ApiAuthenticationMiddleware {
 
 			TaskCompletionSource taskCompletionSource = new();
 
-			if (!AuthorizationTasks.TryAdd(clientIP, taskCompletionSource.Task)) {
+			if (!AuthorizationTasks.TryAdd(authorizationIP, taskCompletionSource.Task)) {
 				continue;
 			}
 
 			try {
-				attempts = FailedAuthorizations.GetValueOrDefault(clientIP);
+				attempts = FailedAuthorizations.GetValueOrDefault(authorizationIP);
 
 				if (attempts >= MaxFailedAuthorizationAttempts) {
 					return (HttpStatusCode.Forbidden, false);
 				}
 
 				if (!authorized) {
-					FailedAuthorizations[clientIP] = ++attempts;
+					FailedAuthorizations[authorizationIP] = ++attempts;
 				}
 			} finally {
-				AuthorizationTasks.TryRemove(clientIP, out _);
+				AuthorizationTasks.TryRemove(authorizationIP, out _);
 
 				taskCompletionSource.SetResult();
 			}
@@ -188,8 +179,11 @@ internal sealed class ApiAuthenticationMiddleware {
 		}
 	}
 
-	private static bool IsBrowserRequestAllowed(HttpContext context, string? ipcPassword) {
+	private static IPAddress GetAuthorizationIP(IPAddress? clientIP, IPAddress? ingressClientIP, bool explicitlyTrustedProxy) => explicitlyTrustedProxy ? clientIP ?? ingressClientIP ?? IPAddress.Loopback : ingressClientIP ?? IPAddress.Loopback;
+
+	private static bool IsBrowserRequestAllowed(HttpContext context, ApiAuthenticationIngressRequest ingressRequest, string? ipcPassword, bool explicitlyTrustedProxy) {
 		ArgumentNullException.ThrowIfNull(context);
+		ArgumentNullException.ThrowIfNull(ingressRequest);
 
 		if (!string.IsNullOrEmpty(ipcPassword)) {
 			return true;
@@ -215,11 +209,13 @@ internal sealed class ApiAuthenticationMiddleware {
 		}
 
 		StringValues origins = context.Request.Headers.Origin;
+		HostString requestHost = explicitlyTrustedProxy ? context.Request.Host : ingressRequest.Host;
+		string requestScheme = explicitlyTrustedProxy ? context.Request.Scheme : ingressRequest.Scheme;
 
 		if (origins.Count == 0) {
 			bool isWebSocketRequest = context.WebSockets.IsWebSocketRequest || context.Request.Headers.Upgrade.ToString().Equals("websocket", StringComparison.OrdinalIgnoreCase);
 
-			return !isWebSocketRequest && IsLoopbackHost(context.Request.Host.Host) && ((fetchSite == null) || fetchSite.Equals("none", StringComparison.OrdinalIgnoreCase) || fetchSite.Equals("same-origin", StringComparison.OrdinalIgnoreCase));
+			return !isWebSocketRequest && (explicitlyTrustedProxy || IsLoopbackHost(requestHost.Host)) && ((fetchSite == null) || fetchSite.Equals("none", StringComparison.OrdinalIgnoreCase) || fetchSite.Equals("same-origin", StringComparison.OrdinalIgnoreCase));
 		}
 
 		if ((origins.Count != 1) || string.IsNullOrEmpty(origins[0])) {
@@ -232,17 +228,25 @@ internal sealed class ApiAuthenticationMiddleware {
 			return false;
 		}
 
-		if (!IsLoopbackHost(context.Request.Host.Host)) {
+		if (!explicitlyTrustedProxy && !IsLoopbackHost(requestHost.Host)) {
 			return false;
 		}
 
-		string requestOrigin = $"{context.Request.Scheme}://{context.Request.Host.ToUriComponent()}";
+		string requestOrigin = $"{requestScheme}://{requestHost.ToUriComponent()}";
 
 		if (!Uri.TryCreate(requestOrigin, UriKind.Absolute, out Uri? requestOriginUri)) {
 			return false;
 		}
 
 		return originUri.Scheme.Equals(requestOriginUri.Scheme, StringComparison.OrdinalIgnoreCase) && originUri.IdnHost.Equals(requestOriginUri.IdnHost, StringComparison.OrdinalIgnoreCase) && (originUri.Port == requestOriginUri.Port);
+	}
+
+	private bool IsInKnownNetwork(IPAddress ipAddress) {
+		ArgumentNullException.ThrowIfNull(ipAddress);
+
+		IPAddress normalizedAddress = ipAddress.IsIPv4MappedToIPv6 ? ipAddress.MapToIPv4() : ipAddress;
+
+		return ForwardedHeadersOptions.KnownIPNetworks.Any(network => network.Contains(normalizedAddress)) || ForwardedHeadersOptions.KnownProxies.Any(normalizedAddress.Equals);
 	}
 
 	private static bool IsLoopbackHost(string host) {
@@ -254,6 +258,6 @@ internal sealed class ApiAuthenticationMiddleware {
 			return true;
 		}
 
-		return IPAddress.TryParse(host, out IPAddress? ipAddress) && IPAddress.IsLoopback(ipAddress.IsIPv4MappedToIPv6 ? ipAddress.MapToIPv4() : ipAddress);
+		return IPAddress.TryParse(host, out IPAddress? ipAddress) && IPAddress.IsLoopback(ipAddress);
 	}
 }
