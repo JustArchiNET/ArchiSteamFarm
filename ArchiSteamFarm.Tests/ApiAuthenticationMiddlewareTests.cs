@@ -32,6 +32,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using IPNetwork = System.Net.IPNetwork;
@@ -146,6 +147,29 @@ internal sealed class ApiAuthenticationMiddlewareTests : TestBase {
 	}
 
 	[TestMethod]
+	internal async Task AllowsPasswordlessRequestFromUnixProxy() {
+		bool nextCalled = false;
+
+		ApiAuthenticationMiddleware middleware = new(
+			_ => {
+				nextCalled = true;
+
+				return Task.CompletedTask;
+			}, Options.Create(CreateForwardedHeadersOptions(null))
+		);
+
+		DefaultHttpContext context = CreateContext("https://asf.example.com", "asf.example.com", "https");
+		context.Connection.RemoteIpAddress = IPAddress.Parse("192.0.2.10");
+		context.Features.Set(new ApiAuthenticationIngressRequest(new HostString("localhost:1242"), "http", null));
+		context.Request.Headers["Sec-Fetch-Site"] = "same-origin";
+		context.Request.Method = HttpMethods.Get;
+
+		await middleware.InvokeAsync(context, Options.Create(new JsonOptions())).ConfigureAwait(false);
+
+		Assert.IsTrue(nextCalled);
+	}
+
+	[TestMethod]
 	internal async Task AllowsPasswordlessRequestFromUnixSocket() {
 		bool nextCalled = false;
 
@@ -162,6 +186,50 @@ internal sealed class ApiAuthenticationMiddlewareTests : TestBase {
 		context.Features.Set(new ApiAuthenticationIngressRequest(new HostString("localhost:1242"), "http", null));
 		context.Request.Method = HttpMethods.Get;
 
+		await middleware.InvokeAsync(context, Options.Create(new JsonOptions())).ConfigureAwait(false);
+
+		Assert.IsTrue(nextCalled);
+	}
+
+	[TestMethod]
+	internal async Task AllowsPasswordlessRequestFromUnixSocketWithMatchingNonLoopbackOrigin() {
+		bool nextCalled = false;
+
+		ApiAuthenticationMiddleware middleware = new(
+			_ => {
+				nextCalled = true;
+
+				return Task.CompletedTask;
+			}, Options.Create(CreateForwardedHeadersOptions(null))
+		);
+
+		DefaultHttpContext context = CreateContext("http://evil.test:1242", "evil.test:1242", "http");
+		context.Connection.RemoteIpAddress = null;
+		context.Features.Set(new ApiAuthenticationIngressRequest(new HostString("evil.test:1242"), "http", null));
+		context.Request.Headers["Sec-Fetch-Site"] = "same-origin";
+		context.Request.Method = HttpMethods.Get;
+		await middleware.InvokeAsync(context, Options.Create(new JsonOptions())).ConfigureAwait(false);
+
+		Assert.IsTrue(nextCalled);
+	}
+
+	[TestMethod]
+	internal async Task AllowsPasswordlessWebSocketFromUnixSocketWithMatchingNonLoopbackOrigin() {
+		bool nextCalled = false;
+
+		ApiAuthenticationMiddleware middleware = new(
+			_ => {
+				nextCalled = true;
+
+				return Task.CompletedTask;
+			}, Options.Create(CreateForwardedHeadersOptions(null))
+		);
+
+		DefaultHttpContext context = CreateContext("http://evil.test:1242", "evil.test:1242", "http");
+		context.Connection.RemoteIpAddress = null;
+		context.Features.Set(new ApiAuthenticationIngressRequest(new HostString("evil.test:1242"), "http", null));
+		context.Request.Headers["Sec-Fetch-Site"] = "same-origin";
+		context.Request.Headers.Upgrade = "websocket";
 		await middleware.InvokeAsync(context, Options.Create(new JsonOptions())).ConfigureAwait(false);
 
 		Assert.IsTrue(nextCalled);
@@ -208,6 +276,15 @@ internal sealed class ApiAuthenticationMiddlewareTests : TestBase {
 	}
 
 	[TestMethod]
+	internal void BanIdentityUsesForwardedAddressForTrustedUnixProxy() {
+		IPAddress forwardedIP = IPAddress.Parse("192.0.2.10");
+
+		IPAddress result = InvokeMethod<IPAddress>(GetMethod(typeof(ApiAuthenticationMiddleware), "GetAuthorizationIP"), null, forwardedIP, null, true);
+
+		Assert.AreEqual(forwardedIP, result);
+	}
+
+	[TestMethod]
 	internal void BanIdentityUsesForwardedAddressFromExplicitLoopbackProxy() {
 		IPAddress ingressIP = IPAddress.Loopback;
 		IPAddress forwardedIP = IPAddress.Parse("192.0.2.10");
@@ -232,6 +309,40 @@ internal sealed class ApiAuthenticationMiddlewareTests : TestBase {
 		IPAddress result = InvokeMethod<IPAddress>(GetMethod(typeof(ApiAuthenticationMiddleware), "GetAuthorizationIP"), null, null, null, false);
 
 		Assert.AreEqual(IPAddress.Loopback, result);
+	}
+
+	[TestMethod]
+	internal async Task ForwardedHeadersProcessUnixSocketWithExplicitLoopbackTrust() {
+		ForwardedHeadersOptions options = CreateForwardedHeadersOptions([new IPNetwork(IPAddress.Loopback, 32)]);
+		ForwardedHeadersMiddleware middleware = new(static _ => Task.CompletedTask, NullLoggerFactory.Instance, Options.Create(options));
+		DefaultHttpContext context = CreateContext(null, "localhost:1242", "http");
+		context.Connection.RemoteIpAddress = null;
+		context.Request.Headers["X-Forwarded-For"] = "192.0.2.10";
+		context.Request.Headers["X-Forwarded-Host"] = "asf.example.com";
+		context.Request.Headers["X-Forwarded-Proto"] = "https";
+
+		await middleware.Invoke(context).ConfigureAwait(false);
+
+		Assert.AreEqual(IPAddress.Parse("192.0.2.10"), context.Connection.RemoteIpAddress);
+		Assert.AreEqual("asf.example.com", context.Request.Host.Host);
+		Assert.AreEqual("https", context.Request.Scheme);
+	}
+
+	[TestMethod]
+	internal async Task ForwardedHeadersProcessUnixSocketWithoutExplicitTrust() {
+		ForwardedHeadersOptions options = CreateForwardedHeadersOptions(null);
+		ForwardedHeadersMiddleware middleware = new(static _ => Task.CompletedTask, NullLoggerFactory.Instance, Options.Create(options));
+		DefaultHttpContext context = CreateContext(null, "localhost:1242", "http");
+		context.Connection.RemoteIpAddress = null;
+		context.Request.Headers["X-Forwarded-For"] = "192.0.2.10";
+		context.Request.Headers["X-Forwarded-Host"] = "asf.example.com";
+		context.Request.Headers["X-Forwarded-Proto"] = "https";
+
+		await middleware.Invoke(context).ConfigureAwait(false);
+
+		Assert.AreEqual(IPAddress.Parse("192.0.2.10"), context.Connection.RemoteIpAddress);
+		Assert.AreEqual("asf.example.com", context.Request.Host.Host);
+		Assert.AreEqual("https", context.Request.Scheme);
 	}
 
 	[TestMethod]

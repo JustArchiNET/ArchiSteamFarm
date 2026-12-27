@@ -114,7 +114,7 @@ internal sealed class ApiAuthenticationMiddleware {
 
 		IPAddress? ingressClientIP = ingressRequest.RemoteIpAddress;
 		bool localTransport = ingressClientIP == null;
-		bool explicitlyTrustedProxy = (ingressClientIP != null) && IsInKnownNetwork(ingressClientIP);
+		bool explicitlyTrustedProxy = localTransport || ((ingressClientIP != null) && IsInKnownNetwork(ingressClientIP));
 
 		IPAddress authorizationIP = GetAuthorizationIP(clientIP, ingressClientIP, explicitlyTrustedProxy);
 
@@ -129,7 +129,7 @@ internal sealed class ApiAuthenticationMiddleware {
 				return (HttpStatusCode.Forbidden, true);
 			}
 
-			return (IsBrowserRequestAllowed(context, ingressRequest, ipcPassword, localTransport || explicitlyTrustedProxy) ? HttpStatusCode.OK : HttpStatusCode.Forbidden, true);
+			return (IsBrowserRequestAllowed(context, ingressRequest, ipcPassword, explicitlyTrustedProxy) ? HttpStatusCode.OK : HttpStatusCode.Forbidden, true);
 		}
 
 		if (!context.Request.Headers.TryGetValue(HeadersField, out StringValues passwords) && !context.Request.Query.TryGetValue("password", out passwords)) {
