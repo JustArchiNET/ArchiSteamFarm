@@ -83,6 +83,7 @@ npm run-script deploy --prefix ASF-ui
 - Official plugins must remain version-compatible. Preserve plugin callback cancellation and partial-initialization null checks.
 - ItemsMatcher announcement deduplication must reuse the cached last-announced representatives and prefer stable selections that minimize ASFB inventory rows requiring verification.
 - IPC request/response types, routes, JSON shapes, authorization, and Swagger metadata require backward-compatible or explicitly migrated changes.
+- IPC bot route parameters selecting one bot use `WebUtilities.BotNameParameterDescription`; parameters selecting one or many bots use `WebUtilities.BotNamesParameterDescription`.
 - IPC with a password must retain arbitrary-origin browser userscript support. Keep CORS preflight before authentication and allow required methods and headers; only passwordless IPC may enforce browser-origin restrictions.
 - Passwordless IPC keeps direct loopback access, but forwarded identity is trusted only for peers in explicitly configured `KnownNetworks`. In password mode, that trust controls the anti-bruteforce client identity.
 - IPC config schemas come from the controller OpenAPI request bodies. Do not reintroduce caller-selected reflection endpoints for ASF-ui type/structure discovery.

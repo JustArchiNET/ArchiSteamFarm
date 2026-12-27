@@ -475,7 +475,7 @@ public sealed class BotController : ArchiController {
 	[HttpPost("{botName:required}/Rename")]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> RenamePost([Description(WebUtilities.BotNamesParameterDescription)] string botName, [FromBody] BotRenameRequest request, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> RenamePost([Description(WebUtilities.BotNameParameterDescription)] string botName, [FromBody] BotRenameRequest request, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botName);
 		ArgumentNullException.ThrowIfNull(request);
 

@@ -24,5 +24,6 @@
 namespace ArchiSteamFarm.IPC;
 
 internal static class WebUtilities {
+	internal const string BotNameParameterDescription = "Name of a single bot";
 	internal const string BotNamesParameterDescription = "Plural argument accepting one or many bots, acts the same as [Bots] parameter in the commands - https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Commands#bots-argument";
 }
