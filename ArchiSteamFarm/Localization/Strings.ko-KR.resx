@@ -652,6 +652,13 @@ StackTrace:
 	<data name="ErrorSingleInstanceRequired" xml:space="preserve">
 		<value>ASF 프로세스가 이 작업디렉토리에서 실행중입니다. 중단합니다.</value>
 	</data>
+	<data name="ErrorRestartFailed" xml:space="preserve">
+		<value>ASF를 다시 시작할 수 없으므로, 현재 프로세스가 계속 실행됩니다.</value>
+	</data>
+	<data name="ErrorRestartProcessExited" xml:space="preserve">
+		<value>재시작이 완료되기 전에 새 ASF 프로세스가 코드 {0}(으)로 종료되었습니다.</value>
+		<comment>{0} will be replaced by process exit code (number)</comment>
+	</data>
 	<data name="BotHandledConfirmations" xml:space="preserve">
 		<value>{0} 개의 확인이 성공적으로 처리되었습니다!</value>
 		<comment>{0} will be replaced by number of confirmations</comment>
