@@ -47,7 +47,7 @@ public sealed class TwoFactorAuthenticationController : ArchiController {
 	[HttpGet("Confirmations")]
 	[ProducesResponseType<GenericResponse<IReadOnlyDictionary<string, GenericResponse<IReadOnlyCollection<Confirmation>>>>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> ConfirmationsGet([Description(WebUtilities.BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> ConfirmationsGet([Description(BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 
 		HashSet<Bot>? bots = Bot.GetBots(botNames);
@@ -72,7 +72,7 @@ public sealed class TwoFactorAuthenticationController : ArchiController {
 	[HttpPost("Confirmations")]
 	[ProducesResponseType<GenericResponse<IReadOnlyDictionary<string, GenericResponse<IReadOnlyCollection<Confirmation>>>>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> ConfirmationsPost([Description(WebUtilities.BotNamesParameterDescription)] string botNames, [FromBody] TwoFactorAuthenticationConfirmationsRequest request, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> ConfirmationsPost([Description(BotNamesParameterDescription)] string botNames, [FromBody] TwoFactorAuthenticationConfirmationsRequest request, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 		ArgumentNullException.ThrowIfNull(request);
 
@@ -102,7 +102,7 @@ public sealed class TwoFactorAuthenticationController : ArchiController {
 	[HttpDelete]
 	[ProducesResponseType<GenericResponse<IReadOnlyDictionary<string, GenericResponse<string>>>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> Delete([Description(WebUtilities.BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> Delete([Description(BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 
 		HashSet<Bot>? bots = Bot.GetBots(botNames);
@@ -127,7 +127,7 @@ public sealed class TwoFactorAuthenticationController : ArchiController {
 	[HttpPost]
 	[ProducesResponseType<GenericResponse<IReadOnlyDictionary<string, GenericResponse>>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> Post([Description(WebUtilities.BotNamesParameterDescription)] string botNames, [FromBody] MobileAuthenticator authenticator, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> Post([Description(BotNamesParameterDescription)] string botNames, [FromBody] MobileAuthenticator authenticator, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 		ArgumentNullException.ThrowIfNull(authenticator);
 
@@ -153,7 +153,7 @@ public sealed class TwoFactorAuthenticationController : ArchiController {
 	[HttpGet("Token")]
 	[ProducesResponseType<GenericResponse<IReadOnlyDictionary<string, GenericResponse<string>>>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> TokenGet([Description(WebUtilities.BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> TokenGet([Description(BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 
 		HashSet<Bot>? bots = Bot.GetBots(botNames);

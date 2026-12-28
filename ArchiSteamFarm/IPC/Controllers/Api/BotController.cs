@@ -50,7 +50,7 @@ public sealed class BotController : ArchiController {
 	[HttpPost("{botNames:required}/AddLicense")]
 	[ProducesResponseType<GenericResponse<IReadOnlyDictionary<string, BotAddLicenseResponse>>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> AddLicensePost([Description(WebUtilities.BotNamesParameterDescription)] string botNames, [FromBody] BotAddLicenseRequest request, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> AddLicensePost([Description(BotNamesParameterDescription)] string botNames, [FromBody] BotAddLicenseRequest request, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 		ArgumentNullException.ThrowIfNull(request);
 
@@ -79,7 +79,7 @@ public sealed class BotController : ArchiController {
 	[HttpDelete("{botNames:required}")]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> BotDelete([Description(WebUtilities.BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> BotDelete([Description(BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 
 		HashSet<Bot>? bots = Bot.GetBots(botNames);
@@ -97,7 +97,7 @@ public sealed class BotController : ArchiController {
 	[HttpGet("{botNames:required}")]
 	[ProducesResponseType<GenericResponse<IReadOnlyDictionary<string, Bot>>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public ActionResult<GenericResponse> BotGet([Description(WebUtilities.BotNamesParameterDescription)] string botNames) {
+	public ActionResult<GenericResponse> BotGet([Description(BotNamesParameterDescription)] string botNames) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 
 		HashSet<Bot>? bots = Bot.GetBots(botNames);
@@ -113,7 +113,7 @@ public sealed class BotController : ArchiController {
 	[HttpPost("{botNames:required}")]
 	[ProducesResponseType<GenericResponse<IReadOnlyDictionary<string, bool>>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> BotPost([Description(WebUtilities.BotNamesParameterDescription)] string botNames, [FromBody] BotRequest request, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> BotPost([Description(BotNamesParameterDescription)] string botNames, [FromBody] BotRequest request, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 		ArgumentNullException.ThrowIfNull(request);
 
@@ -185,7 +185,7 @@ public sealed class BotController : ArchiController {
 	[HttpDelete("{botNames:required}/GamesToRedeemInBackground")]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> GamesToRedeemInBackgroundDelete([Description(WebUtilities.BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> GamesToRedeemInBackgroundDelete([Description(BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 
 		HashSet<Bot>? bots = Bot.GetBots(botNames);
@@ -203,7 +203,7 @@ public sealed class BotController : ArchiController {
 	[HttpGet("{botNames:required}/GamesToRedeemInBackground")]
 	[ProducesResponseType<GenericResponse<IReadOnlyDictionary<string, GamesToRedeemInBackgroundResponse>>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> GamesToRedeemInBackgroundGet([Description(WebUtilities.BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> GamesToRedeemInBackgroundGet([Description(BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 
 		HashSet<Bot>? bots = Bot.GetBots(botNames);
@@ -228,7 +228,7 @@ public sealed class BotController : ArchiController {
 	[HttpPost("{botNames:required}/GamesToRedeemInBackground")]
 	[ProducesResponseType<GenericResponse<IReadOnlyDictionary<string, OrderedDictionary<string, string>>>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> GamesToRedeemInBackgroundPost([Description(WebUtilities.BotNamesParameterDescription)] string botNames, [FromBody] BotGamesToRedeemInBackgroundRequest request, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> GamesToRedeemInBackgroundPost([Description(BotNamesParameterDescription)] string botNames, [FromBody] BotGamesToRedeemInBackgroundRequest request, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 		ArgumentNullException.ThrowIfNull(request);
 
@@ -267,7 +267,7 @@ public sealed class BotController : ArchiController {
 	[HttpPost("{botNames:required}/Input")]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> InputPost([Description(WebUtilities.BotNamesParameterDescription)] string botNames, [FromBody] BotInputRequest request, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> InputPost([Description(BotNamesParameterDescription)] string botNames, [FromBody] BotInputRequest request, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 		ArgumentNullException.ThrowIfNull(request);
 
@@ -290,7 +290,7 @@ public sealed class BotController : ArchiController {
 	[HttpGet("{botNames:required}/Inventory/{appID}/{contextID}")]
 	[ProducesResponseType<GenericResponse<IReadOnlyDictionary<string, BotInventoryResponse>>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> InventoryGet([Description(WebUtilities.BotNamesParameterDescription)] string botNames, uint appID, ulong contextID, [FromQuery] string? language = null, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> InventoryGet([Description(BotNamesParameterDescription)] string botNames, uint appID, ulong contextID, [FromQuery] string? language = null, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 
 		if (appID == 0) {
@@ -341,7 +341,7 @@ public sealed class BotController : ArchiController {
 	[HttpGet("{botNames:required}/Inventory")]
 	[ProducesResponseType<GenericResponse<IReadOnlyDictionary<string, ImmutableDictionary<uint, InventoryAppData>>>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> InventoryInfoGet([Description(WebUtilities.BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> InventoryInfoGet([Description(BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 
 		HashSet<Bot>? bots = Bot.GetBots(botNames);
@@ -365,7 +365,7 @@ public sealed class BotController : ArchiController {
 	[HttpPost("{botNames:required}/Pause")]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> PausePost([Description(WebUtilities.BotNamesParameterDescription)] string botNames, [FromBody] BotPauseRequest request, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> PausePost([Description(BotNamesParameterDescription)] string botNames, [FromBody] BotPauseRequest request, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 		ArgumentNullException.ThrowIfNull(request);
 
@@ -384,7 +384,7 @@ public sealed class BotController : ArchiController {
 	[HttpPost("{botNames:required}/RedeemPoints/{definitionID:required}")]
 	[ProducesResponseType<GenericResponse<IReadOnlyDictionary<string, EResult>>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> RedeemPointsPost([Description(WebUtilities.BotNamesParameterDescription)] string botNames, uint definitionID, [FromQuery] bool forced = false, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> RedeemPointsPost([Description(BotNamesParameterDescription)] string botNames, uint definitionID, [FromQuery] bool forced = false, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 		ArgumentOutOfRangeException.ThrowIfZero(definitionID);
 
@@ -410,7 +410,7 @@ public sealed class BotController : ArchiController {
 	[HttpPost("{botNames:required}/Redeem")]
 	[ProducesResponseType<GenericResponse<IReadOnlyDictionary<string, IReadOnlyDictionary<string, CStore_RegisterCDKey_Response>>>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> RedeemPost([Description(WebUtilities.BotNamesParameterDescription)] string botNames, [FromBody] BotRedeemRequest request, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> RedeemPost([Description(BotNamesParameterDescription)] string botNames, [FromBody] BotRedeemRequest request, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 		ArgumentNullException.ThrowIfNull(request);
 
@@ -446,7 +446,7 @@ public sealed class BotController : ArchiController {
 	[HttpPost("{botNames:required}/RemoveLicense")]
 	[ProducesResponseType<GenericResponse<IReadOnlyDictionary<string, BotRemoveLicenseResponse>>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> RemoveLicensePost([Description(WebUtilities.BotNamesParameterDescription)] string botNames, [FromBody] BotRemoveLicenseRequest request, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> RemoveLicensePost([Description(BotNamesParameterDescription)] string botNames, [FromBody] BotRemoveLicenseRequest request, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 		ArgumentNullException.ThrowIfNull(request);
 
@@ -475,7 +475,7 @@ public sealed class BotController : ArchiController {
 	[HttpPost("{botName:required}/Rename")]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> RenamePost([Description(WebUtilities.BotNameParameterDescription)] string botName, [FromBody] BotRenameRequest request, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> RenamePost([Description(BotNameParameterDescription)] string botName, [FromBody] BotRenameRequest request, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botName);
 		ArgumentNullException.ThrowIfNull(request);
 
@@ -500,7 +500,7 @@ public sealed class BotController : ArchiController {
 	[HttpPost("{botNames:required}/Resume")]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> ResumePost([Description(WebUtilities.BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> ResumePost([Description(BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 
 		HashSet<Bot>? bots = Bot.GetBots(botNames);
@@ -518,7 +518,7 @@ public sealed class BotController : ArchiController {
 	[HttpPost("{botNames:required}/Start")]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> StartPost([Description(WebUtilities.BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> StartPost([Description(BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 
 		HashSet<Bot>? bots = Bot.GetBots(botNames);
@@ -536,7 +536,7 @@ public sealed class BotController : ArchiController {
 	[HttpPost("{botNames:required}/Stop")]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> StopPost([Description(WebUtilities.BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> StopPost([Description(BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 
 		HashSet<Bot>? bots = Bot.GetBots(botNames);

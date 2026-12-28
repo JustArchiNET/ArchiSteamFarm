@@ -23,6 +23,7 @@
 
 using System.Net;
 using ArchiSteamFarm.IPC.Responses;
+using JetBrains.Annotations;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArchiSteamFarm.IPC.Controllers.Api;
@@ -35,4 +36,10 @@ namespace ArchiSteamFarm.IPC.Controllers.Api;
 [ProducesResponseType((int) HttpStatusCode.InternalServerError)]
 [ProducesResponseType((int) HttpStatusCode.ServiceUnavailable)]
 [Route("Api")]
-public abstract class ArchiController : ControllerBase;
+public abstract class ArchiController : ControllerBase {
+	[PublicAPI]
+	public const string BotNameParameterDescription = "Name of a single bot";
+
+	[PublicAPI]
+	public const string BotNamesParameterDescription = "Plural argument accepting one or many bots, acts the same as [Bots] parameter in the commands - https://github.com/JustArchiNET/ArchiSteamFarm/wiki/Commands#bots-argument";
+}
