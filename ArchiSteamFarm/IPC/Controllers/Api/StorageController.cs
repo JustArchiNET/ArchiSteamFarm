@@ -22,6 +22,7 @@
 // limitations under the License.
 
 using System;
+using System.ComponentModel;
 using System.Net;
 using System.Text.Json;
 using ArchiSteamFarm.Core;
@@ -33,10 +34,12 @@ namespace ArchiSteamFarm.IPC.Controllers.Api;
 
 [Route("Api/Storage/{key:required}")]
 public sealed class StorageController : ArchiController {
+	private const string KeyParameterDescription = "Key of the entry, case-sensitive";
+
 	[EndpointSummary("Deletes entry under specified key from ASF's persistent KeyValue JSON storage")]
 	[HttpDelete]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.OK)]
-	public ActionResult<GenericResponse> StorageDelete(string key) {
+	public ActionResult<GenericResponse> StorageDelete([Description(KeyParameterDescription)] string key) {
 		ArgumentException.ThrowIfNullOrEmpty(key);
 
 		if (ASF.GlobalDatabase == null) {
@@ -51,7 +54,7 @@ public sealed class StorageController : ArchiController {
 	[EndpointSummary("Loads entry under specified key from ASF's persistent KeyValue JSON storage")]
 	[HttpGet]
 	[ProducesResponseType<GenericResponse<JsonElement?>>((int) HttpStatusCode.OK)]
-	public ActionResult<GenericResponse> StorageGet(string key) {
+	public ActionResult<GenericResponse> StorageGet([Description(KeyParameterDescription)] string key) {
 		ArgumentException.ThrowIfNullOrEmpty(key);
 
 		if (ASF.GlobalDatabase == null) {
@@ -66,7 +69,7 @@ public sealed class StorageController : ArchiController {
 	[EndpointSummary("Saves entry under specified key in ASF's persistent KeyValue JSON storage")]
 	[HttpPost]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.OK)]
-	public ActionResult<GenericResponse> StoragePost(string key, [FromBody] JsonElement value) {
+	public ActionResult<GenericResponse> StoragePost([Description(KeyParameterDescription)] string key, [FromBody] JsonElement value) {
 		ArgumentException.ThrowIfNullOrEmpty(key);
 
 		if (value.ValueKind == JsonValueKind.Undefined) {

@@ -23,6 +23,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
@@ -42,7 +43,7 @@ public sealed class PluginsController : ArchiController {
 	[EndpointSummary("Gets active plugins loaded into the process")]
 	[HttpGet]
 	[ProducesResponseType<GenericResponse<IReadOnlyCollection<IPlugin>>>((int) HttpStatusCode.OK)]
-	public ActionResult<GenericResponse<IReadOnlyCollection<IPlugin>>> PluginsGet([FromQuery] bool official = true, [FromQuery] bool custom = true) {
+	public ActionResult<GenericResponse<IReadOnlyCollection<IPlugin>>> PluginsGet([Description("Specifies if official plugins should be included")] [FromQuery] bool official = true, [Description("Specifies if custom plugins should be included")] [FromQuery] bool custom = true) {
 		HashSet<IPlugin> result = [];
 
 		foreach (IPlugin plugin in PluginsCore.ActivePlugins) {

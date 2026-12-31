@@ -290,7 +290,7 @@ public sealed class BotController : ArchiController {
 	[HttpGet("{botNames:required}/Inventory/{appID}/{contextID}")]
 	[ProducesResponseType<GenericResponse<IReadOnlyDictionary<string, BotInventoryResponse>>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> InventoryGet([Description(BotNamesParameterDescription)] string botNames, uint appID, ulong contextID, [FromQuery] string? language = null, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> InventoryGet([Description(BotNamesParameterDescription)] string botNames, [Description("AppID that the inventory belongs to, e.g. 753 for Steam community items")] uint appID, [Description("ContextID of the inventory in given AppID, e.g. 6 for Steam community items")] ulong contextID, [Description("Language used for descriptions of the assets, e.g. english. Not required, will default to the one chosen by Steam if not provided")] [FromQuery] string? language = null, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 
 		if (appID == 0) {
@@ -384,7 +384,7 @@ public sealed class BotController : ArchiController {
 	[HttpPost("{botNames:required}/RedeemPoints/{definitionID:required}")]
 	[ProducesResponseType<GenericResponse<IReadOnlyDictionary<string, EResult>>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public async Task<ActionResult<GenericResponse>> RedeemPointsPost([Description(BotNamesParameterDescription)] string botNames, uint definitionID, [FromQuery] bool forced = false, CancellationToken cancellationToken = default) {
+	public async Task<ActionResult<GenericResponse>> RedeemPointsPost([Description(BotNamesParameterDescription)] string botNames, [Description("DefinitionID of the item in the Steam points shop")] uint definitionID, [Description("Specifies if the item should be redeemed even if it's paid, only free items are allowed by default")] [FromQuery] bool forced = false, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 		ArgumentOutOfRangeException.ThrowIfZero(definitionID);
 

@@ -126,6 +126,12 @@ internal sealed class OpenApiTests : TestBase {
 		Assert.IsTrue(HasExtension(botConfig[nameof(BotConfig.CompleteTypesToSend)], "x-valid-values"));
 		Assert.IsFalse(HasExtension(botConfig[nameof(BotConfig.LootableTypes)], "x-valid-values"));
 
+		foreach ((string path, IOpenApiPathItem pathItem) in document?.Paths ?? []) {
+			foreach (IOpenApiParameter parameter in (pathItem.Operations?.Values.AsEnumerable() ?? []).SelectMany(static operation => operation.Parameters ?? [])) {
+				Assert.IsFalse(string.IsNullOrEmpty(parameter.Description), $"{path}: {parameter.Name}");
+			}
+		}
+
 		// Requests rejected before reaching our actions have a different response, while those without any parameters can't be rejected
 		IDictionary<string, IOpenApiMediaType>? invalidRequestContent = document?.Paths["/Api/ASF"].Operations?[HttpMethod.Post].Responses?["400"].Content;
 

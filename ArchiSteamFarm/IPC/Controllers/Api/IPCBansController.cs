@@ -23,6 +23,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Net;
 using ArchiSteamFarm.IPC.Integration;
@@ -48,7 +49,7 @@ public sealed class IPCBansController : ArchiController {
 	[HttpDelete("{ipAddress:required}")]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
-	public ActionResult<GenericResponse> DeleteSpecific(string ipAddress) {
+	public ActionResult<GenericResponse> DeleteSpecific([Description("IP address to unblock")] string ipAddress) {
 		ArgumentException.ThrowIfNullOrEmpty(ipAddress);
 
 		if (!IPAddress.TryParse(ipAddress, out IPAddress? remoteAddress)) {
