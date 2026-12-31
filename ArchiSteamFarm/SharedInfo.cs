@@ -35,9 +35,9 @@ public static class SharedInfo {
 	[PublicAPI]
 	public const string ConfigDirectory = "config";
 
-	internal const string ArchivalLogsDirectory = "logs";
 	internal const string ASF = nameof(ASF);
 	internal const ulong ASFGroupSteamID = 103582791440160998;
+	internal const string ArchivalLogsDirectory = "logs";
 	internal const string AssemblyName = nameof(ArchiSteamFarm);
 	internal const string DatabaseExtension = ".db";
 	internal const string DebugDirectory = "debug";
@@ -51,9 +51,9 @@ public static class SharedInfo {
 	internal const string GlobalConfigFileName = $"{ASF}{JsonConfigExtension}";
 	internal const string GlobalCrashFileName = $"{ASF}.crash";
 	internal const string GlobalDatabaseFileName = $"{ASF}{DatabaseExtension}";
-	internal const ushort InformationDelay = 10000;
 	internal const string IPCConfigExtension = ".config";
 	internal const string IPCConfigFile = $"{nameof(IPC)}{IPCConfigExtension}";
+	internal const ushort InformationDelay = 10000;
 	internal const string JsonConfigExtension = ".json";
 	internal const string KeysExtension = ".keys";
 	internal const string KeysInvalidExtension = ".invalid";
