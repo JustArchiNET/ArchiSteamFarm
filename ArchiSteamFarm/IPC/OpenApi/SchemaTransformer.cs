@@ -30,6 +30,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using System.Threading;
 using System.Threading.Tasks;
@@ -230,14 +231,14 @@ internal sealed class SchemaTransformer : IOpenApiSchemaTransformer {
 		ArgumentNullException.ThrowIfNull(jsonTypeInfo);
 
 		// Properties with ShouldSerialize() might be missing in our responses, even if we require them when reading the same type
-		schema.Required?.ExceptWith(jsonTypeInfo.Properties.Where(static property => property.ShouldSerialize != null).Select(static property => property.Name));
+		schema.Required?.ExceptWith(jsonTypeInfo.Properties.Where(IsSerializedConditionally).Select(static property => property.Name));
 
 		if (schema.Properties == null) {
 			return;
 		}
 
 		// Those without a setter exist only in our responses, which always include them. The serializer doesn't allow marking them as required, as it's not able to set them
-		foreach (JsonPropertyInfo property in jsonTypeInfo.Properties.Where(property => property is { AssociatedParameter: null, Get: not null, IsGetNullable: false, Set: null, ShouldSerialize: null } && schema.Properties.ContainsKey(property.Name))) {
+		foreach (JsonPropertyInfo property in jsonTypeInfo.Properties.Where(property => property is { AssociatedParameter: null, Get: not null, IsGetNullable: false, Set: null } && !IsSerializedConditionally(property) && schema.Properties.ContainsKey(property.Name))) {
 			schema.Required ??= new HashSet<string>(StringComparer.Ordinal);
 			schema.Required.Add(property.Name);
 		}
@@ -343,6 +344,13 @@ internal sealed class SchemaTransformer : IOpenApiSchemaTransformer {
 		return getUnderlyingType(parameterInfo.ParameterType) == getUnderlyingType(context.JsonTypeInfo.Type) ? parameterInfo : null;
 
 		static Type getUnderlyingType(Type type) => Nullable.GetUnderlyingType(type) ?? type;
+	}
+
+	private static bool IsSerializedConditionally(JsonPropertyInfo property) {
+		ArgumentNullException.ThrowIfNull(property);
+
+		// The serializer implements JsonIgnoreCondition.Never as a condition too, one that is always met
+		return (property.ShouldSerialize != null) && (property.AttributeProvider?.GetCustomAttributes(typeof(JsonIgnoreAttribute), true).OfType<JsonIgnoreAttribute>().Any(static attribute => attribute.Condition == JsonIgnoreCondition.Never) != true);
 	}
 
 	private static bool IsSetInterface(Type type) {

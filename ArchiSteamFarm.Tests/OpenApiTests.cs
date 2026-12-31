@@ -34,6 +34,7 @@ using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using System.Threading;
 using System.Threading.Tasks;
 using ArchiSteamFarm.Helpers.Json;
@@ -75,6 +76,21 @@ internal sealed class OpenApiTests : TestBase {
 
 	[UsedImplicitly]
 	public OpenApiTests(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
+
+	[TestMethod]
+	internal void ConditionallySerializedPropertiesAreNotRequired() {
+		JsonTypeInfo<TestSerializationConditions> jsonTypeInfo = JsonUtilities.DefaultJsonSerializerOptions.GetTypeInfo<TestSerializationConditions>();
+
+		OpenApiSchema schema = new() {
+			Properties = jsonTypeInfo.Properties.ToDictionary(static property => property.Name, static IOpenApiSchema (_) => new OpenApiSchema(), StringComparer.Ordinal),
+			Required = new HashSet<string>([nameof(TestSerializationConditions.NeverIgnored), nameof(TestSerializationConditions.IgnoredWhenNull)], StringComparer.Ordinal),
+			Type = JsonSchemaType.Object
+		};
+
+		GetMethod(typeof(SchemaTransformer), "ApplyRequiredProperties").Invoke(null, [schema, jsonTypeInfo]);
+
+		Assert.AreSequenceEqual([nameof(TestSerializationConditions.Computed), nameof(TestSerializationConditions.ComputedNeverIgnored), nameof(TestSerializationConditions.NeverIgnored)], schema.Required.Order(StringComparer.Ordinal));
+	}
 
 	[DoNotParallelize]
 	[TestMethod]
@@ -559,6 +575,25 @@ internal sealed class OpenApiTests : TestBase {
 		[Required]
 		[UsedImplicitly]
 		public ETestShared Shared { get; init; }
+	}
+
+	private sealed class TestSerializationConditions {
+		[UsedImplicitly]
+		public int Computed => IgnoredWhenNull?.Length ?? 0;
+
+		[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+		[UsedImplicitly]
+		public int ComputedIgnoredWhenDefault => Computed;
+
+		[JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+		[UsedImplicitly]
+		public int ComputedNeverIgnored => Computed;
+
+		[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+		public required string? IgnoredWhenNull { get; init; }
+
+		[JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+		public required string NeverIgnored { get; init; }
 	}
 
 	[SuppressMessage("ReSharper", "UnusedMember.Local")]
