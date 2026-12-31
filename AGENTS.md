@@ -92,7 +92,7 @@ npm run-script deploy --prefix ASF-ui
 - `CustomSwaggerAttribute.Apply()` runs before component schemas are replaced with `$ref`, so anything set on the `Items` of a collection can leak onto a component shared with other properties. Describe the property's own schema instead; `OpenApiSchemaReferenceIdProvider` inlines the types of properties with such attributes, so that schema is never shared. Limits that JSON Schema defines only for items (`SwaggerItemsMinMaxAttribute`) need the type of the items inlined.
 - `[ProducesResponseType<T>]` can't declare nullable reference types. If values of the returned dictionary can be null, add `[SwaggerNullableResultValues]` to the action.
 - `x-valid-values` restricts the elements of a collection, but on a single value with limits it lists values accepted in addition to them, which `SchemaTransformer` expresses with `anyOf`.
-- For generic OpenAPI tools, integer enums also carry their `enum` values (plus `null` when the schema is nullable) and `format`. `[Flags]` enums don't, because any combination of their values is valid.
+- For generic OpenAPI tools, integer enums also carry their `enum` values (plus `null` when the schema is nullable), the names of those values in `x-enum-varnames` and `format`. `[Flags]` enums don't, because any combination of their values is valid.
 - UI source is under `ASF-ui/src` (Vue 2/Webpack/ESLint). Coordinate IPC-dependent UI changes and submodule gitlinks explicitly.
 - Edit only neutral source strings: `ArchiSteamFarm/Localization/Strings.resx` and plugin `Localization/Strings.resx`.
 - Do not hand-edit localized `.resx` variants or generated UI/wiki/localization output.

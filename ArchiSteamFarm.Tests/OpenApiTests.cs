@@ -44,6 +44,7 @@ using ArchiSteamFarm.IPC.OpenApi;
 using ArchiSteamFarm.IPC.Requests;
 using ArchiSteamFarm.IPC.Responses;
 using ArchiSteamFarm.Plugins.Interfaces;
+using ArchiSteamFarm.Steam.Data;
 using ArchiSteamFarm.Steam.Storage;
 using ArchiSteamFarm.Storage;
 using JetBrains.Annotations;
@@ -157,6 +158,27 @@ internal sealed class OpenApiTests : TestBase {
 			foreach ((string statusCode, IOpenApiResponse response) in (pathItem.Operations?.Values.AsEnumerable() ?? []).SelectMany(static operation => operation.Responses?.AsEnumerable() ?? [])) {
 				Assert.DoesNotContain(static mediaType => mediaType.Schema == null, response.Content?.Values.AsEnumerable() ?? [], $"{path}: {statusCode}");
 			}
+		}
+
+		// Secrets are accepted, but never returned
+		Assert.IsTrue(botConfig[nameof(BotConfig.SteamPassword)].WriteOnly);
+		Assert.IsFalse(botConfig[nameof(BotConfig.CustomGamePlayedWhileIdle)].WriteOnly);
+
+		// Every value of the enum has its name
+		IOpenApiSchema assetType = components[nameof(EAssetType)];
+		JsonNodeExtension? names = assetType.Extensions?["x-enum-varnames"] as JsonNodeExtension;
+
+		Assert.IsNotNull(names);
+		Assert.IsTrue(JsonNode.DeepEquals(new JsonArray([.. Enum.GetNames<EAssetType>().Select(static name => JsonValue.Create(name))]), names.Node));
+		Assert.HasCount(Enum.GetValues<EAssetType>().Length, assetType.Enum ?? []);
+
+		// This one is described manually
+		OpenApiResponses? logResponses = document.Paths["/Api/NLog"].Operations?[HttpMethod.Get].Responses;
+
+		Assert.IsNotNull(logResponses);
+
+		foreach (string statusCode in (string[]) ["400", "401", "403"]) {
+			Assert.IsNotNull(logResponses[statusCode].Content?[MediaTypeNames.Application.Json].Schema?.Properties, statusCode);
 		}
 
 		// Bots that aren't connected have no information about their inventories, and don't redeem any keys

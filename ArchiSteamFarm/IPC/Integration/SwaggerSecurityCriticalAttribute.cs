@@ -38,5 +38,8 @@ public sealed class SwaggerSecurityCriticalAttribute : CustomSwaggerAttribute {
 		// Always describe the property itself, for collections the whole property is security-critical
 		// We can't put it on the items, as those can be a component shared with every other property using the same type
 		schema.AddExtension(ExtensionName, new JsonNodeExtension(JsonValue.Create(true)));
+
+		// Such properties are never revealed in our responses
+		schema.WriteOnly = true;
 	}
 }

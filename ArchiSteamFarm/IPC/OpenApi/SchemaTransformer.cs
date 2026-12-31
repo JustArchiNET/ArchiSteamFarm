@@ -207,6 +207,10 @@ internal sealed class SchemaTransformer : IOpenApiSchemaTransformer {
 		}
 
 		schema.Enum = values;
+
+		// Names of the values in the same order, null has none. It's not a part of the specification, but a convention which generic tools use for naming the values
+		schema.AddExtension("x-enum-varnames", new JsonNodeExtension(new JsonArray([.. definition.Select(static member => JsonValue.Create(member.Key))])));
+
 		schema.Format ??= GetIntegerFormat(Enum.GetUnderlyingType(enumType));
 	}
 

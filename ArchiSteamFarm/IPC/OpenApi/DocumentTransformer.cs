@@ -27,9 +27,11 @@ using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Net.Mime;
 using System.Threading;
 using System.Threading.Tasks;
 using ArchiSteamFarm.IPC.Integration;
+using ArchiSteamFarm.IPC.Responses;
 using ArchiSteamFarm.Storage;
 using JetBrains.Annotations;
 using Microsoft.AspNetCore.Http;
@@ -92,10 +94,15 @@ internal sealed class DocumentTransformer : IOpenApiDocumentTransformer {
 					},
 					{
 						StatusCodes.Status400BadRequest.ToString(CultureInfo.InvariantCulture),
-
-						new OpenApiResponse {
-							Description = nameof(HttpStatusCode.BadRequest)
-						}
+						CreateResponse(document, nameof(HttpStatusCode.BadRequest), nameof(GenericResponse))
+					},
+					{
+						StatusCodes.Status401Unauthorized.ToString(CultureInfo.InvariantCulture),
+						CreateResponse(document, nameof(HttpStatusCode.Unauthorized), $"{nameof(GenericResponse)}Of{nameof(StatusCodeResponse)}")
+					},
+					{
+						StatusCodes.Status403Forbidden.ToString(CultureInfo.InvariantCulture),
+						CreateResponse(document, nameof(HttpStatusCode.Forbidden), $"{nameof(GenericResponse)}Of{nameof(StatusCodeResponse)}")
 					}
 				},
 
@@ -127,5 +134,19 @@ internal sealed class DocumentTransformer : IOpenApiDocumentTransformer {
 		}
 
 		return Task.CompletedTask;
+	}
+
+	private static OpenApiResponse CreateResponse(OpenApiDocument document, string description, string schemaReferenceId) {
+		ArgumentNullException.ThrowIfNull(document);
+		ArgumentException.ThrowIfNullOrEmpty(description);
+		ArgumentException.ThrowIfNullOrEmpty(schemaReferenceId);
+
+		return new OpenApiResponse {
+			Content = new Dictionary<string, IOpenApiMediaType>(1, StringComparer.Ordinal) {
+				{ MediaTypeNames.Application.Json, new OpenApiMediaType { Schema = new OpenApiSchemaReference(schemaReferenceId, document) } }
+			},
+
+			Description = description
+		};
 	}
 }
