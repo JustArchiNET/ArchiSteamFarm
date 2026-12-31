@@ -70,7 +70,8 @@ public sealed class GitHubController : ArchiController {
 
 				break;
 			default:
-				if (!Version.TryParse(version, out Version? parsedVersion)) {
+				// Our releases always have all four components
+				if (!Version.TryParse(version, out Version? parsedVersion) || (parsedVersion.Revision < 0)) {
 					return BadRequest(new GenericResponse(false, Strings.FormatErrorIsInvalid(nameof(version))));
 				}
 
@@ -85,7 +86,7 @@ public sealed class GitHubController : ArchiController {
 	[EndpointDescription("This is internal API being utilized by our ASF-ui IPC frontend. You should not depend on existence of any /Api/WWW endpoints as they can disappear and change anytime")]
 	[EndpointSummary("Fetches history of specific GitHub page from ASF project")]
 	[HttpGet("Wiki/History/{page:required}")]
-	[ProducesResponseType<GenericResponse<string>>((int) HttpStatusCode.OK)]
+	[ProducesResponseType<GenericResponse<ImmutableDictionary<string, DateTime>>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.ServiceUnavailable)]
 	public async Task<ActionResult<GenericResponse>> GitHubWikiHistoryGet([Description(PageParameterDescription)] string page, CancellationToken cancellationToken = default) {
