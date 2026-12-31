@@ -48,19 +48,22 @@ internal sealed class OperationTransformer : IOpenApiOperationTransformer {
 		ArgumentNullException.ThrowIfNull(operation);
 		ArgumentNullException.ThrowIfNull(context);
 
-		ApplyInternalServerErrorResponse(operation);
+		ApplyEmptyResponses(operation);
 		ApplyNullableResultValues(operation, context);
 		ApplySecurityRequirement(operation, context);
 
 		await ApplyInvalidRequestResponse(operation, context, cancellationToken).ConfigureAwait(false);
 	}
 
-	private static void ApplyInternalServerErrorResponse(OpenApiOperation operation) {
+	private static void ApplyEmptyResponses(OpenApiOperation operation) {
 		ArgumentNullException.ThrowIfNull(operation);
 
-		// Unhandled exceptions result in a response without a body, but [Produces] of the controller adds a content type to it regardless
-		if (operation.Responses?.GetValueOrDefault(StatusCodes.Status500InternalServerError.ToString(CultureInfo.InvariantCulture)) is OpenApiResponse response && (response.Content?.Values.All(static mediaType => mediaType.Schema == null) == true)) {
-			response.Content = null;
+		// Unhandled exceptions and redirects result in a response without a body, but [Produces] of the controller adds a content type to it regardless
+		// Successful responses are skipped, as those without a type might still have a body, which the action simply didn't describe
+		foreach ((string statusCode, IOpenApiResponse response) in operation.Responses?.AsEnumerable() ?? []) {
+			if (!statusCode.StartsWith('2', StringComparison.Ordinal) && response is OpenApiResponse emptyResponse && (emptyResponse.Content?.Values.All(static mediaType => mediaType.Schema == null) == true)) {
+				emptyResponse.Content = null;
+			}
 		}
 	}
 

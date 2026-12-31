@@ -119,6 +119,28 @@ internal sealed class OpenApiTests : TestBase {
 		Assert.AreEqual(TestTagDescription, document.Tags.Single(static tag => tag.Name == TestTag).Description);
 	}
 
+	[DataRow(typeof(Dictionary<int, string>), "^-?[0-9]+$")]
+	[DataRow(typeof(Dictionary<string, string>), null)]
+	[DataRow(typeof(Dictionary<ulong, string>), "^[0-9]+$")]
+	[TestMethod]
+	internal void DictionariesDescribeTheirKeys(Type type, string? expectedPattern) {
+		ArgumentNullException.ThrowIfNull(type);
+
+		OpenApiSchema schema = new() {
+			AdditionalProperties = new OpenApiSchema { Type = JsonSchemaType.String },
+			Type = JsonSchemaType.Object
+		};
+
+		ApplyToSchema("ApplyDictionaryKeyType", schema, type);
+
+		Assert.IsNotNull(schema.Extensions);
+		Assert.IsTrue(schema.Extensions.ContainsKey("x-key-type"));
+
+		string? pattern = schema.PropertyNames?.Pattern;
+
+		Assert.AreEqual(expectedPattern, pattern);
+	}
+
 	[DataRow(typeof(IPlugin), false)]
 	[DataRow(typeof(TestPolymorphicBase), true)]
 	[TestMethod]
@@ -290,6 +312,23 @@ internal sealed class OpenApiTests : TestBase {
 	[TestMethod]
 	internal void SecurityCriticalDescribesCollectionAndNotItsItems() => AssertDescribesCollectionAndNotItsItems(new SwaggerSecurityCriticalAttribute(), "x-security-critical", JsonValue.Create(true));
 
+	[DataRow(typeof(HashSet<string>), true)]
+	[DataRow(typeof(IReadOnlySet<string>), true)]
+	[DataRow(typeof(List<string>), false)]
+	[TestMethod]
+	internal void SetsHaveUniqueItems(Type type, bool expected) {
+		ArgumentNullException.ThrowIfNull(type);
+
+		OpenApiSchema schema = new() {
+			Items = new OpenApiSchema { Type = JsonSchemaType.String },
+			Type = JsonSchemaType.Array
+		};
+
+		ApplyToSchema("ApplyUniqueItems", schema, type);
+
+		Assert.AreEqual(expected, schema.UniqueItems == true);
+	}
+
 	[TestMethod]
 	internal void SteamIdentifierDescribesItemsOfCollection() {
 		OpenApiSchema items = new() { Type = JsonSchemaType.Integer };
@@ -354,6 +393,24 @@ internal sealed class OpenApiTests : TestBase {
 		Assert.AreEqual("20", schema.AnyOf[0].Maximum);
 		Assert.AreEqual("10", schema.AnyOf[0].Minimum);
 		Assert.IsTrue(JsonNode.DeepEquals(JsonValue.Create(0), schema.AnyOf[1].Enum?[0]));
+	}
+
+	private static void ApplyToSchema(string methodName, OpenApiSchema schema, Type type) {
+		ArgumentException.ThrowIfNullOrEmpty(methodName);
+		ArgumentNullException.ThrowIfNull(schema);
+		ArgumentNullException.ThrowIfNull(type);
+
+		using ServiceProvider serviceProvider = new ServiceCollection().BuildServiceProvider();
+
+		OpenApiSchemaTransformerContext context = new() {
+			ApplicationServices = serviceProvider,
+			DocumentName = DocumentKey,
+			JsonPropertyInfo = null,
+			JsonTypeInfo = JsonUtilities.DefaultJsonSerializerOptions.GetTypeInfo(type),
+			ParameterDescription = null
+		};
+
+		GetMethod(typeof(SchemaTransformer), methodName).Invoke(null, [schema, context]);
 	}
 
 	private static void AssertDescribesCollectionAndNotItsItems(CustomSwaggerAttribute attribute, string extensionName, JsonNode expectedValue) {
