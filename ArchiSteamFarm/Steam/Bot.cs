@@ -340,7 +340,7 @@ public sealed class Bot : IAsyncDisposable, IDisposable {
 		SteamConfiguration = SteamConfiguration.Create(builder => {
 				builder.WithCellID(ASF.GlobalDatabase.CellID);
 				builder.WithHttpClientFactory(_ => ArchiWebHandler.WebBrowser.GenerateDisposableHttpClient());
-				builder.WithProtocolTypes(ASF.GlobalConfig?.SteamProtocols ?? GlobalConfig.DefaultSteamProtocols);
+				builder.WithProtocolTypes(ProtocolTypes.All);
 				builder.WithServerListProvider(ASF.GlobalDatabase.ServerListProvider);
 
 				IMachineInfoProvider? customMachineInfoProvider = PluginsCore.GetCustomMachineInfoProvider(this).Result;

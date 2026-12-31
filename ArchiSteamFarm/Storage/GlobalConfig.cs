@@ -123,9 +123,6 @@ public sealed class GlobalConfig {
 	public const ulong DefaultSteamOwnerID = 0;
 
 	[PublicAPI]
-	public const ProtocolTypes DefaultSteamProtocols = ProtocolTypes.All;
-
-	[PublicAPI]
 	public const EUpdateChannel DefaultUpdateChannel = EUpdateChannel.Stable;
 
 	[PublicAPI]
@@ -321,9 +318,6 @@ public sealed class GlobalConfig {
 	public ulong SteamOwnerID { get; init; } = DefaultSteamOwnerID;
 
 	[JsonInclude]
-	public ProtocolTypes SteamProtocols { get; init; } = DefaultSteamProtocols;
-
-	[JsonInclude]
 	public EUpdateChannel UpdateChannel { get; init; } = DefaultUpdateChannel;
 
 	[JsonInclude]
@@ -375,6 +369,10 @@ public sealed class GlobalConfig {
 			SteamOwnerID = ulong.Parse(value, CultureInfo.InvariantCulture);
 		}
 	}
+
+	[JsonInclude]
+	[Obsolete("Will be removed in the next stable version")]
+	private ProtocolTypes SteamProtocols { get; init; } = ProtocolTypes.All;
 
 	[JsonConstructor]
 	public GlobalConfig() { }
@@ -469,8 +467,9 @@ public sealed class GlobalConfig {
 	[UsedImplicitly]
 	public bool ShouldSerializeSteamOwnerID() => !Saving || (SteamOwnerID != DefaultSteamOwnerID);
 
+	[Obsolete("Will be removed in the next stable version")]
 	[UsedImplicitly]
-	public bool ShouldSerializeSteamProtocols() => !Saving || (SteamProtocols != DefaultSteamProtocols);
+	public static bool ShouldSerializeSteamProtocols() => false;
 
 	[UsedImplicitly]
 	public bool ShouldSerializeUpdateChannel() => !Saving || (UpdateChannel != DefaultUpdateChannel);
@@ -544,10 +543,6 @@ public sealed class GlobalConfig {
 
 		if ((SteamOwnerID != 0) && !new SteamID(SteamOwnerID).IsIndividualAccount) {
 			return (false, Strings.FormatErrorConfigPropertyInvalid(nameof(SteamOwnerID), SteamOwnerID));
-		}
-
-		if (SteamProtocols is <= 0 or > ProtocolTypes.All) {
-			return (false, Strings.FormatErrorConfigPropertyInvalid(nameof(SteamProtocols), SteamProtocols));
 		}
 
 		return Enum.IsDefined(UpdateChannel) ? (true, null) : (false, Strings.FormatErrorConfigPropertyInvalid(nameof(UpdateChannel), UpdateChannel));
