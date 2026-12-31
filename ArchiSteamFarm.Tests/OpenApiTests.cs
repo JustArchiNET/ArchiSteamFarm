@@ -26,6 +26,9 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using System.Net.Http;
+using System.Net.Mime;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -122,6 +125,23 @@ internal sealed class OpenApiTests : TestBase {
 		Assert.IsNotNull(botConfig);
 		Assert.IsTrue(HasExtension(botConfig[nameof(BotConfig.CompleteTypesToSend)], "x-valid-values"));
 		Assert.IsFalse(HasExtension(botConfig[nameof(BotConfig.LootableTypes)], "x-valid-values"));
+
+		// Requests rejected before reaching our actions have a different response, while those without any parameters can't be rejected
+		IDictionary<string, IOpenApiMediaType>? invalidRequestContent = document?.Paths["/Api/ASF"].Operations?[HttpMethod.Post].Responses?["400"].Content;
+
+		Assert.IsNotNull(invalidRequestContent);
+		Assert.AreSequenceEqual([MediaTypeNames.Application.Json, MediaTypeNames.Application.ProblemJson], invalidRequestContent.Keys.Order(StringComparer.Ordinal));
+
+		// Strings in the path can be rejected as well, when they're blank
+		invalidRequestContent = document?.Paths["/Api/Bot/{botNames}"].Operations?[HttpMethod.Get].Responses?["400"].Content;
+
+		Assert.IsNotNull(invalidRequestContent);
+		Assert.AreSequenceEqual([MediaTypeNames.Application.Json, MediaTypeNames.Application.ProblemJson], invalidRequestContent.Keys.Order(StringComparer.Ordinal));
+
+		invalidRequestContent = document?.Paths["/Api/ASF"].Operations?[HttpMethod.Get].Responses?["400"].Content;
+
+		Assert.IsNotNull(invalidRequestContent);
+		Assert.AreSequenceEqual([MediaTypeNames.Application.Json], invalidRequestContent.Keys);
 
 		// The default value of 0 is outside of the limits, so they can't be unconditional
 		IOpenApiSchema? steamOwnerID = components[nameof(ASFRequest)].Properties?[nameof(ASFRequest.GlobalConfig)].Properties?[nameof(GlobalConfig.SteamOwnerID)];
