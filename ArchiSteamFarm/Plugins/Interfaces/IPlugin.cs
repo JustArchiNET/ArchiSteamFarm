@@ -26,6 +26,7 @@ using System.ComponentModel;
 using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
+using ArchiSteamFarm.Storage;
 using JetBrains.Annotations;
 
 namespace ArchiSteamFarm.Plugins.Interfaces;
@@ -39,12 +40,28 @@ namespace ArchiSteamFarm.Plugins.Interfaces;
 [PublicAPI]
 public interface IPlugin {
 	/// <summary>
+	///     ASF uses this property for identifying your plugin wherever the user selects it, such as update requests and <see cref="GlobalConfig.PluginsUpdateList" />.
+	/// </summary>
+	/// <returns>Name of the assembly that your plugin comes from.</returns>
+	[Description($"Name of the assembly that the plugin comes from. Identifies the plugin in update requests and in {nameof(GlobalConfig.PluginsUpdateList)}")]
+	[JsonInclude]
+	public sealed string? AssemblyName => GetType().Assembly.GetName().Name;
+
+	/// <summary>
 	///     ASF will use this property as general plugin identifier for the user.
 	/// </summary>
 	/// <returns>String that will be used as the name of this plugin.</returns>
 	[Description("Name of the plugin")]
 	[JsonInclude]
 	public string Name { get; }
+
+	/// <summary>
+	///     ASF uses this property for telling the user whether your plugin can be updated, that is, whether it implements <see cref="IPluginUpdates" />.
+	/// </summary>
+	/// <returns>Boolean value specifying whether your plugin supports updates. This does not tell whether there is any new version available.</returns>
+	[Description("Specifies if the plugin supports being updated by ASF. This does not tell whether there is any new version available")]
+	[JsonInclude]
+	public sealed bool SupportsUpdates => this is IPluginUpdates;
 
 	/// <summary>
 	///     ASF will use this property as version indicator of your plugin to the user.

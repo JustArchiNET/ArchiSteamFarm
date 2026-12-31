@@ -169,7 +169,7 @@ public static class PluginsCore {
 		}
 
 		// We use ActivePlugins here, since we want to pick up also plugins removed from automatic updates
-		return [.. ActivePlugins.OfType<IPluginUpdates>().Where(plugin => pluginAssemblyNames.Contains(plugin.GetType().Assembly.GetName().Name))];
+		return [.. ActivePlugins.OfType<IPluginUpdates>().Where(plugin => pluginAssemblyNames.Contains(plugin.AssemblyName))];
 	}
 
 	[UnconditionalSuppressMessage("AssemblyLoadTrimming", "IL2026:RequiresUnreferencedCode", Justification = "We don't care about trimmed assemblies, as we need it to work only with the known (used) ones")]
@@ -284,7 +284,7 @@ public static class PluginsCore {
 		HashSet<IPluginUpdates> activePluginUpdates = [];
 
 		foreach (IPluginUpdates plugin in activePlugins.OfType<IPluginUpdates>()) {
-			string? pluginAssemblyName = plugin.GetType().Assembly.GetName().Name;
+			string? pluginAssemblyName = plugin.AssemblyName;
 
 			if (string.IsNullOrEmpty(pluginAssemblyName)) {
 				ASF.ArchiLogger.LogNullError(nameof(pluginAssemblyName));

@@ -39,7 +39,7 @@ public sealed class PluginUpdateRequest {
 	[JsonInclude]
 	public bool Forced { get; private init; }
 
-	[Description($"Target plugins. Not required, will default to plugin update configuration in {nameof(GlobalConfig)} if not provided")]
+	[Description($"Assembly names of target plugins. Not required, will default to plugin update configuration in {nameof(GlobalConfig)} if not provided")]
 	[JsonInclude]
 	public ImmutableHashSet<string>? Plugins { get; private init; }
 

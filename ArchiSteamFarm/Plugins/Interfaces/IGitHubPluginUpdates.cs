@@ -235,7 +235,7 @@ public interface IGitHubPluginUpdates : IPluginUpdates {
 			yield return pluginName;
 		}
 
-		string? assemblyName = GetType().Assembly.GetName().Name;
+		string? assemblyName = AssemblyName;
 
 		if (!string.IsNullOrEmpty(assemblyName) && !assemblyName.Equals(pluginName, StringComparison.OrdinalIgnoreCase)) {
 			yield return assemblyName;
