@@ -491,6 +491,9 @@
 	<data name="BotConnectionLost" xml:space="preserve">
 		<value>與 Steam 網路的連線中斷，正在重新連線…</value>
 	</data>
+	<data name="BotAccountFree" xml:space="preserve">
+		<value>帳號目前空閒：可進行掛卡程序！</value>
+	</data>
 	<data name="BotAccountOccupied" xml:space="preserve">
 		<value>帳號目前使用中，ASF 將在該帳號空閒時繼續掛卡…</value>
 	</data>
@@ -648,6 +651,13 @@
 	</data>
 	<data name="ErrorSingleInstanceRequired" xml:space="preserve">
 		<value>ASF 程序已執行於當前的資料夾中，正在中止！</value>
+	</data>
+	<data name="ErrorRestartFailed" xml:space="preserve">
+		<value>無法重新啟動 ASF，目前的程序將會繼續執行。</value>
+	</data>
+	<data name="ErrorRestartProcessExited" xml:space="preserve">
+		<value>替代的 ASF 程序在重新啟動完成前即以代碼 {0} 結束。</value>
+		<comment>{0} will be replaced by process exit code (number)</comment>
 	</data>
 	<data name="BotHandledConfirmations" xml:space="preserve">
 		<value>成功處理 {0} 個交易確認！</value>
