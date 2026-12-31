@@ -75,7 +75,7 @@ npm run-script deploy --prefix ASF-ui
 - Package versions belong in `Directory.Packages.props`; projects reference packages without version duplication.
 - MSTest 4 uses method-level parallelization and `TestBase` helpers. Keep tests isolated; use `[DataRow]`, `[TestCategory("Manual")]`, and `OSCondition` consistently.
 - Test fixture class names end in `Tests`, and their filenames match the class names. Do not widen production member accessibility for tests; use reflection for private members instead.
-- Manual/network/live-service tests stay outside normal CI unless they become deterministic.
+- Every test method that involves requests to third-party services or APIs, directly or through production code, must have `[TestCategory("Manual")]`, see `GitHubPluginUpdatesTests`. Make the requests through `TestBase.WithWebBrowser()`, which enforces it. All other tests must pass without network access.
 
 ## Plugins, IPC, UI, and Localization
 

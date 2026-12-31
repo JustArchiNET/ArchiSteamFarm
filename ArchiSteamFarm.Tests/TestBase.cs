@@ -35,6 +35,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace ArchiSteamFarm.Tests;
 
 internal abstract class TestBase {
+	private const string ManualCategory = "Manual";
+
 	protected CancellationToken CancellationToken => TestContext.CancellationToken;
 
 	private readonly TestContext TestContext;
@@ -88,6 +90,13 @@ internal abstract class TestBase {
 
 	protected async Task<T> WithWebBrowser<T>(Func<CancellationToken, Task<T>> action) {
 		ArgumentNullException.ThrowIfNull(action);
+
+		// Tests that depend on third-party services can't be a part of the automated runs
+		string testName = TestContext.TestName ?? throw new InvalidOperationException(nameof(TestContext.TestName));
+
+		if (!GetMethod(GetType(), testName).GetCustomAttributes<TestCategoryAttribute>().Any(static attribute => attribute.TestCategories.Contains(ManualCategory))) {
+			throw new InvalidOperationException($"{testName} requires [TestCategory(\"{ManualCategory}\")]");
+		}
 
 		WebBrowser? previousWebBrowser = ASF.WebBrowser;
 
