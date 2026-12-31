@@ -35,6 +35,7 @@ using ArchiSteamFarm.Core;
 using ArchiSteamFarm.IPC.Integration;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApiExplorer;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -91,6 +92,10 @@ internal static class OpenApiSchemaReferenceIdProvider {
 
 		foreach (ApiDescription apiDescription in apiDescriptionProvider.ApiDescriptionGroups.Items.SelectMany(static group => group.Items)) {
 			foreach (ApiParameterDescription parameterDescription in apiDescription.ParameterDescriptions) {
+				if (parameterDescription.ParameterDescriptor is IParameterInfoParameterDescriptor { ParameterInfo: { } parameterInfo }) {
+					RegisterDescriptiveAttributes(parameterInfo, parameterInfo.ParameterType, jsonSerializerOptions, result);
+				}
+
 				RegisterSchemaType(parameterDescription.Type, jsonSerializerOptions, visitedTypes, result);
 			}
 
@@ -104,15 +109,11 @@ internal static class OpenApiSchemaReferenceIdProvider {
 		return result;
 	}
 
-	private static bool HasDescriptiveAttributes(JsonPropertyInfo jsonPropertyInfo) {
-		ArgumentNullException.ThrowIfNull(jsonPropertyInfo);
-
-		if (jsonPropertyInfo.AttributeProvider == null) {
-			return false;
-		}
+	private static bool HasDescriptiveAttributes(ICustomAttributeProvider attributeProvider) {
+		ArgumentNullException.ThrowIfNull(attributeProvider);
 
 		// Validation attributes such as [Range] end up in the schema of the property, but [Required] is only about its presence
-		return jsonPropertyInfo.AttributeProvider.IsDefined(typeof(CustomSwaggerAttribute), true) || jsonPropertyInfo.AttributeProvider.GetCustomAttributes(typeof(ValidationAttribute), true).Any(static attribute => attribute is not RequiredAttribute);
+		return attributeProvider.IsDefined(typeof(CustomSwaggerAttribute), true) || attributeProvider.GetCustomAttributes(typeof(ValidationAttribute), true).Any(static attribute => attribute is not RequiredAttribute);
 	}
 
 	private static bool IsDefaultValue(Type type, object? value) {
@@ -149,6 +150,23 @@ internal static class OpenApiSchemaReferenceIdProvider {
 		return resultByMember;
 	}
 
+	private static void RegisterDescriptiveAttributes(ICustomAttributeProvider attributeProvider, Type type, JsonSerializerOptions jsonSerializerOptions, SchemaReferenceData result) {
+		ArgumentNullException.ThrowIfNull(attributeProvider);
+		ArgumentNullException.ThrowIfNull(type);
+		ArgumentNullException.ThrowIfNull(jsonSerializerOptions);
+		ArgumentNullException.ThrowIfNull(result);
+
+		// Descriptive attributes apply only to the property or parameter they're put on, so its type can't be a component shared with others
+		if (HasDescriptiveAttributes(attributeProvider)) {
+			result.InlineSchemaTypes.Add(Nullable.GetUnderlyingType(type) ?? type);
+		}
+
+		// This one describes the items of a collection instead, so it's their type that can't be a component
+		if (attributeProvider.IsDefined(typeof(SwaggerItemsMinMaxAttribute), true) && TryGetTypeInfo(type, jsonSerializerOptions)?.ElementType is { } elementType) {
+			result.InlineSchemaTypes.Add(Nullable.GetUnderlyingType(elementType) ?? elementType);
+		}
+	}
+
 	private static void RegisterSchemaType(Type type, JsonSerializerOptions jsonSerializerOptions, ISet<Type> visitedTypes, SchemaReferenceData result) {
 		ArgumentNullException.ThrowIfNull(type);
 		ArgumentNullException.ThrowIfNull(jsonSerializerOptions);
@@ -182,14 +200,12 @@ internal static class OpenApiSchemaReferenceIdProvider {
 
 			bool hasDefaultSnapshot = hasDefaultValue && propertyInfo.AttributeProvider is MemberInfo memberInfo && RegisterDefaultValue(result, memberInfo, memberType, defaultValueSnapshot);
 
-			// Descriptive attributes apply only to the property they're put on, so its type can't be a component shared with other properties
-			if (HasDescriptiveAttributes(propertyInfo) || !hasDefaultSnapshot || ((nullableType != null) && (rawDefaultValue == null)) || !IsDefaultValue(memberType, rawDefaultValue)) {
+			if (!hasDefaultSnapshot || ((nullableType != null) && (rawDefaultValue == null)) || !IsDefaultValue(memberType, rawDefaultValue)) {
 				result.InlineSchemaTypes.Add(nullableType ?? memberType);
 			}
 
-			// This one describes the items of a collection instead, so it's their type that can't be a component
-			if ((propertyInfo.AttributeProvider?.IsDefined(typeof(SwaggerItemsMinMaxAttribute), true) == true) && TryGetTypeInfo(memberType, jsonSerializerOptions)?.ElementType is { } elementType) {
-				result.InlineSchemaTypes.Add(Nullable.GetUnderlyingType(elementType) ?? elementType);
+			if (propertyInfo.AttributeProvider != null) {
+				RegisterDescriptiveAttributes(propertyInfo.AttributeProvider, memberType, jsonSerializerOptions, result);
 			}
 
 			RegisterSchemaType(memberType, jsonSerializerOptions, visitedTypes, result);

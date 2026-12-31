@@ -27,6 +27,7 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
+using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
@@ -34,6 +35,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using ArchiSteamFarm.IPC.Integration;
 using JetBrains.Annotations;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 
@@ -60,11 +62,13 @@ internal sealed class SchemaTransformer : IOpenApiSchemaTransformer {
 		ArgumentNullException.ThrowIfNull(schema);
 		ArgumentNullException.ThrowIfNull(context);
 
-		if (context.JsonPropertyInfo?.AttributeProvider == null) {
+		ICustomAttributeProvider? attributeProvider = context.JsonPropertyInfo != null ? context.JsonPropertyInfo.AttributeProvider : GetParameterInfo(context);
+
+		if (attributeProvider == null) {
 			return;
 		}
 
-		foreach (CustomSwaggerAttribute customSwaggerAttribute in context.JsonPropertyInfo.AttributeProvider.GetCustomAttributes(typeof(CustomSwaggerAttribute), true)) {
+		foreach (CustomSwaggerAttribute customSwaggerAttribute in attributeProvider.GetCustomAttributes(typeof(CustomSwaggerAttribute), true)) {
 			customSwaggerAttribute.Apply(schema);
 		}
 	}
@@ -303,6 +307,19 @@ internal sealed class SchemaTransformer : IOpenApiSchemaTransformer {
 			_ when (underlyingType == typeof(uint)) || (underlyingType == typeof(long)) => "int64",
 			_ => null
 		};
+	}
+
+	private static ParameterInfo? GetParameterInfo(OpenApiSchemaTransformerContext context) {
+		ArgumentNullException.ThrowIfNull(context);
+
+		if (context.ParameterDescription?.ParameterDescriptor is not IParameterInfoParameterDescriptor { ParameterInfo: { } parameterInfo }) {
+			return null;
+		}
+
+		// The same parameter is also provided for schemas nested in its own one, such as elements of a collection
+		return getUnderlyingType(parameterInfo.ParameterType) == getUnderlyingType(context.JsonTypeInfo.Type) ? parameterInfo : null;
+
+		static Type getUnderlyingType(Type type) => Nullable.GetUnderlyingType(type) ?? type;
 	}
 
 	private static bool IsSetInterface(Type type) {

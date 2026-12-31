@@ -27,17 +27,22 @@ using System.Collections.Immutable;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Net;
 using System.Net.Http;
 using System.Net.Mime;
+using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using System.Threading;
 using System.Threading.Tasks;
 using ArchiSteamFarm.Helpers.Json;
 using ArchiSteamFarm.IPC;
+using ArchiSteamFarm.IPC.Controllers.Api;
 using ArchiSteamFarm.IPC.Integration;
 using ArchiSteamFarm.IPC.OpenApi;
 using ArchiSteamFarm.IPC.Requests;
+using ArchiSteamFarm.IPC.Responses;
 using ArchiSteamFarm.Plugins.Interfaces;
 using ArchiSteamFarm.Steam.Storage;
 using ArchiSteamFarm.Storage;
@@ -46,6 +51,8 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApiExplorer;
+using Microsoft.AspNetCore.Mvc.ApplicationParts;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.OpenApi;
@@ -62,6 +69,45 @@ internal sealed class OpenApiTests : TestBase {
 
 	[UsedImplicitly]
 	public OpenApiTests(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
+
+	[DoNotParallelize]
+	[TestMethod]
+	internal async Task CustomAttributesDescribeActionsOfPlugins() {
+		OpenApiDocument document = await GenerateDocument(CancellationToken, typeof(TestController)).ConfigureAwait(false);
+
+		IList<IOpenApiParameter>? parameters = document.Paths["/Api/Test/Parameters"].Operations?[HttpMethod.Get].Parameters;
+
+		Assert.IsNotNull(parameters);
+
+		IOpenApiSchema? steamID = parameters.Single(static parameter => parameter.Name == "steamID").Schema;
+
+		Assert.IsNotNull(steamID);
+		Assert.HasCount(2, steamID.AnyOf ?? []);
+
+		// Both use the same type, but only one of them has the attribute
+		IOpenApiSchema? described = parameters.Single(static parameter => parameter.Name == "described").Schema;
+		IOpenApiSchema? plain = parameters.Single(static parameter => parameter.Name == "plain").Schema;
+
+		Assert.IsNotNull(described);
+		Assert.IsNotNull(plain);
+		Assert.IsTrue(HasExtension(described, "x-valid-values"));
+		Assert.IsFalse(HasExtension(plain, "x-valid-values"));
+
+		IOpenApiSchema? ids = parameters.Single(static parameter => parameter.Name == "ids").Schema;
+
+		Assert.IsNotNull(ids);
+		Assert.IsNotNull(ids.Items);
+		Assert.IsNull(ids.Minimum);
+		Assert.AreEqual("1", ids.Items.Minimum);
+
+		IOpenApiSchema? nullableStrings = GetResultValues(document, "/Api/Test/NullableStrings");
+
+		Assert.IsNotNull(nullableStrings);
+		Assert.AreEqual(JsonSchemaType.Null | JsonSchemaType.String, nullableStrings.Type);
+
+		// Values of any type accept null already
+		Assert.IsNull(GetResultValues(document, "/Api/Test/NullableElements")?.Type);
+	}
 
 	[DataRow(typeof(IPlugin), false)]
 	[DataRow(typeof(TestPolymorphicBase), true)]
@@ -82,33 +128,9 @@ internal sealed class OpenApiTests : TestBase {
 	[DoNotParallelize]
 	[TestMethod]
 	internal async Task DocumentIsValidAndDescribesOnlyIntendedProperties() {
-		WebApplicationBuilder builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions { ApplicationName = SharedInfo.AssemblyName });
+		OpenApiDocument document = await GenerateDocument(CancellationToken).ConfigureAwait(false);
 
-		// The server is required for building the application, but we never start it
-		builder.WebHost.UseKestrelCore();
-
-		GetMethod(typeof(ArchiKestrel), "ConfigureServices").Invoke(null, [builder.Configuration, builder.Services]);
-
-		OpenApiDocument generatedDocument;
-
-		WebApplication app = builder.Build();
-
-		await using (app.ConfigureAwait(false)) {
-			OpenApiSchemaReferenceIdProvider.Initialize(app.Services);
-
-			generatedDocument = await app.Services.GetRequiredKeyedService<IOpenApiDocumentProvider>(DocumentKey).GetOpenApiDocumentAsync(CancellationToken).ConfigureAwait(false);
-		}
-
-		// Verify what the clients receive, as the document in memory differs from it, e.g. in the way of storing empty default values
-		string json = await generatedDocument.SerializeAsJsonAsync(OpenApiSpecVersion.OpenApi3_2, CancellationToken).ConfigureAwait(false);
-
-		(OpenApiDocument? document, OpenApiDiagnostic? diagnostic) = OpenApiDocument.Parse(json, OpenApiConstants.Json);
-
-		Assert.IsNotNull(diagnostic);
-		Assert.IsEmpty(diagnostic.Errors);
-		Assert.IsEmpty(diagnostic.Warnings);
-
-		IDictionary<string, IOpenApiSchema>? components = document?.Components?.Schemas;
+		IDictionary<string, IOpenApiSchema>? components = document.Components?.Schemas;
 
 		Assert.IsNotNull(components);
 
@@ -126,7 +148,7 @@ internal sealed class OpenApiTests : TestBase {
 		Assert.IsTrue(HasExtension(botConfig[nameof(BotConfig.CompleteTypesToSend)], "x-valid-values"));
 		Assert.IsFalse(HasExtension(botConfig[nameof(BotConfig.LootableTypes)], "x-valid-values"));
 
-		foreach ((string path, IOpenApiPathItem pathItem) in document?.Paths ?? []) {
+		foreach ((string path, IOpenApiPathItem pathItem) in document.Paths) {
 			foreach (IOpenApiParameter parameter in (pathItem.Operations?.Values.AsEnumerable() ?? []).SelectMany(static operation => operation.Parameters ?? [])) {
 				Assert.IsFalse(string.IsNullOrEmpty(parameter.Description), $"{path}: {parameter.Name}");
 			}
@@ -138,30 +160,30 @@ internal sealed class OpenApiTests : TestBase {
 		}
 
 		// Bots that aren't connected have no information about their inventories, and don't redeem any keys
-		IOpenApiSchema? inventories = document?.Paths["/Api/Bot/{botNames}/Inventory"].Operations?[HttpMethod.Get].Responses?["200"].Content?[MediaTypeNames.Application.Json].Schema?.Properties?["Result"].AdditionalProperties;
+		IOpenApiSchema? inventories = document.Paths["/Api/Bot/{botNames}/Inventory"].Operations?[HttpMethod.Get].Responses?["200"].Content?[MediaTypeNames.Application.Json].Schema?.Properties?["Result"].AdditionalProperties;
 
 		Assert.IsNotNull(inventories);
 		Assert.AreEqual(JsonSchemaType.Null | JsonSchemaType.Object, inventories.Type);
 
-		IOpenApiSchema? redeemedKeys = document?.Paths["/Api/Bot/{botNames}/Redeem"].Operations?[HttpMethod.Post].Responses?["200"].Content?[MediaTypeNames.Application.Json].Schema?.Properties?["Result"].AdditionalProperties;
+		IOpenApiSchema? redeemedKeys = document.Paths["/Api/Bot/{botNames}/Redeem"].Operations?[HttpMethod.Post].Responses?["200"].Content?[MediaTypeNames.Application.Json].Schema?.Properties?["Result"].AdditionalProperties;
 
 		Assert.IsNotNull(redeemedKeys);
 		Assert.AreEqual(JsonSchemaType.Object, redeemedKeys.Type);
 		Assert.Contains(static schema => schema.Type == JsonSchemaType.Null, redeemedKeys.AdditionalProperties?.OneOf ?? []);
 
 		// Requests rejected before reaching our actions have a different response, while those without any parameters can't be rejected
-		IDictionary<string, IOpenApiMediaType>? invalidRequestContent = document?.Paths["/Api/ASF"].Operations?[HttpMethod.Post].Responses?["400"].Content;
+		IDictionary<string, IOpenApiMediaType>? invalidRequestContent = document.Paths["/Api/ASF"].Operations?[HttpMethod.Post].Responses?["400"].Content;
 
 		Assert.IsNotNull(invalidRequestContent);
 		Assert.AreSequenceEqual([MediaTypeNames.Application.Json, MediaTypeNames.Application.ProblemJson], invalidRequestContent.Keys.Order(StringComparer.Ordinal));
 
 		// Strings in the path can be rejected as well, when they're blank
-		invalidRequestContent = document?.Paths["/Api/Bot/{botNames}"].Operations?[HttpMethod.Get].Responses?["400"].Content;
+		invalidRequestContent = document.Paths["/Api/Bot/{botNames}"].Operations?[HttpMethod.Get].Responses?["400"].Content;
 
 		Assert.IsNotNull(invalidRequestContent);
 		Assert.AreSequenceEqual([MediaTypeNames.Application.Json, MediaTypeNames.Application.ProblemJson], invalidRequestContent.Keys.Order(StringComparer.Ordinal));
 
-		invalidRequestContent = document?.Paths["/Api/ASF"].Operations?[HttpMethod.Get].Responses?["400"].Content;
+		invalidRequestContent = document.Paths["/Api/ASF"].Operations?[HttpMethod.Get].Responses?["400"].Content;
 
 		Assert.IsNotNull(invalidRequestContent);
 		Assert.AreSequenceEqual([MediaTypeNames.Application.Json], invalidRequestContent.Keys);
@@ -264,6 +286,48 @@ internal sealed class OpenApiTests : TestBase {
 		Assert.IsTrue(JsonNode.DeepEquals(expectedValue, extension?.Node));
 	}
 
+	private static async Task<OpenApiDocument> GenerateDocument(CancellationToken cancellationToken, Type? controllerType = null) {
+		WebApplicationBuilder builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions { ApplicationName = SharedInfo.AssemblyName });
+
+		// The server is required for building the application, but we never start it
+		builder.WebHost.UseKestrelCore();
+
+		GetMethod(typeof(ArchiKestrel), "ConfigureServices").Invoke(null, [builder.Configuration, builder.Services]);
+
+		if (controllerType != null) {
+			builder.Services.AddControllers().ConfigureApplicationPartManager(manager => manager.FeatureProviders.Add(new TestControllerProvider(controllerType)));
+		}
+
+		OpenApiDocument generatedDocument;
+
+		WebApplication app = builder.Build();
+
+		await using (app.ConfigureAwait(false)) {
+			OpenApiSchemaReferenceIdProvider.Initialize(app.Services);
+
+			generatedDocument = await app.Services.GetRequiredKeyedService<IOpenApiDocumentProvider>(DocumentKey).GetOpenApiDocumentAsync(cancellationToken).ConfigureAwait(false);
+		}
+
+		// Verify what the clients receive, as the document in memory differs from it, e.g. in the way of storing empty default values
+		string json = await generatedDocument.SerializeAsJsonAsync(OpenApiSpecVersion.OpenApi3_2, cancellationToken).ConfigureAwait(false);
+
+		(OpenApiDocument? document, OpenApiDiagnostic? diagnostic) = OpenApiDocument.Parse(json, OpenApiConstants.Json);
+
+		Assert.IsNotNull(diagnostic);
+		Assert.IsEmpty(diagnostic.Errors);
+		Assert.IsEmpty(diagnostic.Warnings);
+		Assert.IsNotNull(document);
+
+		return document;
+	}
+
+	private static IOpenApiSchema? GetResultValues(OpenApiDocument document, string path) {
+		ArgumentNullException.ThrowIfNull(document);
+		ArgumentException.ThrowIfNullOrEmpty(path);
+
+		return document.Paths[path].Operations?[HttpMethod.Get].Responses?["200"].Content?[MediaTypeNames.Application.Json].Schema?.Properties?["Result"].AdditionalProperties;
+	}
+
 	private static bool HasExtension(IOpenApiReadOnlyExtensible schema, string extensionName) {
 		ArgumentNullException.ThrowIfNull(schema);
 		ArgumentException.ThrowIfNullOrEmpty(extensionName);
@@ -273,6 +337,37 @@ internal sealed class OpenApiTests : TestBase {
 
 	private sealed class TestApiDescriptionProvider(ApiDescription apiDescription) : IApiDescriptionGroupCollectionProvider {
 		public ApiDescriptionGroupCollection ApiDescriptionGroups { get; } = new([new ApiDescriptionGroup(null, [apiDescription])], 1);
+	}
+
+	[Route("Api/Test")]
+	private sealed class TestController : ArchiController {
+		[HttpGet("NullableElements")]
+		[ProducesResponseType<GenericResponse<ImmutableDictionary<string, JsonElement>>>((int) HttpStatusCode.OK)]
+		[SwaggerNullableResultValues]
+		[UsedImplicitly]
+		public ActionResult<GenericResponse> NullableElementsGet() => Ok(new GenericResponse(true));
+
+		[HttpGet("NullableStrings")]
+		[ProducesResponseType<GenericResponse<ImmutableDictionary<string, string>>>((int) HttpStatusCode.OK)]
+		[SwaggerNullableResultValues]
+		[UsedImplicitly]
+		public ActionResult<GenericResponse> NullableStringsGet() => Ok(new GenericResponse(true));
+
+		[HttpGet("Parameters")]
+		[UsedImplicitly]
+		public ActionResult<GenericResponse> ParametersGet([FromQuery] [SwaggerSteamIdentifier] [SwaggerValidValues(ValidIntValues = [0])] ulong steamID, [FromQuery] [SwaggerValidValues(ValidIntValues = [(int) ETestDescribed.Value])] ETestDescribed described, [FromQuery] ETestDescribed plain, [FromQuery] [SwaggerItemsMinMax(MinimumUint = 1, MaximumUint = uint.MaxValue)] ImmutableList<uint> ids) => Ok(new GenericResponse(true));
+	}
+
+	private sealed class TestControllerProvider : IApplicationFeatureProvider<ControllerFeature> {
+		private readonly Type ControllerType;
+
+		internal TestControllerProvider(Type controllerType) {
+			ArgumentNullException.ThrowIfNull(controllerType);
+
+			ControllerType = controllerType;
+		}
+
+		public void PopulateFeature(IEnumerable<ApplicationPart> parts, ControllerFeature feature) => feature.Controllers.Add(ControllerType.GetTypeInfo());
 	}
 
 	[JsonDerivedType(typeof(TestPolymorphicDerived), nameof(TestPolymorphicDerived))]
