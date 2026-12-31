@@ -29,6 +29,8 @@ using System.Net.Mime;
 using System.Threading;
 using System.Threading.Tasks;
 using ArchiSteamFarm.IPC.Controllers.Api;
+using ArchiSteamFarm.IPC.Integration;
+using ArchiSteamFarm.IPC.Responses;
 using ArchiSteamFarm.Storage;
 using JetBrains.Annotations;
 using Microsoft.AspNetCore.Http;
@@ -47,6 +49,7 @@ internal sealed class OperationTransformer : IOpenApiOperationTransformer {
 		ArgumentNullException.ThrowIfNull(context);
 
 		ApplyInternalServerErrorResponse(operation);
+		ApplyNullableResultValues(operation, context);
 		ApplySecurityRequirement(operation, context);
 
 		await ApplyInvalidRequestResponse(operation, context, cancellationToken).ConfigureAwait(false);
@@ -84,6 +87,50 @@ internal sealed class OperationTransformer : IOpenApiOperationTransformer {
 		response.Content[MediaTypeNames.Application.ProblemJson] = new OpenApiMediaType {
 			Schema = new OpenApiSchemaReference(nameof(ValidationProblemDetails), context.Document)
 		};
+	}
+
+	private static void ApplyNullableResultValues(OpenApiOperation operation, OpenApiOperationTransformerContext context) {
+		ArgumentNullException.ThrowIfNull(operation);
+		ArgumentNullException.ThrowIfNull(context);
+
+		if (context.Description.ActionDescriptor.EndpointMetadata.OfType<SwaggerNullableResultValuesAttribute>().FirstOrDefault() is not { } attribute) {
+			return;
+		}
+
+		IOpenApiSchema? dictionary = null;
+
+		if ((operation.Responses?.GetValueOrDefault(StatusCodes.Status200OK.ToString(CultureInfo.InvariantCulture))?.Content?.TryGetValue(MediaTypeNames.Application.Json, out IOpenApiMediaType? mediaType) == true) && (mediaType.Schema?.Properties?.TryGetValue(nameof(GenericResponse<>.Result), out IOpenApiSchema? result) == true)) {
+			dictionary = result;
+		}
+
+		for (byte depth = 1; depth < attribute.Depth; depth++) {
+			dictionary = dictionary?.AdditionalProperties;
+		}
+
+		if (dictionary is not OpenApiSchema schema || (schema.Type?.HasFlag(JsonSchemaType.Object) != true) || (schema.Properties?.Count > 0)) {
+			throw new InvalidOperationException($"{nameof(SwaggerNullableResultValuesAttribute)}: {context.Description.ActionDescriptor.DisplayName}");
+		}
+
+		switch (schema.AdditionalProperties) {
+			case null:
+			case OpenApiSchema { Type: null }:
+				// Values without any type accept everything, including null
+				break;
+			case OpenApiSchema values:
+				values.Type |= JsonSchemaType.Null;
+
+				break;
+			default:
+				// Component can't be modified, as it's shared with everything else that uses it
+				schema.AdditionalProperties = new OpenApiSchema {
+					OneOf = [
+						new OpenApiSchema { Type = JsonSchemaType.Null },
+						schema.AdditionalProperties
+					]
+				};
+
+				break;
+		}
 	}
 
 	private static void ApplySecurityRequirement(OpenApiOperation operation, OpenApiOperationTransformerContext context) {

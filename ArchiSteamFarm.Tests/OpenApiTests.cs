@@ -137,6 +137,18 @@ internal sealed class OpenApiTests : TestBase {
 			}
 		}
 
+		// Bots that aren't connected have no information about their inventories, and don't redeem any keys
+		IOpenApiSchema? inventories = document?.Paths["/Api/Bot/{botNames}/Inventory"].Operations?[HttpMethod.Get].Responses?["200"].Content?[MediaTypeNames.Application.Json].Schema?.Properties?["Result"].AdditionalProperties;
+
+		Assert.IsNotNull(inventories);
+		Assert.AreEqual(JsonSchemaType.Null | JsonSchemaType.Object, inventories.Type);
+
+		IOpenApiSchema? redeemedKeys = document?.Paths["/Api/Bot/{botNames}/Redeem"].Operations?[HttpMethod.Post].Responses?["200"].Content?[MediaTypeNames.Application.Json].Schema?.Properties?["Result"].AdditionalProperties;
+
+		Assert.IsNotNull(redeemedKeys);
+		Assert.AreEqual(JsonSchemaType.Object, redeemedKeys.Type);
+		Assert.Contains(static schema => schema.Type == JsonSchemaType.Null, redeemedKeys.AdditionalProperties?.OneOf ?? []);
+
 		// Requests rejected before reaching our actions have a different response, while those without any parameters can't be rejected
 		IDictionary<string, IOpenApiMediaType>? invalidRequestContent = document?.Paths["/Api/ASF"].Operations?[HttpMethod.Post].Responses?["400"].Content;
 

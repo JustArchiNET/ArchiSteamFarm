@@ -31,6 +31,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using ArchiSteamFarm.Core;
+using ArchiSteamFarm.IPC.Integration;
 using ArchiSteamFarm.IPC.Requests;
 using ArchiSteamFarm.IPC.Responses;
 using ArchiSteamFarm.Localization;
@@ -345,10 +346,12 @@ public sealed class BotController : ArchiController {
 		return Ok(new GenericResponse<IReadOnlyDictionary<string, BotInventoryResponse>>(result));
 	}
 
+	[EndpointDescription("Response contains a map that maps each bot to its inventory information. The information can be a null value, this means that ASF wasn't able to fetch it (e.g. because of bot not being connected to Steam network)")]
 	[EndpointSummary("Fetches general inventory information of given bots")]
 	[HttpGet("{botNames:required}/Inventory")]
 	[ProducesResponseType<GenericResponse<IReadOnlyDictionary<string, ImmutableDictionary<uint, InventoryAppData>>>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
+	[SwaggerNullableResultValues]
 	public async Task<ActionResult<GenericResponse>> InventoryInfoGet([Description(BotNamesParameterDescription)] string botNames, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 
@@ -421,6 +424,7 @@ public sealed class BotController : ArchiController {
 	[HttpPost("{botNames:required}/Redeem")]
 	[ProducesResponseType<GenericResponse<IReadOnlyDictionary<string, IReadOnlyDictionary<string, CStore_RegisterCDKey_Response>>>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
+	[SwaggerNullableResultValues(2)]
 	public async Task<ActionResult<GenericResponse>> RedeemPost([Description(BotNamesParameterDescription)] string botNames, [FromBody] BotRedeemRequest request, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
 		ArgumentNullException.ThrowIfNull(request);
