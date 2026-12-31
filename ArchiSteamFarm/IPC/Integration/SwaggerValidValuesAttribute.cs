@@ -31,7 +31,7 @@ namespace ArchiSteamFarm.IPC.Integration;
 
 [PublicAPI]
 public sealed class SwaggerValidValuesAttribute : CustomSwaggerAttribute {
-	private const string ExtensionName = "x-valid-values";
+	internal const string ExtensionName = "x-valid-values";
 
 	public int[]? ValidIntValues { get; init; }
 	public string[]? ValidStringValues { get; init; }
@@ -54,18 +54,8 @@ public sealed class SwaggerValidValuesAttribute : CustomSwaggerAttribute {
 			}
 		}
 
-		if (schema.Items != null) {
-			if (schema.Items is OpenApiSchema items) {
-				items.AddExtension(ExtensionName, new JsonNodeExtension(validValues));
-			} else if (schema.Items.Extensions != null) {
-				schema.Items.Extensions[ExtensionName] = new JsonNodeExtension(validValues);
-			} else {
-				throw new InvalidOperationException(nameof(schema.Items));
-			}
-
-			return;
-		}
-
+		// Always describe the property itself, for collections the values apply to their elements
+		// We can't put them on the items, as those can be a component shared with every other property using the same type
 		schema.AddExtension(ExtensionName, new JsonNodeExtension(validValues));
 	}
 }

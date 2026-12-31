@@ -35,20 +35,8 @@ public sealed class SwaggerSecurityCriticalAttribute : CustomSwaggerAttribute {
 	public override void Apply(OpenApiSchema schema) {
 		ArgumentNullException.ThrowIfNull(schema);
 
-		JsonValue value = JsonValue.Create(true);
-
-		if (schema.Items != null) {
-			if (schema.Items is OpenApiSchema items) {
-				items.AddExtension(ExtensionName, new JsonNodeExtension(value));
-			} else if (schema.Items.Extensions != null) {
-				schema.Items.Extensions[ExtensionName] = new JsonNodeExtension(value);
-			} else {
-				throw new InvalidOperationException(nameof(schema.Items));
-			}
-
-			return;
-		}
-
-		schema.AddExtension(ExtensionName, new JsonNodeExtension(value));
+		// Always describe the property itself, for collections the whole property is security-critical
+		// We can't put it on the items, as those can be a component shared with every other property using the same type
+		schema.AddExtension(ExtensionName, new JsonNodeExtension(JsonValue.Create(true)));
 	}
 }

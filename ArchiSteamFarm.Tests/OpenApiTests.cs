@@ -1,0 +1,285 @@
+// ----------------------------------------------------------------------------------------------
+//     _                _      _  ____   _                           _____
+//    / \    _ __  ___ | |__  (_)/ ___| | |_  ___   __ _  _ __ ___  |  ___|__ _  _ __  _ __ ___
+//   / _ \  | '__|/ __|| '_ \ | |\___ \ | __|/ _ \ / _` || '_ ` _ \ | |_  / _` || '__|| '_ ` _ \
+//  / ___ \ | |  | (__ | | | || | ___) || |_|  __/| (_| || | | | | ||  _|| (_| || |   | | | | | |
+// /_/   \_\|_|   \___||_| |_||_||____/  \__|\___| \__,_||_| |_| |_||_|   \__,_||_|   |_| |_| |_|
+// ----------------------------------------------------------------------------------------------
+// |
+// Copyright 2015-2026 Łukasz "JustArchi" Domeradzki
+// Contact: JustArchi@JustArchi.net
+// |
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+// |
+// http://www.apache.org/licenses/LICENSE-2.0
+// |
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
+using System.Threading.Tasks;
+using ArchiSteamFarm.Helpers.Json;
+using ArchiSteamFarm.IPC;
+using ArchiSteamFarm.IPC.Integration;
+using ArchiSteamFarm.IPC.OpenApi;
+using ArchiSteamFarm.IPC.Requests;
+using ArchiSteamFarm.Plugins.Interfaces;
+using ArchiSteamFarm.Steam.Storage;
+using ArchiSteamFarm.Storage;
+using JetBrains.Annotations;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ApiExplorer;
+using Microsoft.AspNetCore.OpenApi;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.OpenApi;
+using Microsoft.OpenApi.Reader;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SteamKit2;
+
+namespace ArchiSteamFarm.Tests;
+
+#pragma warning disable CA1812 // False positive, the class is used during MSTest
+[TestClass]
+internal sealed class OpenApiTests : TestBase {
+	private const string DocumentKey = "asf"; // ASP.NET registers the services of a document under its lowercase name
+
+	[UsedImplicitly]
+	public OpenApiTests(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
+
+	[DataRow(typeof(IPlugin), false)]
+	[DataRow(typeof(TestPolymorphicBase), true)]
+	[TestMethod]
+	internal void DiscriminatorIsDescribedOnlyWhenSerialized(Type type, bool expected) {
+		ArgumentNullException.ThrowIfNull(type);
+
+		OpenApiSchema schema = new() {
+			Discriminator = new OpenApiDiscriminator { PropertyName = "$type" },
+			Type = JsonSchemaType.Object
+		};
+
+		GetMethod(typeof(SchemaTransformer), "ApplyPolymorphism").Invoke(null, [schema, JsonUtilities.DefaultJsonSerializerOptions.GetTypeInfo(type)]);
+
+		Assert.AreEqual(expected, schema.Discriminator != null);
+	}
+
+	[DoNotParallelize]
+	[TestMethod]
+	internal async Task DocumentIsValidAndDescribesOnlyIntendedProperties() {
+		WebApplicationBuilder builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions { ApplicationName = SharedInfo.AssemblyName });
+
+		// The server is required for building the application, but we never start it
+		builder.WebHost.UseKestrelCore();
+
+		GetMethod(typeof(ArchiKestrel), "ConfigureServices").Invoke(null, [builder.Configuration, builder.Services]);
+
+		OpenApiDocument generatedDocument;
+
+		WebApplication app = builder.Build();
+
+		await using (app.ConfigureAwait(false)) {
+			OpenApiSchemaReferenceIdProvider.Initialize(app.Services);
+
+			generatedDocument = await app.Services.GetRequiredKeyedService<IOpenApiDocumentProvider>(DocumentKey).GetOpenApiDocumentAsync(CancellationToken).ConfigureAwait(false);
+		}
+
+		// Verify what the clients receive, as the document in memory differs from it, e.g. in the way of storing empty default values
+		string json = await generatedDocument.SerializeAsJsonAsync(OpenApiSpecVersion.OpenApi3_2, CancellationToken).ConfigureAwait(false);
+
+		(OpenApiDocument? document, OpenApiDiagnostic? diagnostic) = OpenApiDocument.Parse(json, OpenApiConstants.Json);
+
+		Assert.IsNotNull(diagnostic);
+		Assert.IsEmpty(diagnostic.Errors);
+		Assert.IsEmpty(diagnostic.Warnings);
+
+		IDictionary<string, IOpenApiSchema>? components = document?.Components?.Schemas;
+
+		Assert.IsNotNull(components);
+
+		// Components are shared, so nothing that describes a single property can end up there
+		foreach ((string name, IOpenApiSchema component) in components) {
+			Assert.IsFalse(HasExtension(component, "x-security-critical"), name);
+			Assert.IsFalse(HasExtension(component, "x-valid-values"), name);
+			Assert.IsNull(component.Maximum, name);
+			Assert.IsNull(component.Minimum, name);
+		}
+
+		IDictionary<string, IOpenApiSchema>? botConfig = components[nameof(BotRequest)].Properties?[nameof(BotRequest.BotConfig)].Properties;
+
+		Assert.IsNotNull(botConfig);
+		Assert.IsTrue(HasExtension(botConfig[nameof(BotConfig.CompleteTypesToSend)], "x-valid-values"));
+		Assert.IsFalse(HasExtension(botConfig[nameof(BotConfig.LootableTypes)], "x-valid-values"));
+
+		// The default value of 0 is outside of the limits, so they can't be unconditional
+		IOpenApiSchema? steamOwnerID = components[nameof(ASFRequest)].Properties?[nameof(ASFRequest.GlobalConfig)].Properties?[nameof(GlobalConfig.SteamOwnerID)];
+
+		Assert.IsNotNull(steamOwnerID);
+		Assert.IsNull(steamOwnerID.Minimum);
+		Assert.HasCount(2, steamOwnerID.AnyOf ?? []);
+	}
+
+	[TestMethod]
+	internal void SecurityCriticalDescribesCollectionAndNotItsItems() => AssertDescribesCollectionAndNotItsItems(new SwaggerSecurityCriticalAttribute(), "x-security-critical", JsonValue.Create(true));
+
+	[TestMethod]
+	internal void SteamIdentifierDescribesItemsOfCollection() {
+		OpenApiSchema items = new() { Type = JsonSchemaType.Integer };
+
+		OpenApiSchema schema = new() {
+			Items = items,
+			Type = JsonSchemaType.Array
+		};
+
+		new SwaggerSteamIdentifierAttribute { AccountType = EAccountType.Clan }.Apply(schema);
+
+		Assert.IsNull(schema.Maximum);
+		Assert.IsNull(schema.Minimum);
+		Assert.AreEqual("103582795724488703", items.Maximum);
+		Assert.AreEqual("103582791429521409", items.Minimum);
+	}
+
+	[DoNotParallelize]
+	[TestMethod]
+	internal void TypesOfDescribedPropertiesAreNotShared() {
+		ApiDescription apiDescription = new();
+
+		apiDescription.ParameterDescriptions.Add(new ApiParameterDescription { Type = typeof(TestRequest) });
+
+		ServiceCollection services = new();
+
+		services.AddOptions();
+		services.AddSingleton<IApiDescriptionGroupCollectionProvider>(new TestApiDescriptionProvider(apiDescription));
+		services.Configure<JsonOptions>(static options => options.JsonSerializerOptions.TypeInfoResolver = JsonUtilities.DefaultJsonSerializerOptions.TypeInfoResolver);
+
+		using ServiceProvider serviceProvider = services.BuildServiceProvider();
+
+		OpenApiSchemaReferenceIdProvider.Initialize(serviceProvider);
+
+		JsonSerializerOptions jsonSerializerOptions = JsonUtilities.DefaultJsonSerializerOptions;
+
+		Assert.IsNull(OpenApiSchemaReferenceIdProvider.CreateSchemaReferenceId(jsonSerializerOptions.GetTypeInfo<ETestDescribed>()));
+		Assert.IsNull(OpenApiSchemaReferenceIdProvider.CreateSchemaReferenceId(jsonSerializerOptions.GetTypeInfo<ETestItem>()));
+		Assert.IsNull(OpenApiSchemaReferenceIdProvider.CreateSchemaReferenceId(jsonSerializerOptions.GetTypeInfo<ETestRange>()));
+		Assert.IsNotNull(OpenApiSchemaReferenceIdProvider.CreateSchemaReferenceId(jsonSerializerOptions.GetTypeInfo<ETestShared>()));
+	}
+
+	[TestMethod]
+	internal void ValidValuesDescribeCollectionAndNotItsItems() => AssertDescribesCollectionAndNotItsItems(new SwaggerValidValuesAttribute { ValidIntValues = [3, 5] }, "x-valid-values", new JsonArray(3, 5));
+
+	[TestMethod]
+	internal void ValidValuesOfSingleValueAreAdditionalToItsLimits() {
+		OpenApiSchema schema = new() {
+			Maximum = "20",
+			Minimum = "10",
+			Type = JsonSchemaType.Integer
+		};
+
+		new SwaggerValidValuesAttribute { ValidIntValues = [0] }.Apply(schema);
+
+		GetMethod(typeof(SchemaTransformer), "ApplyValidValuesOutsideLimits").Invoke(null, [schema]);
+
+		Assert.IsNull(schema.Maximum);
+		Assert.IsNull(schema.Minimum);
+		Assert.IsNotNull(schema.AnyOf);
+		Assert.HasCount(2, schema.AnyOf);
+		Assert.AreEqual("20", schema.AnyOf[0].Maximum);
+		Assert.AreEqual("10", schema.AnyOf[0].Minimum);
+		Assert.IsTrue(JsonNode.DeepEquals(JsonValue.Create(0), schema.AnyOf[1].Enum?[0]));
+	}
+
+	private static void AssertDescribesCollectionAndNotItsItems(CustomSwaggerAttribute attribute, string extensionName, JsonNode expectedValue) {
+		ArgumentNullException.ThrowIfNull(attribute);
+		ArgumentException.ThrowIfNullOrEmpty(extensionName);
+		ArgumentNullException.ThrowIfNull(expectedValue);
+
+		OpenApiSchema items = new() { Type = JsonSchemaType.Integer };
+
+		OpenApiSchema schema = new() {
+			Items = items,
+			Type = JsonSchemaType.Array
+		};
+
+		attribute.Apply(schema);
+
+		Assert.IsNull(items.Extensions);
+
+		JsonNodeExtension? extension = schema.Extensions?[extensionName] as JsonNodeExtension;
+
+		Assert.IsTrue(JsonNode.DeepEquals(expectedValue, extension?.Node));
+	}
+
+	private static bool HasExtension(IOpenApiReadOnlyExtensible schema, string extensionName) {
+		ArgumentNullException.ThrowIfNull(schema);
+		ArgumentException.ThrowIfNullOrEmpty(extensionName);
+
+		return schema.Extensions?.ContainsKey(extensionName) == true;
+	}
+
+	private sealed class TestApiDescriptionProvider(ApiDescription apiDescription) : IApiDescriptionGroupCollectionProvider {
+		public ApiDescriptionGroupCollection ApiDescriptionGroups { get; } = new([new ApiDescriptionGroup(null, [apiDescription])], 1);
+	}
+
+	[JsonDerivedType(typeof(TestPolymorphicDerived), nameof(TestPolymorphicDerived))]
+	private class TestPolymorphicBase;
+
+	private sealed class TestPolymorphicDerived : TestPolymorphicBase;
+
+	private sealed class TestRequest {
+		[SwaggerValidValues(ValidIntValues = [(int) ETestDescribed.Value])]
+		[UsedImplicitly]
+		public ETestDescribed Described { get; init; }
+
+		[SwaggerItemsMinMax(MinimumUint = 1, MaximumUint = 1)]
+		[UsedImplicitly]
+		public ImmutableHashSet<ETestItem> Items { get; init; } = [];
+
+		[UsedImplicitly]
+		public ETestDescribed Plain { get; init; }
+
+		[Range(1, 1)]
+		[UsedImplicitly]
+		public ETestRange Range { get; init; }
+
+		[Required]
+		[UsedImplicitly]
+		public ETestShared Shared { get; init; }
+	}
+
+	[SuppressMessage("ReSharper", "UnusedMember.Local")]
+	private enum ETestDescribed : byte {
+		None,
+		Value
+	}
+
+	[SuppressMessage("ReSharper", "UnusedMember.Local")]
+	private enum ETestItem : byte {
+		None,
+		Value
+	}
+
+	[SuppressMessage("ReSharper", "UnusedMember.Local")]
+	private enum ETestRange : byte {
+		None,
+		Value
+	}
+
+	[SuppressMessage("ReSharper", "UnusedMember.Local")]
+	private enum ETestShared : byte {
+		None,
+		Value
+	}
+}
+#pragma warning restore CA1812

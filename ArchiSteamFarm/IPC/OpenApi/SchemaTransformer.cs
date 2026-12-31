@@ -49,7 +49,9 @@ internal sealed class SchemaTransformer : IOpenApiSchemaTransformer {
 		ApplyDefaultValue(schema, context);
 		ApplyDictionaryKeyType(schema, context);
 		ApplyEnumDefinition(schema, context);
+		ApplyPolymorphism(schema, context.JsonTypeInfo);
 		ApplyUniqueItems(schema, context);
+		ApplyValidValuesOutsideLimits(schema);
 
 		return Task.CompletedTask;
 	}
@@ -204,6 +206,16 @@ internal sealed class SchemaTransformer : IOpenApiSchemaTransformer {
 		schema.Format ??= GetIntegerFormat(Enum.GetUnderlyingType(enumType));
 	}
 
+	private static void ApplyPolymorphism(OpenApiSchema schema, JsonTypeInfo jsonTypeInfo) {
+		ArgumentNullException.ThrowIfNull(schema);
+		ArgumentNullException.ThrowIfNull(jsonTypeInfo);
+
+		// Derived types declared without a type discriminator are serialized without it, so the schema can't refer to it either
+		if ((schema.Discriminator != null) && (jsonTypeInfo.PolymorphismOptions?.DerivedTypes.Any(static derivedType => derivedType.TypeDiscriminator != null) != true)) {
+			schema.Discriminator = null;
+		}
+	}
+
 	[UnconditionalSuppressMessage("AssemblyLoadTrimming", "IL2075", Justification = "OpenAPI only considers types already used by its JSON metadata")]
 	private static void ApplyUniqueItems(OpenApiSchema schema, OpenApiSchemaTransformerContext context) {
 		ArgumentNullException.ThrowIfNull(schema);
@@ -218,6 +230,35 @@ internal sealed class SchemaTransformer : IOpenApiSchemaTransformer {
 		if (IsSetInterface(type) || type.GetInterfaces().Any(IsSetInterface)) {
 			schema.UniqueItems = true;
 		}
+	}
+
+	private static void ApplyValidValuesOutsideLimits(OpenApiSchema schema) {
+		ArgumentNullException.ThrowIfNull(schema);
+
+		// Valid values of a collection restrict its elements, but those of a single value with limits are additional to them, e.g. 0 for a steam identifier that is not set
+		// The limits alone would reject such values, including our own defaults, so we need to accept either of the two
+		if ((schema.Items != null) || (schema.AnyOf?.Count > 0) || ((schema.Minimum == null) && (schema.Maximum == null) && (schema.MinLength == null) && (schema.MaxLength == null))) {
+			return;
+		}
+
+		if ((schema.Extensions == null) || !schema.Extensions.TryGetValue(SwaggerValidValuesAttribute.ExtensionName, out IOpenApiExtension? extension) || extension is not JsonNodeExtension { Node: JsonArray { Count: > 0 } validValues }) {
+			return;
+		}
+
+		schema.AnyOf = [
+			new OpenApiSchema {
+				Maximum = schema.Maximum,
+				MaxLength = schema.MaxLength,
+				Minimum = schema.Minimum,
+				MinLength = schema.MinLength
+			},
+			new OpenApiSchema {
+				Enum = [.. validValues.OfType<JsonNode>().Select(static value => value.DeepClone())]
+			}
+		];
+
+		schema.Maximum = schema.Minimum = null;
+		schema.MaxLength = schema.MinLength = null;
 	}
 
 	private static OpenApiSchema? GetDictionaryKeyNamesSchema(Type keyType) {

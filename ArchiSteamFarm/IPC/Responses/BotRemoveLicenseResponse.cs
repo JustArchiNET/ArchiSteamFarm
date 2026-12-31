@@ -30,11 +30,11 @@ using SteamKit2;
 namespace ArchiSteamFarm.IPC.Responses;
 
 public sealed class BotRemoveLicenseResponse {
-	[Description("A collection (set) of apps (appIDs) to ask license for")]
+	[Description("A collection (set) of apps (appIDs) to remove license for")]
 	[JsonInclude]
 	public ImmutableDictionary<uint, EResult>? Apps { get; private init; }
 
-	[Description("A collection (set) of packages (subIDs) to ask license for")]
+	[Description("A collection (set) of packages (subIDs) to remove license for")]
 	[JsonInclude]
 	public ImmutableDictionary<uint, EResult>? Packages { get; private init; }
 
