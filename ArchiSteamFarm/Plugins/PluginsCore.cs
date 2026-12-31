@@ -6,7 +6,7 @@
 // /_/   \_\|_|   \___||_| |_||_||____/  \__|\___| \__,_||_| |_| |_||_|   \__,_||_|   |_| |_| |_|
 // ----------------------------------------------------------------------------------------------
 // |
-// Copyright 2015-2026 Łukasz "JustArchi" Domeradzki
+// Copyright 2015-2027 Łukasz "JustArchi" Domeradzki
 // Contact: JustArchi@JustArchi.net
 // |
 // Licensed under the Apache License, Version 2.0 (the "License");
@@ -39,6 +39,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using ArchiSteamFarm.Collections;
 using ArchiSteamFarm.Core;
 using ArchiSteamFarm.Helpers;
 using ArchiSteamFarm.Localization;
@@ -59,6 +60,10 @@ public static class PluginsCore {
 
 	[ImportMany]
 	internal static FrozenSet<IPlugin> ActivePlugins { get; private set; } = [];
+
+	private static readonly SemaphoreSlim UpdateSemaphore = new(1, 1);
+
+	private static readonly ConcurrentHashSet<IPluginUpdates> UpdatedPlugins = [];
 
 	private static FrozenSet<IPluginUpdates> ActivePluginUpdates = [];
 
@@ -170,6 +175,12 @@ public static class PluginsCore {
 
 		// We use ActivePlugins here, since we want to pick up also plugins removed from automatic updates
 		return [.. ActivePlugins.OfType<IPluginUpdates>().Where(plugin => pluginAssemblyNames.Contains(plugin.AssemblyName))];
+	}
+
+	internal static bool HasOwnDirectory(string assemblyDirectory) {
+		ArgumentException.ThrowIfNullOrEmpty(assemblyDirectory);
+
+		return GetPluginsDirectories().All(pluginsDirectory => Path.GetRelativePath(pluginsDirectory, assemblyDirectory) != ".");
 	}
 
 	[UnconditionalSuppressMessage("AssemblyLoadTrimming", "IL2026:RequiresUnreferencedCode", Justification = "We don't care about trimmed assemblies, as we need it to work only with the known (used) ones")]
@@ -322,21 +333,7 @@ public static class PluginsCore {
 	internal static HashSet<Assembly>? LoadAssemblies() {
 		HashSet<Assembly>? assemblies = null;
 
-		string pluginsPath = Path.Combine(SharedInfo.HomeDirectory, SharedInfo.PluginsDirectory);
-
-		if (Directory.Exists(pluginsPath)) {
-			HashSet<Assembly>? loadedAssemblies = LoadAssembliesFrom(pluginsPath);
-
-			if (loadedAssemblies?.Count > 0) {
-				assemblies = loadedAssemblies;
-			}
-		}
-
-		string customPluginsPath = Path.Combine(Directory.GetCurrentDirectory(), SharedInfo.PluginsDirectory);
-
-		if ((pluginsPath != customPluginsPath) && Directory.Exists(customPluginsPath)) {
-			HashSet<Assembly>? loadedAssemblies = LoadAssembliesFrom(customPluginsPath);
-
+		foreach (HashSet<Assembly>? loadedAssemblies in GetPluginsDirectories().Where(Directory.Exists).Select(LoadAssembliesFrom)) {
 			if (loadedAssemblies?.Count > 0) {
 				if (assemblies?.Count > 0) {
 					assemblies.UnionWith(loadedAssemblies);
@@ -718,7 +715,7 @@ public static class PluginsCore {
 		}
 	}
 
-	internal static async Task<bool> UpdatePlugins(Version asfVersion, bool asfUpdate, EUpdateChannel? updateChannel = null, bool updateOverride = false, bool forced = false, CancellationToken cancellationToken = default) {
+	internal static async Task<(bool Success, bool Updated)> UpdatePlugins(Version asfVersion, bool asfUpdate, EUpdateChannel? updateChannel = null, bool updateOverride = false, bool forced = false, CancellationToken cancellationToken = default) {
 		ArgumentNullException.ThrowIfNull(asfVersion);
 
 		if (updateChannel.HasValue && !Enum.IsDefined(updateChannel.Value)) {
@@ -726,13 +723,13 @@ public static class PluginsCore {
 		}
 
 		if (ActivePluginUpdates.Count == 0) {
-			return false;
+			return (true, false);
 		}
 
 		return await UpdatePlugins(asfVersion, asfUpdate, ActivePluginUpdates, updateChannel, updateOverride, forced, cancellationToken).ConfigureAwait(false);
 	}
 
-	internal static async Task<bool> UpdatePlugins(Version asfVersion, bool asfUpdate, IReadOnlyCollection<IPluginUpdates> plugins, EUpdateChannel? updateChannel = null, bool updateOverride = false, bool forced = false, CancellationToken cancellationToken = default) {
+	internal static async Task<(bool Success, bool Updated)> UpdatePlugins(Version asfVersion, bool asfUpdate, IReadOnlyCollection<IPluginUpdates> plugins, EUpdateChannel? updateChannel = null, bool updateOverride = false, bool forced = false, CancellationToken cancellationToken = default) {
 		ArgumentNullException.ThrowIfNull(asfVersion);
 
 		if ((plugins == null) || (plugins.Count == 0)) {
@@ -750,14 +747,33 @@ public static class PluginsCore {
 		updateChannel ??= ASF.GlobalConfig?.UpdateChannel ?? GlobalConfig.DefaultUpdateChannel;
 
 		if (updateChannel == EUpdateChannel.None) {
-			return false;
+			return (true, false);
 		}
 
-		ASF.ArchiLogger.LogGenericInfo(Strings.PluginUpdatesChecking);
+		// Updates of the same plugin operate on the same files, so we can't allow more than one request at a time
+		await UpdateSemaphore.WaitAsync(cancellationToken).ConfigureAwait(false);
 
-		IList<bool> pluginUpdates = await Utilities.InParallel(plugins.Select(plugin => UpdatePlugin(asfVersion, asfUpdate, plugin, updateChannel.Value, updateOverride, forced, cancellationToken)), CancellationToken.None).ConfigureAwait(false);
+		try {
+			ASF.ArchiLogger.LogGenericInfo(Strings.PluginUpdatesChecking);
 
-		return pluginUpdates.Any(static updated => updated);
+			IList<(bool Success, bool Updated)> results = await Utilities.InParallel(plugins.Select(plugin => UpdatePlugin(asfVersion, asfUpdate, plugin, updateChannel.Value, updateOverride, forced, cancellationToken)), CancellationToken.None).ConfigureAwait(false);
+
+			return (results.All(static result => result.Success), results.Any(static result => result.Updated));
+		} finally {
+			UpdateSemaphore.Release();
+		}
+	}
+
+	private static IEnumerable<string> GetPluginsDirectories() {
+		string pluginsDirectory = Path.Combine(SharedInfo.HomeDirectory, SharedInfo.PluginsDirectory);
+
+		yield return pluginsDirectory;
+
+		string customPluginsDirectory = Path.Combine(Directory.GetCurrentDirectory(), SharedInfo.PluginsDirectory);
+
+		if (pluginsDirectory != customPluginsDirectory) {
+			yield return customPluginsDirectory;
+		}
 	}
 
 	[UnconditionalSuppressMessage("AssemblyLoadTrimming", "IL2026:RequiresUnreferencedCode", Justification = "We don't care about trimmed assemblies, as we need it to work only with the known (used) ones")]
@@ -825,7 +841,7 @@ public static class PluginsCore {
 	}
 
 	[UnconditionalSuppressMessage("AssemblyLoadTrimming", "IL3000", Justification = "We don't care about trimmed assemblies, as we need it to work only with the known (used) ones")]
-	private static async Task<bool> UpdatePlugin(Version asfVersion, bool asfUpdate, IPluginUpdates plugin, EUpdateChannel updateChannel, bool updateOverride, bool forced, CancellationToken cancellationToken = default) {
+	private static async Task<(bool Success, bool Updated)> UpdatePlugin(Version asfVersion, bool asfUpdate, IPluginUpdates plugin, EUpdateChannel updateChannel, bool updateOverride, bool forced, CancellationToken cancellationToken = default) {
 		ArgumentNullException.ThrowIfNull(asfVersion);
 		ArgumentNullException.ThrowIfNull(plugin);
 
@@ -842,6 +858,13 @@ public static class PluginsCore {
 		try {
 			pluginName = plugin.Name;
 
+			if (!asfUpdate && UpdatedPlugins.Contains(plugin)) {
+				// We've already updated this plugin and we're only waiting for the restart, files of the version that is still running must stay untouched until then
+				ASF.ArchiLogger.LogGenericInfo(Strings.FormatPluginUpdateFinished(pluginName));
+
+				return (true, false);
+			}
+
 			ASF.ArchiLogger.LogGenericInfo(Strings.FormatPluginUpdateChecking(pluginName));
 
 			string? assemblyDirectory = Path.GetDirectoryName(plugin.GetType().Assembly.Location);
@@ -850,21 +873,28 @@ public static class PluginsCore {
 				throw new InvalidOperationException(nameof(assemblyDirectory));
 			}
 
+			if (!HasOwnDirectory(assemblyDirectory)) {
+				// The update replaces everything in the directory of the plugin, which in this case includes all other plugins
+				ASF.ArchiLogger.LogGenericError(Strings.FormatPluginUpdateRequiresOwnDirectory(pluginName, SharedInfo.PluginsDirectory));
+
+				return (false, false);
+			}
+
 			// If directories from previous update exist, it's a good idea to purge them now
 			if (!await Utilities.UpdateCleanup(assemblyDirectory, cancellationToken).ConfigureAwait(false)) {
-				return false;
+				return (false, false);
 			}
 
 			Uri? releaseURL = await plugin.GetTargetReleaseURL(asfVersion, BuildInfo.Variant, asfUpdate, updateChannel, forced, cancellationToken).ConfigureAwait(false);
 
 			if (releaseURL == null) {
-				return false;
+				return (true, false);
 			}
 
 			if (!updateOverride && ((ASF.GlobalConfig?.UpdatePeriod ?? GlobalConfig.DefaultUpdatePeriod) == 0)) {
 				ASF.ArchiLogger.LogGenericInfo(Strings.FormatPluginUpdateNewVersionAvailable(pluginName));
 
-				return false;
+				return (true, false);
 			}
 
 			ASF.ArchiLogger.LogGenericInfo(Strings.FormatPluginUpdateInProgress(pluginName));
@@ -882,7 +912,7 @@ public static class PluginsCore {
 			}
 
 			if (response?.Content == null) {
-				return false;
+				return (false, false);
 			}
 
 			ASF.ArchiLogger.LogGenericInfo(Strings.PatchingFiles);
@@ -900,7 +930,7 @@ public static class PluginsCore {
 					if (!await Utilities.UpdateFromArchive(zipArchive, assemblyDirectory, CancellationToken.None).ConfigureAwait(false)) {
 						ASF.ArchiLogger.LogGenericError(Strings.WarningFailed);
 
-						return false;
+						return (false, false);
 					}
 				}
 			}
@@ -909,7 +939,12 @@ public static class PluginsCore {
 		} catch (Exception e) {
 			ASF.ArchiLogger.LogGenericException(e);
 
-			return false;
+			return (false, false);
+		}
+
+		if (!asfUpdate) {
+			// When updating together with ASF, restart is not guaranteed yet, as ASF update can still fail
+			UpdatedPlugins.Add(plugin);
 		}
 
 		ASF.ArchiLogger.LogGenericInfo(Strings.FormatPluginUpdateFinished(pluginName));
@@ -920,7 +955,7 @@ public static class PluginsCore {
 			ASF.ArchiLogger.LogGenericException(e);
 		}
 
-		return true;
+		return (true, true);
 
 		void onProgressChanged(object? sender, byte progressPercentage) {
 			ArgumentOutOfRangeException.ThrowIfGreaterThan(progressPercentage, 100);

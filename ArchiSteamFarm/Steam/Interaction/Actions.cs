@@ -592,6 +592,7 @@ public sealed class Actions : IAsyncDisposable, IDisposable {
 			throw new InvalidEnumArgumentException(nameof(channel), (int) channel, typeof(EUpdateChannel));
 		}
 
+		bool success;
 		bool updated;
 
 		if (plugins is { Count: > 0 }) {
@@ -603,18 +604,18 @@ public sealed class Actions : IAsyncDisposable, IDisposable {
 				return (false, Strings.NothingFound);
 			}
 
-			updated = await PluginsCore.UpdatePlugins(SharedInfo.Version, false, pluginsForUpdate, channel, true, forced, cancellationToken).ConfigureAwait(false);
+			(success, updated) = await PluginsCore.UpdatePlugins(SharedInfo.Version, false, pluginsForUpdate, channel, true, forced, cancellationToken).ConfigureAwait(false);
 		} else {
-			updated = await PluginsCore.UpdatePlugins(SharedInfo.Version, false, channel, true, forced, cancellationToken).ConfigureAwait(false);
+			(success, updated) = await PluginsCore.UpdatePlugins(SharedInfo.Version, false, channel, true, forced, cancellationToken).ConfigureAwait(false);
 		}
 
 		if (updated) {
 			Utilities.InBackground(static () => ASF.RestartOrExit(CancellationToken.None));
+
+			return (true, Strings.UpdateFinished);
 		}
 
-		string message = updated ? Strings.UpdateFinished : Strings.NothingFound;
-
-		return (true, message);
+		return success ? (true, Strings.NothingFound) : (false, Strings.WarningFailed);
 	}
 
 	internal async Task AcceptDigitalGiftCards(CancellationToken cancellationToken = default) {

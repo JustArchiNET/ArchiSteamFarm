@@ -804,6 +804,10 @@ Process uptime: {1}</value>
 		<value>Updating {0} plugin...</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>
 	</data>
+	<data name="PluginUpdateRequiresOwnDirectory" xml:space="preserve">
+		<value>{0} plugin can't be updated, because it's located directly in the "{1}" directory, and the update would remove all other plugins from there. Move the plugin to its own subdirectory and restart ASF.</value>
+		<comment>{0} will be replaced by plugin name (string), {1} will be replaced by name of the directory (string).</comment>
+	</data>
 	<data name="PluginUpdateFinished" xml:space="preserve">
 		<value>Updating {0} plugin has succeeded, the changes will be loaded on the next ASF launch.</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>

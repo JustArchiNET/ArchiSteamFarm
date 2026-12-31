@@ -208,7 +208,7 @@ public static class ASF {
 
 		if (!updated) {
 			// ASF wasn't updated as part of the process, update the plugins alone
-			updated = await PluginsCore.UpdatePlugins(SharedInfo.Version, false, updateChannel, updateOverride, forced, cancellationToken).ConfigureAwait(false);
+			(_, updated) = await PluginsCore.UpdatePlugins(SharedInfo.Version, false, updateChannel, updateOverride, forced, cancellationToken).ConfigureAwait(false);
 		}
 
 		return (updated, newVersion);
