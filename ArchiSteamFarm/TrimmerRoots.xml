@@ -9,6 +9,11 @@
 		<type fullname="Microsoft.AspNetCore.Mvc.ControllerBase">
 			<property name="ControllerContext" />
 		</type>
+
+		<!-- Required for OpenAPI (properties without a setter are described differently) -->
+		<type fullname="Microsoft.AspNetCore.Mvc.ValidationProblemDetails">
+			<property name="Errors" />
+		</type>
 	</assembly>
 
 	<!-- Required for OpenAPI (generic reference-holder constraints) -->

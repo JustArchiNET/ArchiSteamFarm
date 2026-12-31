@@ -44,7 +44,9 @@ using ArchiSteamFarm.IPC.OpenApi;
 using ArchiSteamFarm.IPC.Requests;
 using ArchiSteamFarm.IPC.Responses;
 using ArchiSteamFarm.Plugins.Interfaces;
+using ArchiSteamFarm.Steam;
 using ArchiSteamFarm.Steam.Data;
+using ArchiSteamFarm.Steam.Security;
 using ArchiSteamFarm.Steam.Storage;
 using ArchiSteamFarm.Storage;
 using JetBrains.Annotations;
@@ -209,6 +211,27 @@ internal sealed class OpenApiTests : TestBase {
 		Assert.IsTrue(confirmation.Properties["nonce"].WriteOnly);
 		Assert.DoesNotContain("nonce", confirmation.Required);
 		Assert.Contains("id", confirmation.Required);
+
+		IDictionary<string, IOpenApiSchema>? authenticator = components[nameof(MobileAuthenticator)].Properties;
+
+		Assert.IsNotNull(authenticator);
+		Assert.IsTrue(authenticator["identity_secret"].WriteOnly);
+		Assert.IsTrue(authenticator["shared_secret"].WriteOnly);
+
+		// Properties without a setter are always included, but they might be null
+		ISet<string>? botProperties = components[nameof(Bot)].Required;
+
+		Assert.IsNotNull(botProperties);
+		Assert.Contains(nameof(Bot.BotName), botProperties);
+		Assert.Contains(nameof(Bot.IsConnectedAndLoggedOn), botProperties);
+		Assert.DoesNotContain(nameof(Bot.PublicIP), botProperties);
+
+		// Only plugins with web interface have its path
+		IList<IOpenApiSchema>? plugins = components[nameof(IPlugin)].AnyOf;
+
+		Assert.IsNotNull(plugins);
+		Assert.HasCount(2, plugins);
+		Assert.ContainsSingle(static plugin => plugin.Required?.Contains(nameof(IWebInterface.WebPath)) == true, plugins);
 
 		// Every value of the enum has its name
 		IOpenApiSchema assetType = components[nameof(EAssetType)];

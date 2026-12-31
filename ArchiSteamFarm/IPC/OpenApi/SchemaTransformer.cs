@@ -225,12 +225,22 @@ internal sealed class SchemaTransformer : IOpenApiSchemaTransformer {
 		}
 	}
 
-	private static void ApplyRequiredProperties([SuppressMessage("ReSharper", "SuggestBaseTypeForParameter")] OpenApiSchema schema, JsonTypeInfo jsonTypeInfo) {
+	private static void ApplyRequiredProperties(OpenApiSchema schema, JsonTypeInfo jsonTypeInfo) {
 		ArgumentNullException.ThrowIfNull(schema);
 		ArgumentNullException.ThrowIfNull(jsonTypeInfo);
 
 		// Properties with ShouldSerialize() might be missing in our responses, even if we require them when reading the same type
 		schema.Required?.ExceptWith(jsonTypeInfo.Properties.Where(static property => property.ShouldSerialize != null).Select(static property => property.Name));
+
+		if (schema.Properties == null) {
+			return;
+		}
+
+		// Those without a setter exist only in our responses, which always include them. The serializer doesn't allow marking them as required, as it's not able to set them
+		foreach (JsonPropertyInfo property in jsonTypeInfo.Properties.Where(property => property is { AssociatedParameter: null, Get: not null, IsGetNullable: false, Set: null, ShouldSerialize: null } && schema.Properties.ContainsKey(property.Name))) {
+			schema.Required ??= new HashSet<string>(StringComparer.Ordinal);
+			schema.Required.Add(property.Name);
+		}
 	}
 
 	[UnconditionalSuppressMessage("AssemblyLoadTrimming", "IL2075", Justification = "OpenAPI only considers types already used by its JSON metadata")]

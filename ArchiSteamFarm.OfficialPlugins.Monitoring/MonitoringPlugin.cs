@@ -179,7 +179,7 @@ internal sealed class MonitoringPlugin : OfficialPlugin, IBot, IBotTradeOfferRes
 		Meter.CreateObservableGauge(
 			$"{MetricNamePrefix}.ipc.banned.ips",
 			static () => ApiAuthenticationMiddleware.GetCurrentlyBannedIPs().Count(),
-			description: "Number of IP addresses currently banned by ASFs IPC module"
+			description: "Number of IP addresses currently banned by ASF's IPC module"
 		);
 
 		Meter.CreateObservableGauge(

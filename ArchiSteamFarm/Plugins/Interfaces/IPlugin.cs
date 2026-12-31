@@ -33,6 +33,7 @@ namespace ArchiSteamFarm.Plugins.Interfaces;
 /// <summary>
 ///     Implementing this interface allows you to register your plugin in ASF, in turn providing you a way to implement your own custom logic.
 /// </summary>
+[JsonDerivedType(typeof(IPlugin))] // Describes plugins which don't implement any of the other interfaces
 [JsonDerivedType(typeof(IWebInterface))]
 [JsonPolymorphic(UnknownDerivedTypeHandling = JsonUnknownDerivedTypeHandling.FallBackToNearestAncestor)]
 [PublicAPI]

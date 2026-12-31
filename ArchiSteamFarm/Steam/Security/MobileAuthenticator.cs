@@ -35,6 +35,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using ArchiSteamFarm.Core;
 using ArchiSteamFarm.Helpers;
+using ArchiSteamFarm.IPC.Integration;
 using ArchiSteamFarm.Localization;
 using ArchiSteamFarm.Steam.Data;
 using ArchiSteamFarm.Storage;
@@ -67,12 +68,14 @@ public sealed class MobileAuthenticator : IDisposable {
 	[JsonInclude]
 	[JsonPropertyName("identity_secret")]
 	[JsonRequired]
+	[SwaggerSecurityCritical]
 	private string IdentitySecret { get; init; } = "";
 
 	[Description("Secret used for generating 2FA tokens, encoded in base64")]
 	[JsonInclude]
 	[JsonPropertyName("shared_secret")]
 	[JsonRequired]
+	[SwaggerSecurityCritical]
 	private string SharedSecret { get; init; } = "";
 
 	[JsonConstructor]

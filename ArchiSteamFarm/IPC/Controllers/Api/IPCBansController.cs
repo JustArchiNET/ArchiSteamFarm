@@ -37,7 +37,7 @@ namespace ArchiSteamFarm.IPC.Controllers.Api;
 [Description("Manages IP addresses blocked by ASF's IPC module due to too many failed authentication attempts")]
 [Route("Api/IPC/Bans")]
 public sealed class IPCBansController : ArchiController {
-	[EndpointSummary("Clears the list of all IP addresses currently blocked by ASFs IPC module")]
+	[EndpointSummary("Clears the list of all IP addresses currently blocked by ASF's IPC module")]
 	[HttpDelete]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.OK)]
 	public ActionResult<GenericResponse> Delete() {
@@ -46,7 +46,7 @@ public sealed class IPCBansController : ArchiController {
 		return Ok(new GenericResponse(true));
 	}
 
-	[EndpointSummary("Removes an IP address from the list of addresses currently blocked by ASFs IPC module")]
+	[EndpointSummary("Removes an IP address from the list of addresses currently blocked by ASF's IPC module")]
 	[HttpDelete("{ipAddress:required}")]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
@@ -66,7 +66,7 @@ public sealed class IPCBansController : ArchiController {
 		return Ok(new GenericResponse(true));
 	}
 
-	[EndpointSummary("Gets all IP addresses currently blocked by ASFs IPC module")]
+	[EndpointSummary("Gets all IP addresses currently blocked by ASF's IPC module")]
 	[HttpGet]
 	[ProducesResponseType<GenericResponse<IReadOnlySet<string>>>((int) HttpStatusCode.OK)]
 	public ActionResult<GenericResponse<IReadOnlySet<string>>> Get() => Ok(new GenericResponse<IReadOnlySet<string>>(ApiAuthenticationMiddleware.GetCurrentlyBannedIPs().Select(static ip => ip.ToString()).ToHashSet(StringComparer.Ordinal)));

@@ -26,6 +26,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 using ArchiSteamFarm.Core;
+using ArchiSteamFarm.IPC.Integration;
 
 namespace ArchiSteamFarm.IPC.Requests;
 
@@ -41,6 +42,7 @@ public sealed class BotInputRequest {
 	[JsonInclude]
 	[JsonRequired]
 	[Required]
+	[SwaggerSecurityCritical]
 	public string Value { get; private init; } = "";
 
 	[JsonConstructor]

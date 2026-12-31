@@ -54,7 +54,7 @@ public sealed class ASFController : ArchiController {
 		ApplicationLifetime = applicationLifetime;
 	}
 
-	[EndpointSummary("Encrypts data with ASF encryption mechanisms using provided details.")]
+	[EndpointSummary("Encrypts data with ASF encryption mechanisms using provided details")]
 	[HttpPost("Encrypt")]
 	[ProducesResponseType<GenericResponse<string>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
