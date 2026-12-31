@@ -46,9 +46,19 @@ internal sealed class OperationTransformer : IOpenApiOperationTransformer {
 		ArgumentNullException.ThrowIfNull(operation);
 		ArgumentNullException.ThrowIfNull(context);
 
+		ApplyInternalServerErrorResponse(operation);
 		ApplySecurityRequirement(operation, context);
 
 		await ApplyInvalidRequestResponse(operation, context, cancellationToken).ConfigureAwait(false);
+	}
+
+	private static void ApplyInternalServerErrorResponse(OpenApiOperation operation) {
+		ArgumentNullException.ThrowIfNull(operation);
+
+		// Unhandled exceptions result in a response without a body, but [Produces] of the controller adds a content type to it regardless
+		if (operation.Responses?.GetValueOrDefault(StatusCodes.Status500InternalServerError.ToString(CultureInfo.InvariantCulture)) is OpenApiResponse response && (response.Content?.Values.All(static mediaType => mediaType.Schema == null) == true)) {
+			response.Content = null;
+		}
 	}
 
 	private static async Task ApplyInvalidRequestResponse(OpenApiOperation operation, OpenApiOperationTransformerContext context, CancellationToken cancellationToken) {

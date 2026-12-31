@@ -34,7 +34,7 @@ namespace ArchiSteamFarm.IPC.Controllers.Api;
 [ProducesResponseType<GenericResponse<StatusCodeResponse>>((int) HttpStatusCode.Unauthorized)]
 [ProducesResponseType<GenericResponse<StatusCodeResponse>>((int) HttpStatusCode.Forbidden)]
 [ProducesResponseType((int) HttpStatusCode.InternalServerError)]
-[ProducesResponseType((int) HttpStatusCode.ServiceUnavailable)]
+[ProducesResponseType<GenericResponse>((int) HttpStatusCode.ServiceUnavailable)]
 [Route("Api")]
 public abstract class ArchiController : ControllerBase {
 	[PublicAPI]

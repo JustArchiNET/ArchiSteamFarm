@@ -130,6 +130,11 @@ internal sealed class OpenApiTests : TestBase {
 			foreach (IOpenApiParameter parameter in (pathItem.Operations?.Values.AsEnumerable() ?? []).SelectMany(static operation => operation.Parameters ?? [])) {
 				Assert.IsFalse(string.IsNullOrEmpty(parameter.Description), $"{path}: {parameter.Name}");
 			}
+
+			// Responses either describe their body, or don't have any
+			foreach ((string statusCode, IOpenApiResponse response) in (pathItem.Operations?.Values.AsEnumerable() ?? []).SelectMany(static operation => operation.Responses?.AsEnumerable() ?? [])) {
+				Assert.DoesNotContain(static mediaType => mediaType.Schema == null, response.Content?.Values.AsEnumerable() ?? [], $"{path}: {statusCode}");
+			}
 		}
 
 		// Requests rejected before reaching our actions have a different response, while those without any parameters can't be rejected
