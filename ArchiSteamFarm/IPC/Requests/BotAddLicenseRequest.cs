@@ -25,6 +25,7 @@ using System.Collections.Immutable;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
+using ArchiSteamFarm.IPC.Integration;
 
 namespace ArchiSteamFarm.IPC.Requests;
 
@@ -32,10 +33,12 @@ namespace ArchiSteamFarm.IPC.Requests;
 public sealed class BotAddLicenseRequest {
 	[Description("A collection (set) of apps (appIDs) to ask license for")]
 	[JsonInclude]
+	[SwaggerItemsMinMax(MinimumUint = 1, MaximumUint = uint.MaxValue)]
 	public ImmutableList<uint>? Apps { get; private init; }
 
 	[Description("A collection (set) of packages (subIDs) to ask license for")]
 	[JsonInclude]
+	[SwaggerItemsMinMax(MinimumUint = 1, MaximumUint = uint.MaxValue)]
 	public ImmutableList<uint>? Packages { get; private init; }
 
 	[JsonConstructor]

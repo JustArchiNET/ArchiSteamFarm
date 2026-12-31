@@ -58,6 +58,14 @@ public sealed class BotController : ArchiController {
 			return BadRequest(new GenericResponse(false, Strings.FormatErrorIsEmpty($"{nameof(request.Apps)} && {nameof(request.Packages)}")));
 		}
 
+		if (request.Apps?.Contains(0) == true) {
+			return BadRequest(new GenericResponse(false, Strings.FormatErrorIsInvalid(nameof(request.Apps))));
+		}
+
+		if (request.Packages?.Contains(0) == true) {
+			return BadRequest(new GenericResponse(false, Strings.FormatErrorIsInvalid(nameof(request.Packages))));
+		}
+
 		HashSet<Bot>? bots = Bot.GetBots(botNames);
 
 		if ((bots == null) || (bots.Count == 0)) {
@@ -386,7 +394,10 @@ public sealed class BotController : ArchiController {
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]
 	public async Task<ActionResult<GenericResponse>> RedeemPointsPost([Description(BotNamesParameterDescription)] string botNames, [Description("DefinitionID of the item in the Steam points shop")] uint definitionID, [Description("Specifies if the item should be redeemed even if it's paid, only free items are allowed by default")] [FromQuery] bool forced = false, CancellationToken cancellationToken = default) {
 		ArgumentException.ThrowIfNullOrEmpty(botNames);
-		ArgumentOutOfRangeException.ThrowIfZero(definitionID);
+
+		if (definitionID == 0) {
+			return BadRequest(new GenericResponse(false, Strings.FormatErrorIsInvalid(nameof(definitionID))));
+		}
 
 		HashSet<Bot>? bots = Bot.GetBots(botNames);
 
@@ -452,6 +463,14 @@ public sealed class BotController : ArchiController {
 
 		if ((request.Apps?.IsEmpty != false) && (request.Packages?.IsEmpty != false)) {
 			return BadRequest(new GenericResponse(false, Strings.FormatErrorIsEmpty($"{nameof(request.Apps)} && {nameof(request.Packages)}")));
+		}
+
+		if (request.Apps?.Contains(0) == true) {
+			return BadRequest(new GenericResponse(false, Strings.FormatErrorIsInvalid(nameof(request.Apps))));
+		}
+
+		if (request.Packages?.Contains(0) == true) {
+			return BadRequest(new GenericResponse(false, Strings.FormatErrorIsInvalid(nameof(request.Packages))));
 		}
 
 		HashSet<Bot>? bots = Bot.GetBots(botNames);
