@@ -289,8 +289,12 @@ internal static class ArchiKestrel {
 		// Add support for swagger UI, this should be after swagger, obviously
 		app.MapScalarApiReference(
 			"/swagger", static options => {
+				options.Agent = new ScalarAgentOptions { Disabled = true };
+
 				options.DefaultFonts = false;
+				options.HideClientButton = true;
 				options.OpenApiRoutePattern = $"/swagger/{SharedInfo.ASF}/swagger.json";
+				options.ShowDeveloperTools = DeveloperToolsVisibility.Never;
 				options.Telemetry = false;
 				options.Theme = ScalarTheme.Kepler;
 				options.Title = $"{SharedInfo.AssemblyName} API";

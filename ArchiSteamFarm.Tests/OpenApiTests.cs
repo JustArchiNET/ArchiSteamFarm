@@ -202,10 +202,13 @@ internal sealed class OpenApiTests : TestBase {
 		Assert.IsTrue(botConfig[nameof(BotConfig.SteamPassword)].WriteOnly);
 		Assert.IsFalse(botConfig[nameof(BotConfig.CustomGamePlayedWhileIdle)].WriteOnly);
 
-		IDictionary<string, IOpenApiSchema>? confirmation = components[nameof(Confirmation)].Properties;
+		IOpenApiSchema confirmation = components[nameof(Confirmation)];
 
-		Assert.IsNotNull(confirmation);
-		Assert.IsTrue(confirmation["nonce"].WriteOnly);
+		Assert.IsNotNull(confirmation.Properties);
+		Assert.IsNotNull(confirmation.Required);
+		Assert.IsTrue(confirmation.Properties["nonce"].WriteOnly);
+		Assert.DoesNotContain("nonce", confirmation.Required);
+		Assert.Contains("id", confirmation.Required);
 
 		// Every value of the enum has its name
 		IOpenApiSchema assetType = components[nameof(EAssetType)];

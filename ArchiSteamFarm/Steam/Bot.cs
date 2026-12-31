@@ -2531,7 +2531,7 @@ public sealed class Bot : IAsyncDisposable, IDisposable {
 		AvatarHash = IPCountryCode = Nickname = null;
 		MasterChatGroupID = 0;
 		RequiredInput = EUserInputType.None;
-		WalletBalance = 0;
+		WalletBalance = WalletBalanceDelayed = 0;
 		WalletCurrency = ECurrencyCode.Invalid;
 
 		string? accessTokenText = BotDatabase.AccessToken;

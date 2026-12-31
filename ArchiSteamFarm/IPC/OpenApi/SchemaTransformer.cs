@@ -52,6 +52,7 @@ internal sealed class SchemaTransformer : IOpenApiSchemaTransformer {
 		ApplyDictionaryKeyType(schema, context);
 		ApplyEnumDefinition(schema, context);
 		ApplyPolymorphism(schema, context.JsonTypeInfo);
+		ApplyRequiredProperties(schema, context.JsonTypeInfo);
 		ApplyUniqueItems(schema, context);
 		ApplyValidValuesOutsideLimits(schema);
 
@@ -222,6 +223,14 @@ internal sealed class SchemaTransformer : IOpenApiSchemaTransformer {
 		if ((schema.Discriminator != null) && (jsonTypeInfo.PolymorphismOptions?.DerivedTypes.Any(static derivedType => derivedType.TypeDiscriminator != null) != true)) {
 			schema.Discriminator = null;
 		}
+	}
+
+	private static void ApplyRequiredProperties([SuppressMessage("ReSharper", "SuggestBaseTypeForParameter")] OpenApiSchema schema, JsonTypeInfo jsonTypeInfo) {
+		ArgumentNullException.ThrowIfNull(schema);
+		ArgumentNullException.ThrowIfNull(jsonTypeInfo);
+
+		// Properties with ShouldSerialize() might be missing in our responses, even if we require them when reading the same type
+		schema.Required?.ExceptWith(jsonTypeInfo.Properties.Where(static property => property.ShouldSerialize != null).Select(static property => property.Name));
 	}
 
 	[UnconditionalSuppressMessage("AssemblyLoadTrimming", "IL2075", Justification = "OpenAPI only considers types already used by its JSON metadata")]
