@@ -21,6 +21,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+using System.ComponentModel;
 using System.Net;
 using ArchiSteamFarm.IPC.Controllers.Api;
 using Microsoft.AspNetCore.Http;
@@ -28,10 +29,13 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ArchiSteamFarm.OfficialPlugins.SteamTokenDumper;
 
+[Description("Describes global config properties added by the plugins, which belong to the same config as those of ASF")]
 [Route("Api/SteamTokenDumperPlugin")]
+[Tags(nameof(GlobalConfigExtension))]
 public sealed class SteamTokenDumperController : ArchiController {
+	[EndpointDescription("This endpoint exists only for describing the properties, response always includes their default values, and not those from the config")]
+	[EndpointSummary("Fetches global config properties added by the plugin")]
 	[HttpGet(nameof(GlobalConfigExtension))]
 	[ProducesResponseType<GlobalConfigExtension>((int) HttpStatusCode.OK)]
-	[Tags(nameof(GlobalConfigExtension))]
 	public ActionResult<GlobalConfigExtension> Get() => Ok(new GlobalConfigExtension());
 }

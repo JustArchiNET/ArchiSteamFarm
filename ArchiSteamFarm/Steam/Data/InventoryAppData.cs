@@ -23,6 +23,7 @@
 
 using System;
 using System.Collections.Immutable;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 using ArchiSteamFarm.Helpers.Json;
@@ -31,48 +32,57 @@ namespace ArchiSteamFarm.Steam.Data;
 
 [SuppressMessage("ReSharper", "ClassCannotBeInstantiated")]
 public sealed class InventoryAppData {
+	[Description("AppID that the inventory belongs to")]
 	[JsonInclude]
 	[JsonPropertyName("appid")]
 	[JsonRequired]
 	public uint AppID { get; private init; }
 
+	[Description("Number of assets in all contexts of the inventory")]
 	[JsonInclude]
 	[JsonPropertyName("asset_count")]
 	[JsonRequired]
 	public uint AssetsCount { get; private init; }
 
+	[Description("A map that maps each contextID of the inventory to its information")]
 	[JsonInclude]
 	[JsonPropertyName("rgContexts")]
 	[JsonRequired]
 	public ImmutableDictionary<ulong, InventoryContextData> Contexts { get; private init; } = ImmutableDictionary<ulong, InventoryContextData>.Empty;
 
+	[Description("URL of the app's icon")]
 	[JsonInclude]
 	[JsonPropertyName("icon")]
 	[JsonRequired]
 	public Uri Icon { get; private init; } = null!;
 
+	[Description("URL of the logo shown together with the inventory, if available")]
 	[JsonInclude]
 	[JsonPropertyName("inventory_logo")]
 	public Uri? InventoryLogo { get; private init; }
 
+	[Description("URL of the app's page")]
 	[JsonInclude]
 	[JsonPropertyName("link")]
 	[JsonRequired]
 	public Uri Link { get; private init; } = null!;
 
 	// This seems to be rendered as number always, but who knows, better treat it like other brain damages in this response
+	[Description("Boolean value specifying whether Steam has failed to load the inventory")]
 	[JsonConverter(typeof(BooleanNormalizationConverter))]
 	[JsonInclude]
 	[JsonPropertyName("load_failed")]
 	[JsonRequired]
 	public bool LoadFailed { get; private init; }
 
+	[Description("Name of the app")]
 	[JsonInclude]
 	[JsonPropertyName("name")]
 	[JsonRequired]
 	public string Name { get; private init; } = "";
 
 	// Steam renders this sometimes as a number, sometimes as a boolean, because fuck you, that's why
+	[Description("Boolean value specifying whether Steam has marked the inventory as owner-only")]
 	[JsonConverter(typeof(BooleanNormalizationConverter))]
 	[JsonInclude]
 	[JsonPropertyName("owner_only")]
@@ -80,12 +90,14 @@ public sealed class InventoryAppData {
 	public bool OwnerOnly { get; private init; }
 
 	// Steam renders this sometimes as a string, sometimes as a boolean, because fuck you, that's why
+	[Description("Boolean value specifying whether the app is already established on Steam. Steam advises caution when receiving items from the apps that are not, as they're new")]
 	[JsonConverter(typeof(BooleanNormalizationConverter))]
 	[JsonInclude]
 	[JsonPropertyName("store_vetted")]
 	[JsonRequired]
 	public bool StoreVetted { get; private init; }
 
+	[Description("Specifies what can be done with the items in trades - FULL, SENDONLY, SENDONLY_FULLINVENTORY (the inventory is full) or RECEIVEONLY. Any other value allows neither sending nor receiving")]
 	[JsonInclude]
 	[JsonPropertyName("trade_permissions")]
 	[JsonRequired]

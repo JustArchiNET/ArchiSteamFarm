@@ -21,14 +21,17 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+using System.ComponentModel;
 using System.Text.Json.Serialization;
 
 namespace ArchiSteamFarm.OfficialPlugins.SteamTokenDumper;
 
 public sealed class GlobalConfigExtension {
+	[Description("Advanced config of the plugin")]
 	[JsonInclude]
 	public SteamTokenDumperConfig? SteamTokenDumperPlugin { get; private init; }
 
+	[Description("Specifies whether the plugin should be enabled")]
 	[JsonInclude]
 	public bool SteamTokenDumperPluginEnabled { get; private init; }
 

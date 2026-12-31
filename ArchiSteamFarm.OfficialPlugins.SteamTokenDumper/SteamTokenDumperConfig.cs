@@ -22,31 +22,38 @@
 // limitations under the License.
 
 using System.Collections.Immutable;
+using System.ComponentModel;
 using System.Text.Json.Serialization;
 using ArchiSteamFarm.Helpers.Json;
 using ArchiSteamFarm.IPC.Integration;
+using SteamKit2;
 
 namespace ArchiSteamFarm.OfficialPlugins.SteamTokenDumper;
 
 public sealed class SteamTokenDumperConfig {
+	[Description($"Specifies whether the plugin should be enabled, acts the same as {nameof(GlobalConfigExtension.SteamTokenDumperPluginEnabled)}")]
 	[JsonInclude]
 	public bool Enabled { get; internal set; }
 
+	[Description("A collection (set) of apps (appIDs) that the plugin won't resolve or submit tokens for")]
 	[JsonDisallowNull]
 	[JsonInclude]
 	[SwaggerItemsMinMax(MinimumUint = 1, MaximumUint = uint.MaxValue)]
 	public ImmutableHashSet<uint> SecretAppIDs { get; private init; } = [];
 
+	[Description("A collection (set) of depots (depotIDs) that the plugin won't resolve or submit keys for")]
 	[JsonDisallowNull]
 	[JsonInclude]
 	[SwaggerItemsMinMax(MinimumUint = 1, MaximumUint = uint.MaxValue)]
 	public ImmutableHashSet<uint> SecretDepotIDs { get; private init; } = [];
 
+	[Description("A collection (set) of packages (subIDs) that the plugin won't resolve or submit tokens for")]
 	[JsonDisallowNull]
 	[JsonInclude]
 	[SwaggerItemsMinMax(MinimumUint = 1, MaximumUint = uint.MaxValue)]
 	public ImmutableHashSet<uint> SecretPackageIDs { get; private init; } = [];
 
+	[Description($"Specifies whether the plugin should skip resolving packages with {nameof(EPaymentMethod.AutoGrant)} payment method, which Steam grants automatically to the accounts of developers")]
 	[JsonInclude]
 	public bool SkipAutoGrantPackages { get; private init; } = true;
 

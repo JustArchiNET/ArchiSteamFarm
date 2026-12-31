@@ -26,6 +26,7 @@ using System.Collections.Concurrent;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Linq;
@@ -66,16 +67,19 @@ public sealed class CardsFarmer : IAsyncDisposable, IDisposable {
 	// Games that were confirmed to show false status on general badges page
 	private static readonly FrozenSet<uint> UntrustedAppIDs = [440, 570, 730];
 
+	[Description("Games that are being farmed right now")]
 	[JsonInclude]
 	[JsonPropertyName(nameof(CurrentGamesFarming))]
 	[PublicAPI]
 	public IReadOnlyCollection<Game> CurrentGamesFarmingReadOnly => CurrentGamesFarming;
 
+	[Description("All games left to farm, including those that are being farmed right now")]
 	[JsonInclude]
 	[JsonPropertyName(nameof(GamesToFarm))]
 	[PublicAPI]
 	public IReadOnlyCollection<Game> GamesToFarmReadOnly => GamesToFarm;
 
+	[Description("Estimated time left until all games are farmed")]
 	[JsonInclude]
 	[PublicAPI]
 	public TimeSpan TimeRemaining {
@@ -141,12 +145,14 @@ public sealed class CardsFarmer : IAsyncDisposable, IDisposable {
 		}
 	}
 
+	[Description("Boolean value specifying whether the bot is farming right now")]
 	[JsonInclude]
 	[JsonRequired]
 	[PublicAPI]
 	[Required]
 	public bool NowFarming { get; private set; }
 
+	[Description("Boolean value specifying whether the farming is paused, either temporarily or permanently")]
 	[JsonInclude]
 	[JsonRequired]
 	[PublicAPI]

@@ -34,6 +34,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ArchiSteamFarm.IPC.Controllers.Api;
 
+[Description("Manages IP addresses blocked by ASF's IPC module due to too many failed authentication attempts")]
 [Route("Api/IPC/Bans")]
 public sealed class IPCBansController : ArchiController {
 	[EndpointSummary("Clears the list of all IP addresses currently blocked by ASFs IPC module")]

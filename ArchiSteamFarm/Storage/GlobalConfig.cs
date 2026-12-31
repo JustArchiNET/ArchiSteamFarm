@@ -24,6 +24,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -356,6 +357,7 @@ public sealed class GlobalConfig {
 		}
 	} = DefaultWebProxyPassword;
 
+	[Description($"A helper property which works the same as {nameof(SteamOwnerID)} but with value written as a string - for javascript compatibility purposes. Use either this one, or {nameof(SteamOwnerID)}, not both")]
 	[JsonDisallowNull]
 	[JsonInclude]
 	[JsonPropertyName($"{SharedInfo.UlongCompatibilityStringPrefix}{nameof(SteamOwnerID)}")]

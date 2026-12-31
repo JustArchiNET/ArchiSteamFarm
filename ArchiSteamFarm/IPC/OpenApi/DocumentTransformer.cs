@@ -23,11 +23,13 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Mime;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using ArchiSteamFarm.IPC.Integration;
@@ -36,6 +38,7 @@ using ArchiSteamFarm.Storage;
 using JetBrains.Annotations;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.ApiExplorer;
+using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 
@@ -43,10 +46,22 @@ namespace ArchiSteamFarm.IPC.OpenApi;
 
 [UsedImplicitly]
 internal sealed class DocumentTransformer : IOpenApiDocumentTransformer {
+	// Supports markdown
+	private const string Description = $"""
+		Interface for controlling {SharedInfo.AssemblyName} and its bots from other tools. Check [wiki]({SharedInfo.ProjectURL}/wiki/IPC) for more info.
+
+		Endpoints under `/Api` usually respond with the same structure, where `{nameof(GenericResponse.Success)}` specifies whether the request has succeeded, `{nameof(GenericResponse.Message)}` explains what happened, and `{nameof(GenericResponse<>.Result)}` includes the data, if there is any.
+
+		Steam identifiers are bigger than the numbers which javascript can represent without losing precision. That's why some of the properties have a helper one prefixed with `{SharedInfo.UlongCompatibilityStringPrefix}`, with the same value written as a string.
+
+		Properties of the configs are explained on the [wiki]({SharedInfo.ProjectURL}/wiki/Configuration).
+		""";
+
 	public Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken) {
 		ArgumentNullException.ThrowIfNull(document);
 		ArgumentNullException.ThrowIfNull(context);
 
+		document.Info.Description = Description;
 		document.Info.Title = $"{SharedInfo.AssemblyName} API";
 		document.Info.Version = SharedInfo.Version.ToString();
 
@@ -133,7 +148,31 @@ internal sealed class DocumentTransformer : IOpenApiDocumentTransformer {
 			);
 		}
 
+		ApplyTagDescriptions(document, context);
+
 		return Task.CompletedTask;
+	}
+
+	private static void ApplyTagDescriptions(OpenApiDocument document, OpenApiDocumentTransformerContext context) {
+		ArgumentNullException.ThrowIfNull(document);
+		ArgumentNullException.ThrowIfNull(context);
+
+		if (document.Tags == null) {
+			return;
+		}
+
+		// Endpoints are grouped by the tag of their controller, so its description is also the one of the tag
+		foreach (ControllerActionDescriptor actionDescriptor in context.DescriptionGroups.SelectMany(static group => group.Items).Select(static endpoint => endpoint.ActionDescriptor).OfType<ControllerActionDescriptor>()) {
+			if (actionDescriptor.ControllerTypeInfo.GetCustomAttribute<DescriptionAttribute>()?.Description is not { Length: > 0 } description) {
+				continue;
+			}
+
+			IReadOnlyList<string> tagNames = actionDescriptor.ControllerTypeInfo.GetCustomAttribute<TagsAttribute>()?.Tags ?? [actionDescriptor.ControllerName];
+
+			foreach (OpenApiTag tag in document.Tags.Where(tag => (tag.Name != null) && tagNames.Contains(tag.Name, StringComparer.Ordinal))) {
+				tag.Description ??= description;
+			}
+		}
 	}
 
 	private static OpenApiResponse CreateResponse(OpenApiDocument document, string description, string schemaReferenceId) {

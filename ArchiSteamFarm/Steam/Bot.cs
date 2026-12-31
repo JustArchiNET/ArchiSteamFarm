@@ -105,10 +105,12 @@ public sealed class Bot : IAsyncDisposable, IDisposable {
 	[PublicAPI]
 	public BotDatabase BotDatabase { get; }
 
+	[Description("Name of the bot")]
 	[JsonInclude]
 	[PublicAPI]
 	public string BotName { get; }
 
+	[Description("State of the cards farming module of the bot")]
 	[JsonInclude]
 	[PublicAPI]
 	public CardsFarmer CardsFarmer { get; }
@@ -117,10 +119,12 @@ public sealed class Bot : IAsyncDisposable, IDisposable {
 	[PublicAPI]
 	public Commands Commands { get; }
 
+	[Description("Number of keys waiting to be redeemed by background games redeemer (BGR)")]
 	[JsonInclude]
 	[PublicAPI]
 	public uint GamesToRedeemInBackgroundCount => BotDatabase.GamesToRedeemInBackgroundCount;
 
+	[Description("Boolean value specifying whether the bot has ASF 2FA module active")]
 	[JsonInclude]
 	[PublicAPI]
 	public bool HasMobileAuthenticator => BotDatabase.MobileAuthenticator != null;
@@ -133,18 +137,22 @@ public sealed class Bot : IAsyncDisposable, IDisposable {
 	[PublicAPI]
 	public bool IsAccountLocked => AccountFlags.HasFlag(EAccountFlags.Lockdown);
 
+	[Description("Boolean value specifying whether the bot is currently connected and logged on to the Steam network")]
 	[JsonInclude]
 	[PublicAPI]
 	public bool IsConnectedAndLoggedOn => SteamClient.SteamID != null;
 
+	[Description($"Boolean value specifying whether the bot is able to play games, which is not the case when somebody else is playing on the account, or using its library through Steam Family Sharing. Makes sense only if {nameof(IsConnectedAndLoggedOn)} is true")]
 	[JsonInclude]
 	[PublicAPI]
 	public bool IsPlayingPossible => (PlayingBlocked == false) && !LibraryLocked;
 
+	[Description("Public IP address of the bot as seen by the Steam network, null if the bot is not logged on")]
 	[JsonInclude]
 	[PublicAPI]
 	public string? PublicIP => SteamClient.PublicIP?.ToString();
 
+	[Description($"A helper property which has the same value as {nameof(SteamID)} but written as a string - for javascript compatibility purposes")]
 	[JsonInclude]
 	[JsonPropertyName($"{SharedInfo.UlongCompatibilityStringPrefix}{nameof(SteamID)}")]
 	[PublicAPI]
@@ -225,28 +233,33 @@ public sealed class Bot : IAsyncDisposable, IDisposable {
 		}
 	}
 
+	[Description("Flags of the Steam account, provided by the Steam network when the bot logs on")]
 	[JsonInclude]
 	[JsonRequired]
 	[PublicAPI]
 	[Required]
 	public EAccountFlags AccountFlags { get; private set; }
 
+	[Description("Hash of the avatar, null if the account has none, or if it's not known yet")]
 	[JsonInclude]
 	[PublicAPI]
 	public string? AvatarHash { get; private set; }
 
+	[Description("Currently loaded config of the bot")]
 	[JsonInclude]
 	[JsonRequired]
 	[PublicAPI]
 	[Required]
 	public BotConfig BotConfig { get; private set; }
 
+	[Description($"Boolean value specifying whether the bot is started. The bot that is started may still be connecting to the Steam network, or waiting for the input, check {nameof(IsConnectedAndLoggedOn)} for that")]
 	[JsonInclude]
 	[JsonRequired]
 	[PublicAPI]
 	[Required]
 	public bool KeepRunning { get; private set; }
 
+	[Description("Nickname of the Steam account, null if it's not known yet")]
 	[JsonInclude]
 	[PublicAPI]
 	public string? Nickname { get; private set; }
@@ -255,34 +268,40 @@ public sealed class Bot : IAsyncDisposable, IDisposable {
 	[PublicAPI]
 	public FrozenDictionary<uint, LicenseData> OwnedPackages { get; private set; } = FrozenDictionary<uint, LicenseData>.Empty;
 
+	[Description($"URL to show as a QR code, which logs the bot in when scanned with the Steam mobile app. It changes periodically, and it's available only when {nameof(RequiredInput)} is {nameof(EUserInputType.QrCodeLogin)}")]
 	[JsonInclude]
 	[PublicAPI]
 	public Uri? QrChallengeURL { get; private set; }
 
+	[Description($"Type of the input that the bot is waiting for, {nameof(EUserInputType.None)} if it doesn't need any")]
 	[JsonInclude]
 	[JsonRequired]
 	[PublicAPI]
 	[Required]
 	public EUserInputType RequiredInput { get; private set; }
 
+	[Description("Steam ID of the account, 0 if the bot has not logged on since ASF has started")]
 	[JsonInclude]
 	[JsonRequired]
 	[PublicAPI]
 	[Required]
 	public ulong SteamID { get; private set; }
 
+	[Description($"Balance of the Steam wallet, in hundredths of {nameof(WalletCurrency)} (e.g. cents)")]
 	[JsonInclude]
 	[JsonRequired]
 	[PublicAPI]
 	[Required]
 	public long WalletBalance { get; private set; }
 
+	[Description($"Pending balance of the Steam wallet, not included in {nameof(WalletBalance)}, in hundredths of {nameof(WalletCurrency)} (e.g. cents)")]
 	[JsonInclude]
 	[JsonRequired]
 	[PublicAPI]
 	[Required]
 	public long WalletBalanceDelayed { get; private set; }
 
+	[Description($"Currency of the Steam wallet, {nameof(ECurrencyCode.Invalid)} if the account has no wallet, or if it's not known yet")]
 	[JsonInclude]
 	[JsonRequired]
 	[PublicAPI]

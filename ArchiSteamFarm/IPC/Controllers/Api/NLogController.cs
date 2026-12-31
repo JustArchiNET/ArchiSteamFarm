@@ -43,6 +43,7 @@ using Microsoft.Extensions.Hosting;
 
 namespace ArchiSteamFarm.IPC.Controllers.Api;
 
+[Description("Provides access to ASF log")]
 [Route("Api/NLog")]
 public sealed class NLogController : ArchiController {
 	private static readonly ConcurrentDictionary<WebSocket, (SemaphoreSlim Semaphore, CancellationToken CancellationToken)> ActiveLogWebSockets = new();

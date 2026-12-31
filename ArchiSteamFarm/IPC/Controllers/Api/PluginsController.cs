@@ -38,6 +38,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ArchiSteamFarm.IPC.Controllers.Api;
 
+[Description("Manages plugins loaded into the process")]
 [Route("Api/Plugins")]
 public sealed class PluginsController : ArchiController {
 	[EndpointSummary("Gets active plugins loaded into the process")]

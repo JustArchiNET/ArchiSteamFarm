@@ -22,6 +22,7 @@
 // limitations under the License.
 
 using System;
+using System.ComponentModel;
 using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
@@ -40,6 +41,7 @@ public interface IPlugin {
 	///     ASF will use this property as general plugin identifier for the user.
 	/// </summary>
 	/// <returns>String that will be used as the name of this plugin.</returns>
+	[Description("Name of the plugin")]
 	[JsonInclude]
 	public string Name { get; }
 
@@ -48,6 +50,7 @@ public interface IPlugin {
 	///     You have a freedom in deciding what versioning you want to use, this is for identification purposes only.
 	/// </summary>
 	/// <returns>Version that will be shown to the user when plugin is loaded.</returns>
+	[Description("Version of the plugin")]
 	[JsonInclude]
 	public Version Version { get; }
 

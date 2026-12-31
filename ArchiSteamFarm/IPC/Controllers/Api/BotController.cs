@@ -45,6 +45,7 @@ using SteamKit2.Internal;
 
 namespace ArchiSteamFarm.IPC.Controllers.Api;
 
+[Description("Manages bots, together with their configs, inventories, licenses and keys")]
 [Route("Api/Bot")]
 public sealed class BotController : ArchiController {
 	[EndpointSummary("Adds (free) licenses on given bots")]

@@ -22,11 +22,13 @@
 // limitations under the License.
 
 using System;
+using System.ComponentModel;
 using System.Text.Json.Serialization;
 
 namespace ArchiSteamFarm.CustomPlugins.SignInWithSteam.Data;
 
 public sealed class SignInWithSteamResponse {
+	[Description("URL that Steam returns to after signing in, opening it finishes the process on the website")]
 	[JsonInclude]
 	[JsonRequired]
 	public Uri ReturnURL { get; private init; }

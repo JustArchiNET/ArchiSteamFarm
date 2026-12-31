@@ -23,6 +23,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Net;
 using System.Text.Json;
@@ -40,6 +41,7 @@ using Microsoft.Extensions.Hosting;
 
 namespace ArchiSteamFarm.IPC.Controllers.Api;
 
+[Description("Manages ASF process as a whole, together with its global config")]
 [Route("Api/ASF")]
 public sealed class ASFController : ArchiController {
 	internal static Version? PendingVersionUpdate { get; set; }

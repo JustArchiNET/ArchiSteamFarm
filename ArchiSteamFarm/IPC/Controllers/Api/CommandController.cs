@@ -22,6 +22,7 @@
 // limitations under the License.
 
 using System;
+using System.ComponentModel;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
@@ -37,6 +38,7 @@ using Microsoft.Extensions.Hosting;
 
 namespace ArchiSteamFarm.IPC.Controllers.Api;
 
+[Description("Executes ASF commands")]
 [Route("Api/Command")]
 public sealed class CommandController : ArchiController {
 	private readonly IHostApplicationLifetime ApplicationLifetime;

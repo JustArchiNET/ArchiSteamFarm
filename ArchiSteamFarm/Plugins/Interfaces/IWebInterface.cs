@@ -21,6 +21,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+using System.ComponentModel;
 using System.Text.Json.Serialization;
 
 namespace ArchiSteamFarm.Plugins.Interfaces;
@@ -43,6 +44,7 @@ public interface IWebInterface : IPlugin {
 	/// </summary>
 	/// <example>/MyPlugin</example>
 	/// <remarks>If you're using path other than default, ensure it does NOT end with a slash.</remarks>
+	[Description("Path under which ASF hosts the web interface of the plugin")]
 	[JsonInclude]
 	public string WebPath => "/";
 }

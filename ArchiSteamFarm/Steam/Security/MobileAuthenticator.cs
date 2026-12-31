@@ -25,6 +25,7 @@ using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Collections.Immutable;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Security.Cryptography;
@@ -62,11 +63,13 @@ public sealed class MobileAuthenticator : IDisposable {
 
 	private Bot? Bot;
 
+	[Description("Secret used for handling 2FA confirmations, encoded in base64")]
 	[JsonInclude]
 	[JsonPropertyName("identity_secret")]
 	[JsonRequired]
 	private string IdentitySecret { get; init; } = "";
 
+	[Description("Secret used for generating 2FA tokens, encoded in base64")]
 	[JsonInclude]
 	[JsonPropertyName("shared_secret")]
 	[JsonRequired]

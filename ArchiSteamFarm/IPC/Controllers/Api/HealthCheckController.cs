@@ -22,6 +22,7 @@
 // limitations under the License.
 
 using System;
+using System.ComponentModel;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
@@ -33,6 +34,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 namespace ArchiSteamFarm.IPC.Controllers.Api;
 
 [ApiController]
+[Description("Provides health status of the application")]
 [Produces("application/json")]
 [Route("/HealthCheck")]
 public sealed class HealthCheckController : ControllerBase {

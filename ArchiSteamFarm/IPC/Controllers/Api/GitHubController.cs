@@ -38,6 +38,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ArchiSteamFarm.IPC.Controllers.Api;
 
+[Description("Provides information about ASF from GitHub, for internal usage by our ASF-ui IPC frontend")]
 [Route("Api/WWW/GitHub")]
 public sealed class GitHubController : ArchiController {
 	private const string PageParameterDescription = "Name of the wiki page as it appears in its URL, e.g. Home";

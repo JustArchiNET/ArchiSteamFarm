@@ -32,6 +32,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ArchiSteamFarm.IPC.Controllers.Api;
 
+[Description("Manages ASF's persistent KeyValue JSON storage, which can be used by third-party tools for storing their own data")]
 [Route("Api/Storage/{key:required}")]
 public sealed class StorageController : ArchiController {
 	private const string KeyParameterDescription = "Key of the entry, case-sensitive";

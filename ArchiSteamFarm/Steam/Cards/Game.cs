@@ -22,25 +22,30 @@
 // limitations under the License.
 
 using System;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 
 namespace ArchiSteamFarm.Steam.Cards;
 
 public sealed class Game : IEquatable<Game> {
+	[Description("AppID of the game")]
 	[JsonInclude]
 	public uint AppID { get; }
 
+	[Description("Name of the game")]
 	[JsonInclude]
 	public string GameName { get; }
 
 	internal readonly byte BadgeLevel;
 
+	[Description("Number of cards left to drop from the game")]
 	[JsonInclude]
 	[JsonRequired]
 	[Required]
 	public ushort CardsRemaining { get; internal set; }
 
+	[Description("Number of hours the game was played for")]
 	[JsonInclude]
 	[JsonRequired]
 	[Required]

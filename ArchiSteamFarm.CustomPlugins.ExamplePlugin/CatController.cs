@@ -22,12 +22,14 @@
 // limitations under the License.
 
 using System;
+using System.ComponentModel;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 using ArchiSteamFarm.Core;
 using ArchiSteamFarm.IPC.Controllers.Api;
 using ArchiSteamFarm.IPC.Responses;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArchiSteamFarm.CustomPlugins.ExamplePlugin;
@@ -35,11 +37,10 @@ namespace ArchiSteamFarm.CustomPlugins.ExamplePlugin;
 // This is an example class which shows you how you can extend ASF's API with your own custom API routes and controllers
 // You're free to decide whether you want to integrate with existing ASF concepts (such as ArchiController/GenericResponse), or roll out your own
 // All API controllers will be discovered during our Kestrel initialization using attributes mapping, you're also getting usual ASF goodies such as swagger documentation out of the box
+[Description("Example of a section added by the plugin, provides cat pictures")]
 [Route("/Api/Cat")]
 public sealed class CatController : ArchiController {
-	/// <summary>
-	///     Fetches URL of a random cat picture.
-	/// </summary>
+	[EndpointSummary("Fetches URL of a random cat picture")]
 	[HttpGet]
 	[ProducesResponseType<GenericResponse<Uri>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.ServiceUnavailable)]

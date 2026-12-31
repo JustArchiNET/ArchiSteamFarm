@@ -37,12 +37,16 @@ using ArchiSteamFarm.Steam;
 using ArchiSteamFarm.Steam.Integration;
 using ArchiSteamFarm.Web;
 using ArchiSteamFarm.Web.Responses;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArchiSteamFarm.CustomPlugins.SignInWithSteam;
 
+[Description("Signs in to third-party websites with Steam accounts of the bots")]
 [Route("/Api/Bot/{botName:required}/SignInWithSteam")]
 public sealed class SignInWithSteamController : ArchiController {
+	[EndpointDescription("The bot follows the redirection of the website to Steam, accepts signing in there, and then provides the URL that finishes the process. The bot needs to be connected")]
+	[EndpointSummary("Signs in to third-party website with Steam account of given bot")]
 	[HttpPost]
 	[ProducesResponseType<GenericResponse<SignInWithSteamResponse>>((int) HttpStatusCode.OK)]
 	[ProducesResponseType<GenericResponse>((int) HttpStatusCode.BadRequest)]

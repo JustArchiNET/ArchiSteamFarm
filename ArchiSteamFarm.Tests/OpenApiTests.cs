@@ -50,6 +50,7 @@ using ArchiSteamFarm.Storage;
 using JetBrains.Annotations;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApiExplorer;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
@@ -67,6 +68,8 @@ namespace ArchiSteamFarm.Tests;
 [TestClass]
 internal sealed class OpenApiTests : TestBase {
 	private const string DocumentKey = "asf"; // ASP.NET registers the services of a document under its lowercase name
+	private const string TestTag = "CustomTag";
+	private const string TestTagDescription = "Section of the plugin";
 
 	[UsedImplicitly]
 	public OpenApiTests(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
@@ -108,6 +111,10 @@ internal sealed class OpenApiTests : TestBase {
 
 		// Values of any type accept null already
 		Assert.IsNull(GetResultValues(document, "/Api/Test/NullableElements")?.Type);
+
+		// The controller describes its own tag, even if it's not named after it
+		Assert.IsNotNull(document.Tags);
+		Assert.AreEqual(TestTagDescription, document.Tags.Single(static tag => tag.Name == TestTag).Description);
 	}
 
 	[DataRow(typeof(IPlugin), false)]
@@ -124,6 +131,41 @@ internal sealed class OpenApiTests : TestBase {
 		GetMethod(typeof(SchemaTransformer), "ApplyPolymorphism").Invoke(null, [schema, JsonUtilities.DefaultJsonSerializerOptions.GetTypeInfo(type)]);
 
 		Assert.AreEqual(expected, schema.Discriminator != null);
+	}
+
+	[DoNotParallelize]
+	[TestMethod]
+	internal async Task DocumentDescribesEverything() {
+		OpenApiDocument document = await GenerateDocument(CancellationToken).ConfigureAwait(false);
+
+		Assert.IsFalse(string.IsNullOrEmpty(document.Info.Description));
+		Assert.IsNotNull(document.Tags);
+		Assert.IsNotEmpty(document.Tags);
+
+		foreach (OpenApiTag tag in document.Tags) {
+			Assert.IsFalse(string.IsNullOrEmpty(tag.Description), tag.Name);
+		}
+
+		foreach ((string path, IOpenApiPathItem pathItem) in document.Paths) {
+			foreach ((HttpMethod method, OpenApiOperation operation) in pathItem.Operations?.AsEnumerable() ?? []) {
+				Assert.IsFalse(string.IsNullOrEmpty(operation.Summary), $"{method} {path}");
+
+				foreach (IOpenApiParameter parameter in operation.Parameters ?? []) {
+					Assert.IsFalse(string.IsNullOrEmpty(parameter.Description), $"{method} {path}: {parameter.Name}");
+				}
+			}
+		}
+
+		IDictionary<string, IOpenApiSchema>? components = document.Components?.Schemas;
+
+		Assert.IsNotNull(components);
+
+		// We can't describe properties of third-party types
+		HashSet<string> typeNames = typeof(SharedInfo).Assembly.GetTypes().Select(static type => type.Name).ToHashSet(StringComparer.Ordinal);
+
+		foreach ((string name, IOpenApiSchema component) in components.Where(component => typeNames.Contains(component.Key))) {
+			AssertPropertiesAreDescribed(name, component);
+		}
 	}
 
 	[DoNotParallelize]
@@ -150,10 +192,6 @@ internal sealed class OpenApiTests : TestBase {
 		Assert.IsFalse(HasExtension(botConfig[nameof(BotConfig.LootableTypes)], "x-valid-values"));
 
 		foreach ((string path, IOpenApiPathItem pathItem) in document.Paths) {
-			foreach (IOpenApiParameter parameter in (pathItem.Operations?.Values.AsEnumerable() ?? []).SelectMany(static operation => operation.Parameters ?? [])) {
-				Assert.IsFalse(string.IsNullOrEmpty(parameter.Description), $"{path}: {parameter.Name}");
-			}
-
 			// Responses either describe their body, or don't have any
 			foreach ((string statusCode, IOpenApiResponse response) in (pathItem.Operations?.Values.AsEnumerable() ?? []).SelectMany(static operation => operation.Responses?.AsEnumerable() ?? [])) {
 				Assert.DoesNotContain(static mediaType => mediaType.Schema == null, response.Content?.Values.AsEnumerable() ?? [], $"{path}: {statusCode}");
@@ -163,6 +201,11 @@ internal sealed class OpenApiTests : TestBase {
 		// Secrets are accepted, but never returned
 		Assert.IsTrue(botConfig[nameof(BotConfig.SteamPassword)].WriteOnly);
 		Assert.IsFalse(botConfig[nameof(BotConfig.CustomGamePlayedWhileIdle)].WriteOnly);
+
+		IDictionary<string, IOpenApiSchema>? confirmation = components[nameof(Confirmation)].Properties;
+
+		Assert.IsNotNull(confirmation);
+		Assert.IsTrue(confirmation["nonce"].WriteOnly);
 
 		// Every value of the enum has its name
 		IOpenApiSchema assetType = components[nameof(EAssetType)];
@@ -308,6 +351,21 @@ internal sealed class OpenApiTests : TestBase {
 		Assert.IsTrue(JsonNode.DeepEquals(expectedValue, extension?.Node));
 	}
 
+	private static void AssertPropertiesAreDescribed(string name, IOpenApiSchema schema) {
+		ArgumentException.ThrowIfNullOrEmpty(name);
+		ArgumentNullException.ThrowIfNull(schema);
+
+		foreach ((string propertyName, IOpenApiSchema property) in schema.Properties?.AsEnumerable() ?? []) {
+			// Nullable references are described next to the reference
+			Assert.IsTrue(!string.IsNullOrEmpty(property.Description) || (property.OneOf?.Any(static option => !string.IsNullOrEmpty(option.Description)) == true), $"{name}: {propertyName}");
+
+			// Config properties are described on the wiki
+			if (property is OpenApiSchema && propertyName is not nameof(BotRequest.BotConfig) and not nameof(ASFRequest.GlobalConfig)) {
+				AssertPropertiesAreDescribed($"{name}/{propertyName}", property);
+			}
+		}
+	}
+
 	private static async Task<OpenApiDocument> GenerateDocument(CancellationToken cancellationToken, Type? controllerType = null) {
 		WebApplicationBuilder builder = WebApplication.CreateEmptyBuilder(new WebApplicationOptions { ApplicationName = SharedInfo.AssemblyName });
 
@@ -361,7 +419,9 @@ internal sealed class OpenApiTests : TestBase {
 		public ApiDescriptionGroupCollection ApiDescriptionGroups { get; } = new([new ApiDescriptionGroup(null, [apiDescription])], 1);
 	}
 
+	[System.ComponentModel.Description(TestTagDescription)]
 	[Route("Api/Test")]
+	[Tags(TestTag)]
 	private sealed class TestController : ArchiController {
 		[HttpGet("NullableElements")]
 		[ProducesResponseType<GenericResponse<ImmutableDictionary<string, JsonElement>>>((int) HttpStatusCode.OK)]

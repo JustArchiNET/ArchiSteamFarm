@@ -22,11 +22,13 @@
 // limitations under the License.
 
 using System;
+using System.ComponentModel;
 using System.Text.Json.Serialization;
 
 namespace ArchiSteamFarm.CustomPlugins.SignInWithSteam.Data;
 
 public sealed class SignInWithSteamRequest {
+	[Description("URL that the website opens when choosing to sign in through Steam, it has to redirect to the Steam login page")]
 	[JsonInclude]
 	[JsonRequired]
 	public Uri RedirectURL { get; private init; } = null!;

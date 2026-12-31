@@ -21,22 +21,26 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+using System.ComponentModel;
 using System.Text.Json.Serialization;
 
 namespace ArchiSteamFarm.Steam.Data;
 
 public sealed class InventoryContextData {
+	[Description("Number of assets in the context")]
 	[JsonInclude]
 	[JsonPropertyName("asset_count")]
 	[JsonRequired]
 	public uint AssetsCount { get; private init; }
 
+	[Description("ContextID of the inventory")]
 	[JsonInclude]
 	[JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
 	[JsonPropertyName("id")]
 	[JsonRequired]
 	public ulong ID { get; private init; }
 
+	[Description("Name of the context")]
 	[JsonInclude]
 	[JsonPropertyName("name")]
 	[JsonRequired]

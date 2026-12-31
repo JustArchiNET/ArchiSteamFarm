@@ -41,6 +41,7 @@ using SteamKit2;
 
 namespace ArchiSteamFarm.IPC.Controllers.Api;
 
+[Description("Manages ASF 2FA module of the bots, together with their 2FA tokens and confirmations")]
 [Route("Api/Bot/{botNames:required}/TwoFactorAuthentication")]
 public sealed class TwoFactorAuthenticationController : ArchiController {
 	[EndpointSummary("Fetches pending 2FA confirmations of given bots, requires ASF 2FA module to be active on them")]
