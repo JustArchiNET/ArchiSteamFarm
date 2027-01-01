@@ -804,6 +804,10 @@ Processens oppetid: {1}</value>
 		<value>Opdaterer {0} plugin...</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>
 	</data>
+	<data name="PluginUpdateRequiresOwnDirectory" xml:space="preserve">
+		<value>{0} plugin kan ikke opdateres, fordi det er placeret direkte i "{1}" mappen, og opdateringen ville fjerne alle andre plugins derfra. Flyt plugin til sin egen undermappe og genstart ASF.</value>
+		<comment>{0} will be replaced by plugin name (string), {1} will be replaced by name of the directory (string).</comment>
+	</data>
 	<data name="PluginUpdateFinished" xml:space="preserve">
 		<value>Opdatering af {0} plugin er lykkedes, ændringerne vil blive indlæst ved den næste ASF start.</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>

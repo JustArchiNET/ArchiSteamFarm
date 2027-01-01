@@ -804,6 +804,10 @@ Proces: {1}</value>
 		<value>Se actualizează plugin-ul {0}...</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>
 	</data>
+	<data name="PluginUpdateRequiresOwnDirectory" xml:space="preserve">
+		<value>Plugin-ul {0} nu poate fi actualizat, deoarece este localizat direct în directorul "{1}, iar actualizarea ar elimina toate celelalte plugin-uri de acolo. Mutați plugin-ul în propriul subdirector și reporniți ASF.</value>
+		<comment>{0} will be replaced by plugin name (string), {1} will be replaced by name of the directory (string).</comment>
+	</data>
 	<data name="PluginUpdateFinished" xml:space="preserve">
 		<value>Actualizarea plugin-ului {0} a reușit, modificările vor fi încărcate la următoarea lansare ASF.</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>

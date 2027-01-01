@@ -804,6 +804,10 @@ Czas procesu: {1}</value>
 		<value>Aktualizowanie wtyczki {0}...</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>
 	</data>
+	<data name="PluginUpdateRequiresOwnDirectory" xml:space="preserve">
+		<value>Wtyczka {0} nie może zostać zaktualizowana, ponieważ znajduje się bezpośrednio w katalogu "{1}", a aktualizacja usunęłaby z niej wszystkie inne wtyczki. Przenieś wtyczkę do własnego podkatalogu i zrestartuj ASF.</value>
+		<comment>{0} will be replaced by plugin name (string), {1} will be replaced by name of the directory (string).</comment>
+	</data>
 	<data name="PluginUpdateFinished" xml:space="preserve">
 		<value>Aktualizacja wtyczki {0} powiodła się, zmiany zostaną załadowane przy następnym uruchomieniu ASF.</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>

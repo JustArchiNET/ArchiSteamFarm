@@ -776,6 +776,10 @@ prosess oppgang: {1}</value>
 		<value>Oppdaterer {0} plugin...</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>
 	</data>
+	<data name="PluginUpdateRequiresOwnDirectory" xml:space="preserve">
+		<value>{0} utvidelsen kan ikke oppdateres fordi den ligger direkte i "{1}-mappen, og oppdateringen ville fjerne alle andre plugins derfra. Flytt tillegget til sin egen undermappe og start deretter ASF på nytt.</value>
+		<comment>{0} will be replaced by plugin name (string), {1} will be replaced by name of the directory (string).</comment>
+	</data>
 	<data name="PluginUpdateFinished" xml:space="preserve">
 		<value>Oppdatering av {0} utvidelsen har lyktes, endringene vil bli lastet ved neste ASF lansering.</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>

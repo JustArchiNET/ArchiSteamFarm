@@ -804,6 +804,10 @@
 		<value>Обновление плагина {0}...</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>
 	</data>
+	<data name="PluginUpdateRequiresOwnDirectory" xml:space="preserve">
+		<value>Плагин {0} не может быть обновлен, так как он расположен непосредственно в каталоге "{1}", и обновление удалит все остальные плагины оттуда. Переместить плагин в свою собственную поддиректорию и перезапустить ASF.</value>
+		<comment>{0} will be replaced by plugin name (string), {1} will be replaced by name of the directory (string).</comment>
+	</data>
 	<data name="PluginUpdateFinished" xml:space="preserve">
 		<value>Плагин {0} успешно обновлён, изменения будут загружены при следующем запуске ASF.</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>

@@ -805,6 +805,10 @@ Prozesslaufzeit: {1}</value>
 		<value>Aktualisiere {0}-Erweiterung…</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>
 	</data>
+	<data name="PluginUpdateRequiresOwnDirectory" xml:space="preserve">
+		<value>{0} Plugin kann nicht aktualisiert werden, da es direkt im "{1}" Verzeichnis liegt, und das Update würde alle anderen Plugins von dort entfernen. Verschieben Sie das Plugin in sein eigenes Unterverzeichnis und starten Sie ASF neu.</value>
+		<comment>{0} will be replaced by plugin name (string), {1} will be replaced by name of the directory (string).</comment>
+	</data>
 	<data name="PluginUpdateFinished" xml:space="preserve">
 		<value>Die Aktualisierung der {0}-Erweiterung war erfolgreich, die Änderungen werden beim nächsten ASF Start geladen.</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>

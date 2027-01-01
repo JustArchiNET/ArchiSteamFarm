@@ -804,6 +804,10 @@ Prosessin käyttöaika: {1}</value>
 		<value>Päivitetään lisäosa {0}...</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>
 	</data>
+	<data name="PluginUpdateRequiresOwnDirectory" xml:space="preserve">
+		<value>{0} liitännäistä ei voi päivittää, koska se sijaitsee suoraan "{1}" - hakemistossa, ja päivitys poistaisi kaikki muut liitännäiset sieltä. Siirrä plugin omaan alihakemistoon ja käynnistä ASF uudelleen.</value>
+		<comment>{0} will be replaced by plugin name (string), {1} will be replaced by name of the directory (string).</comment>
+	</data>
 	<data name="PluginUpdateFinished" xml:space="preserve">
 		<value>{0} -laajennuksen päivittäminen on onnistunut, muutokset ladataan seuraavan ASF-käynnistyksen yhteydessä.</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>

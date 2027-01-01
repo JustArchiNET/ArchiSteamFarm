@@ -804,6 +804,10 @@ StackTrace:
 		<value>Aktualizuji zásuvný modul {0}...</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>
 	</data>
+	<data name="PluginUpdateRequiresOwnDirectory" xml:space="preserve">
+		<value>{0} plugin nelze aktualizovat, protože se nachází přímo v adresáři "{1}", a aktualizace by odstranila všechny ostatní pluginy. Přesuňte plugin do vlastního podadresáře a restartujte ASF.</value>
+		<comment>{0} will be replaced by plugin name (string), {1} will be replaced by name of the directory (string).</comment>
+	</data>
 	<data name="PluginUpdateFinished" xml:space="preserve">
 		<value>Aktualizace zásuvného modulu {0} byla provedena úspěšně, změny se projeví až při opětovném spuštění ASF.</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>
