@@ -191,6 +191,11 @@ internal static class OpenApiSchemaReferenceIdProvider {
 		bool hasDefaultInstance = (jsonTypeInfo.Kind == JsonTypeInfoKind.Object) && TryCreateDefaultInstance(type, out instance);
 
 		foreach (JsonPropertyInfo propertyInfo in jsonTypeInfo.Properties) {
+			if ((propertyInfo.Get == null) && (propertyInfo.Set == null)) {
+				// Ignored property, it's still listed but never ends up in the schema, so neither its type nor anything that it leads to matters
+				continue;
+			}
+
 			Type memberType = propertyInfo.PropertyType;
 			Type? nullableType = Nullable.GetUnderlyingType(memberType);
 

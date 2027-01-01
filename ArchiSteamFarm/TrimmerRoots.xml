@@ -24,11 +24,6 @@
 	</assembly>
 
 	<assembly fullname="SteamKit2">
-		<!-- Required for OpenAPI (JSON deserialization) -->
-		<type fullname="SteamKit2.Discovery.SmartCMServerList">
-			<method name=".ctor" signature="System.Void .ctor(SteamKit2.SteamConfiguration)" />
-		</type>
-
 		<!-- Required for SteamTokenDumper plugin -->
 		<type fullname="SteamKit2.SteamApps">
 			<method name="GetDepotDecryptionKey" />

@@ -382,6 +382,10 @@ internal sealed class OpenApiTests : TestBase {
 		JsonSerializerOptions jsonSerializerOptions = JsonUtilities.DefaultJsonSerializerOptions;
 
 		Assert.IsNull(OpenApiSchemaReferenceIdProvider.CreateSchemaReferenceId(jsonSerializerOptions.GetTypeInfo<ETestDescribed>()));
+
+		// Ignored properties are not a part of the schema, so they can't affect it
+		Assert.IsNotNull(OpenApiSchemaReferenceIdProvider.CreateSchemaReferenceId(jsonSerializerOptions.GetTypeInfo<ETestIgnored>()));
+
 		Assert.IsNull(OpenApiSchemaReferenceIdProvider.CreateSchemaReferenceId(jsonSerializerOptions.GetTypeInfo<ETestItem>()));
 		Assert.IsNull(OpenApiSchemaReferenceIdProvider.CreateSchemaReferenceId(jsonSerializerOptions.GetTypeInfo<ETestRange>()));
 		Assert.IsNotNull(OpenApiSchemaReferenceIdProvider.CreateSchemaReferenceId(jsonSerializerOptions.GetTypeInfo<ETestShared>()));
@@ -561,6 +565,11 @@ internal sealed class OpenApiTests : TestBase {
 		[UsedImplicitly]
 		public ETestDescribed Described { get; init; }
 
+		[JsonIgnore]
+		[Range(1, 1)]
+		[UsedImplicitly]
+		public ETestIgnored Ignored { get; init; }
+
 		[SwaggerItemsMinMax(MinimumUint = 1, MaximumUint = 1)]
 		[UsedImplicitly]
 		public ImmutableHashSet<ETestItem> Items { get; init; } = [];
@@ -598,6 +607,12 @@ internal sealed class OpenApiTests : TestBase {
 
 	[SuppressMessage("ReSharper", "UnusedMember.Local")]
 	private enum ETestDescribed : byte {
+		None,
+		Value
+	}
+
+	[SuppressMessage("ReSharper", "UnusedMember.Local")]
+	private enum ETestIgnored : byte {
 		None,
 		Value
 	}
