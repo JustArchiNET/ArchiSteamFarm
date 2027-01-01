@@ -28,7 +28,7 @@ ASF is a cross-platform C#/.NET Steam automation application. These rules apply 
 - `.editorconfig` and `ArchiSteamFarm.slnx.DotSettings`: C# formatting and naming.
 - `Directory.Build.props`: target framework, language/analyzers, signing, trimming, and warnings.
 - `Directory.Packages.props`: centrally managed NuGet versions.
-- `ArchiSteamFarm.slnx`: projects. `ArchiSteamFarm/` is core; `ArchiSteamFarm.Tests/` is MSTest; plugin projects are `ArchiSteamFarm.OfficialPlugins.*` and `ArchiSteamFarm.CustomPlugins.*`.
+- `ArchiSteamFarm.slnx`: projects. `ArchiSteamFarm/` is core; `ArchiSteamFarm.Tests/` is MSTest; `ArchiSteamFarm.TrimmingCheck/` is a CI tool that is not shipped; plugin projects are `ArchiSteamFarm.OfficialPlugins.*` and `ArchiSteamFarm.CustomPlugins.*`.
 - `.github/CONTRIBUTING.md`: scope, issues/PRs, license, and AI disclosure.
 - `.github/workflows/ci.yml` and `publish.yml`: authoritative CI and release behavior.
 
@@ -81,7 +81,7 @@ npm run-script deploy --prefix ASF-ui
 
 - Plugin discovery uses `[Export(typeof(IPlugin))]` and `System.Composition`. Implement only required interfaces and clean up bot/disposal references.
 - Official plugins must remain version-compatible. Preserve plugin callback cancellation and partial-initialization null checks.
-- Bundled plugins are published separately from the core, so the trimmer does not see what only they use. Root such framework members in `ArchiSteamFarm/TrimmerRoots.xml`, including types used implicitly by the compiler, for example `System.ValueTuple` of given size. Regular builds and tests do not detect missing ones.
+- Bundled plugins are published separately from the core, so the trimmer does not see what only they use. Root such framework members in `ArchiSteamFarm/TrimmerRoots.xml`, including types used implicitly by the compiler, for example `System.ValueTuple` of given size. Regular builds and tests do not detect missing ones, `ArchiSteamFarm.TrimmingCheck` does after publishing trimmed core and plugins, `publish.yml` runs it for every OS-specific variant.
 - ItemsMatcher announcement deduplication must reuse the cached last-announced representatives and prefer stable selections that minimize ASFB inventory rows requiring verification. Keep those representatives after heartbeat conflict.
 - ItemsMatcher may skip the announcement and send heartbeats only if ASFB knows the current state: unchanged inventory and all announced config properties. Never record the inventory checksum when nothing was announced.
 - IPC request/response types, routes, JSON shapes, authorization, and Swagger metadata require backward-compatible or explicitly migrated changes.

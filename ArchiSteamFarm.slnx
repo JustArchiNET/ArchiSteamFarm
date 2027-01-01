@@ -17,4 +17,6 @@
 	<Project Path="ArchiSteamFarm.OfficialPlugins.SteamTokenDumper/ArchiSteamFarm.OfficialPlugins.SteamTokenDumper.csproj" />
 
 	<Project Path="ArchiSteamFarm.Tests/ArchiSteamFarm.Tests.csproj" />
+
+	<Project Path="ArchiSteamFarm.TrimmingCheck/ArchiSteamFarm.TrimmingCheck.csproj" />
 </Solution>

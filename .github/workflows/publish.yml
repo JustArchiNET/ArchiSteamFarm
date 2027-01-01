@@ -272,6 +272,10 @@ jobs:
             }
         }
 
+    - name: Verify that bundled plugins work with trimmed ASF-${{ matrix.variant }}
+      if: matrix.variant != 'generic'
+      run: dotnet run --project ArchiSteamFarm.TrimmingCheck -c "${{ env.CONFIGURATION }}" -p:ContinuousIntegrationBuild=true -p:UseAppHost=false -- "ArchiSteamFarm/obj/${{ env.CONFIGURATION }}" "${{ matrix.variant }}" "out/${{ matrix.variant }}/plugins"
+
     - name: Zip ASF-${{ matrix.variant }} on Unix
       if: startsWith(matrix.os, 'macos-') || startsWith(matrix.os, 'ubuntu-')
       env:
