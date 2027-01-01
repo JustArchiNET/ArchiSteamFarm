@@ -74,7 +74,8 @@
 		<Error Condition="'@(BundledPlugin)' == ''" Text="No plugins found in $(BundledPluginsDirectory), they need to be published before the core" />
 
 		<PropertyGroup>
-			<_ExtraTrimmerArgs>$(_ExtraTrimmerArgs) @(BundledPlugin->'%(RootDir)%(Directory)'->Distinct()->'-d &quot;%(Identity)&quot;', ' ')</_ExtraTrimmerArgs>
+			<!-- The directories can't end with a separator, as the trimmer treats \" on Windows as an escaped quote -->
+			<_ExtraTrimmerArgs>$(_ExtraTrimmerArgs) @(BundledPlugin->DirectoryName()->Distinct()->'-d &quot;%(Identity)&quot;', ' ')</_ExtraTrimmerArgs>
 
 			<!-- Trim again if any of the plugins has changed -->
 			<MSBuildAllProjects>$(MSBuildAllProjects);@(BundledPlugin)</MSBuildAllProjects>
