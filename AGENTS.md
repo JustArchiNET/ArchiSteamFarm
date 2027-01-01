@@ -81,6 +81,7 @@ npm run-script deploy --prefix ASF-ui
 
 - Plugin discovery uses `[Export(typeof(IPlugin))]` and `System.Composition`. Implement only required interfaces and clean up bot/disposal references.
 - Official plugins must remain version-compatible. Preserve plugin callback cancellation and partial-initialization null checks.
+- Bundled plugins are published separately from the core, so the trimmer does not see what only they use. Root such framework members in `ArchiSteamFarm/TrimmerRoots.xml`, including types used implicitly by the compiler, for example `System.ValueTuple` of given size. Regular builds and tests do not detect missing ones.
 - ItemsMatcher announcement deduplication must reuse the cached last-announced representatives and prefer stable selections that minimize ASFB inventory rows requiring verification. Keep those representatives after heartbeat conflict.
 - ItemsMatcher may skip the announcement and send heartbeats only if ASFB knows the current state: unchanged inventory and all announced config properties. Never record the inventory checksum when nothing was announced.
 - IPC request/response types, routes, JSON shapes, authorization, and Swagger metadata require backward-compatible or explicitly migrated changes.

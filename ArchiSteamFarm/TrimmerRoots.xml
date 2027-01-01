@@ -75,11 +75,14 @@
 		</type>
 	</assembly>
 
-	<!-- Required for SteamTokenDumper plugin -->
 	<assembly fullname="System.Runtime">
+		<!-- Required for SteamTokenDumper plugin -->
 		<type fullname="System.Random">
 			<method name="NextInteger" />
 		</type>
+
+		<!-- Required for ItemsMatcher plugin -->
+		<type fullname="System.ValueTuple`4" />
 	</assembly>
 
 	<!-- Required for ItemsMatcher plugin -->
