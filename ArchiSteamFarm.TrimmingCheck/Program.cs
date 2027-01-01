@@ -28,7 +28,7 @@ using System.Linq;
 
 namespace ArchiSteamFarm.TrimmingCheck;
 
-// Bundled plugins are published separately from the core, so the trimmer does not see what only they use
+// Bundled plugins are published separately from the core, so the trimmer needs to be told about them, otherwise it removes what only they use
 // This tool resolves everything that the plugins reference against already trimmed assemblies, and fails if anything is missing
 file static class Program {
 	private static bool CheckPlugin(string trimmedDirectory, string pluginDirectory) {
@@ -96,7 +96,7 @@ file static class Program {
 		}
 
 		if (!success) {
-			Console.Error.WriteLine("Missing references must be added to ArchiSteamFarm/TrimmerRoots.xml");
+			Console.Error.WriteLine("Ensure that the plugins are published before the core, and that it's published with BundledPluginsDirectory property pointing at them");
 
 			return 1;
 		}

@@ -1,9 +1,4 @@
 <linker>
-	<!-- Required for SteamTokenDumper plugin -->
-	<assembly fullname="Microsoft.AspNetCore.Http.Extensions">
-		<type fullname="Microsoft.AspNetCore.Http.TagsAttribute" />
-	</assembly>
-
 	<!-- Required for ASF API controllers that use HttpContext -->
 	<assembly fullname="Microsoft.AspNetCore.Mvc.Core">
 		<type fullname="Microsoft.AspNetCore.Mvc.ControllerBase">
@@ -23,32 +18,6 @@
 		</type>
 	</assembly>
 
-	<assembly fullname="SteamKit2">
-		<!-- Required for SteamTokenDumper plugin -->
-		<type fullname="SteamKit2.SteamApps">
-			<method name="GetDepotDecryptionKey" />
-		</type>
-
-		<!-- Required for SteamTokenDumper plugin -->
-		<type fullname="SteamKit2.SteamApps/DepotKeyCallback" />
-		<type fullname="SteamKit2.SteamApps/PICSTokensCallback" />
-
-		<!-- Required for MobileAuthenticator plugin -->
-		<type fullname="SteamKit2.WebAPI/AsyncInterface">
-			<method name="CallProtobufAsync" />
-		</type>
-
-		<!-- Required for MobileAuthenticator plugin -->
-		<type fullname="SteamKit2.WebAPI/WebAPIResponse`1" />
-	</assembly>
-
-	<!-- Required for ItemsMatcher plugin -->
-	<assembly fullname="System.Collections">
-		<type fullname="System.Collections.Generic.HashSet`1">
-			<method name="SetEquals" />
-		</type>
-	</assembly>
-
 	<!-- Required for ASF (JSON deserialization) -->
 	<assembly fullname="System.Collections.Immutable">
 		<type fullname="System.Collections.Immutable.ImmutableDictionary" />
@@ -59,36 +28,5 @@
 	<!-- Required for basic plugins usage, the attribute is trimmed otherwise -->
 	<assembly fullname="System.Composition.AttributedModel">
 		<type fullname="System.Composition.ExportAttribute" />
-	</assembly>
-
-	<!-- Required for SteamTokenDumper plugin -->
-	<assembly fullname="System.Linq">
-		<type fullname="System.Linq.Enumerable">
-			<method name="MaxBy" />
-		</type>
-	</assembly>
-
-	<!-- Required for ItemsMatcher plugin -->
-	<assembly fullname="System.Linq.AsyncEnumerable">
-		<type fullname="System.Linq.AsyncEnumerable">
-			<method name="ToListAsync" />
-		</type>
-	</assembly>
-
-	<assembly fullname="System.Runtime">
-		<!-- Required for SteamTokenDumper plugin -->
-		<type fullname="System.Random">
-			<method name="NextInteger" />
-		</type>
-
-		<!-- Required for ItemsMatcher plugin -->
-		<type fullname="System.ValueTuple`4" />
-	</assembly>
-
-	<!-- Required for ItemsMatcher plugin -->
-	<assembly fullname="System.Threading">
-		<type fullname="System.Threading.SemaphoreSlim">
-			<property name="CurrentCount" />
-		</type>
 	</assembly>
 </linker>

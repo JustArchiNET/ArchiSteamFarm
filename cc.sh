@@ -130,10 +130,6 @@ if [ "$TEST" -eq 1 ]; then
 	dotnet test "$TESTS_PROJECT" --filter TestCategory!=Manual $DOTNET_FLAGS
 fi
 
-echo "INFO: Building ${MAIN_PROJECT}..."
-
-dotnet publish "$MAIN_PROJECT" -o "$OUT_ASF" $DOTNET_FLAGS $PUBLISH_FLAGS
-
 if [ -n "${STEAM_TOKEN_DUMPER_TOKEN-}" ] && [ -f "${STEAM_TOKEN_DUMPER_NAME}/SharedInfo.cs" ] && command -v git >/dev/null; then
 	git checkout -- "${STEAM_TOKEN_DUMPER_NAME}/SharedInfo.cs"
 	sed "s/STEAM_TOKEN_DUMPER_TOKEN/${STEAM_TOKEN_DUMPER_TOKEN}/g" "${STEAM_TOKEN_DUMPER_NAME}/SharedInfo.cs" > "${STEAM_TOKEN_DUMPER_NAME}/SharedInfo.cs.new";
@@ -152,6 +148,10 @@ for plugin in $PLUGINS; do
 
 	dotnet publish "$plugin" -o "${OUT_ASF}/plugins/${plugin}" $DOTNET_FLAGS $PUBLISH_FLAGS
 done
+
+echo "INFO: Building ${MAIN_PROJECT}..."
+
+dotnet publish "$MAIN_PROJECT" -o "$OUT_ASF" $DOTNET_FLAGS $PUBLISH_FLAGS
 
 echo
 echo "SUCCESS: Compilation finished successfully! :)"

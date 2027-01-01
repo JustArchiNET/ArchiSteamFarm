@@ -27,6 +27,12 @@
 		<TrimmerRootDescriptor Include="TrimmerRoots.xml" />
 	</ItemGroup>
 
+	<!-- Bundled plugins are published separately, so the trimmer needs to be told about them in order to keep everything that they use -->
+	<ItemGroup Condition="'$(PublishTrimmed)' == 'true' AND '$(BundledPluginsDirectory)' != ''">
+		<BundledPlugin Include="$(BundledPluginsDirectory)/*/*.dll" />
+		<TrimmerRootAssembly Include="@(BundledPlugin->'%(Filename)')" />
+	</ItemGroup>
+
 	<ItemGroup>
 		<EmbeddedResource Update="Localization\Strings.resx" EmitFormatMethods="true" Public="true" />
 	</ItemGroup>
@@ -63,4 +69,15 @@
 			<Link>%(RecursiveDir)%(Filename)%(Extension)</Link>
 		</Content>
 	</ItemGroup>
+
+	<Target Name="ConfigureBundledPluginsTrimming" BeforeTargets="PrepareForILLink" Condition="'$(PublishTrimmed)' == 'true' AND '$(BundledPluginsDirectory)' != ''">
+		<Error Condition="'@(BundledPlugin)' == ''" Text="No plugins found in $(BundledPluginsDirectory), they need to be published before the core" />
+
+		<PropertyGroup>
+			<_ExtraTrimmerArgs>$(_ExtraTrimmerArgs) @(BundledPlugin->'%(RootDir)%(Directory)'->Distinct()->'-d &quot;%(Identity)&quot;', ' ')</_ExtraTrimmerArgs>
+
+			<!-- Trim again if any of the plugins has changed -->
+			<MSBuildAllProjects>$(MSBuildAllProjects);@(BundledPlugin)</MSBuildAllProjects>
+		</PropertyGroup>
+	</Target>
 </Project>
