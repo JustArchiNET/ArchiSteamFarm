@@ -805,6 +805,10 @@ Processens drifttid: {1}</value>
 		<value>Uppdaterar {0} plugin...</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>
 	</data>
+	<data name="PluginUpdateRequiresOwnDirectory" xml:space="preserve">
+		<value>{0} plugin kan inte uppdateras, eftersom den ligger direkt i katalogen "{1}" , och uppdateringen skulle ta bort alla andra plugins därifrån. Flytta plugin till sin egen underkatalog och starta om ASF.</value>
+		<comment>{0} will be replaced by plugin name (string), {1} will be replaced by name of the directory (string).</comment>
+	</data>
 	<data name="PluginUpdateFinished" xml:space="preserve">
 		<value>Uppdatering av {0} plugin har lyckats, ändringarna kommer att laddas nästa gång du startar ASF.</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>

@@ -803,6 +803,10 @@ Proces uptime: {1}</value>
 		<value>Bijwerken {0} plugin...</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>
 	</data>
+	<data name="PluginUpdateRequiresOwnDirectory" xml:space="preserve">
+		<value>{0} plugin kan niet worden bijgewerkt, omdat het zich direct in de "{1}" map bevindt, en de update zou alle andere plug-ins daar verwijderen. Verplaats de plugin naar de eigen submap en herstart ASF.</value>
+		<comment>{0} will be replaced by plugin name (string), {1} will be replaced by name of the directory (string).</comment>
+	</data>
 	<data name="PluginUpdateFinished" xml:space="preserve">
 		<value>Bijwerken van de {0} plugin is geslaagd, de wijzigingen worden geladen op de volgende ASF lancering.</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>

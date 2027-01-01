@@ -803,6 +803,10 @@
 		<value>{0} プラグインを更新中…</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>
 	</data>
+	<data name="PluginUpdateRequiresOwnDirectory" xml:space="preserve">
+		<value>{0} プラグインは、「{1}」ディレクトリに直接存在するため、更新できません。 アップデートにより他のプラグインは削除されます プラグインを独自のサブディレクトリに移動し、ASFを再起動します。</value>
+		<comment>{0} will be replaced by plugin name (string), {1} will be replaced by name of the directory (string).</comment>
+	</data>
 	<data name="PluginUpdateFinished" xml:space="preserve">
 		<value>{0} プラグインの更新に成功しました。変更は次回 ASF の起動時に反映されます。</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>

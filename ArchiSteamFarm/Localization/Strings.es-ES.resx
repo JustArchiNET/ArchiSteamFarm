@@ -803,6 +803,10 @@ Tiempo de actividad del proceso: {1}</value>
 		<value>Actualizando plugin {0}...</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>
 	</data>
+	<data name="PluginUpdateRequiresOwnDirectory" xml:space="preserve">
+		<value>El plugin {0} no puede ser actualizado, porque se encuentra directamente en el directorio "{1}", y la actualización eliminaría todos los demás plugins de allí. Mover el plugin a su propio subdirectorio y reiniciar ASF.</value>
+		<comment>{0} will be replaced by plugin name (string), {1} will be replaced by name of the directory (string).</comment>
+	</data>
 	<data name="PluginUpdateFinished" xml:space="preserve">
 		<value>La actualización del plugin {0} ha sido exitosa, los cambios se cargarán en la siguiente ejecución de ASF.</value>
 		<comment>{0} will be replaced by plugin name (string).</comment>
