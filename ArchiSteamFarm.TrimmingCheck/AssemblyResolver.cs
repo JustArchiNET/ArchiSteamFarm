@@ -117,9 +117,9 @@ internal sealed class AssemblyResolver : IDisposable {
 	}
 
 	private (AssemblyMetadata Assembly, TypeDefinitionHandle Type)? ResolveType(MetadataReader reader, EntityHandle handle) {
-		while (true) {
-			ArgumentNullException.ThrowIfNull(reader);
+		ArgumentNullException.ThrowIfNull(reader);
 
+		while (true) {
 			if (handle.IsNil) {
 				return null;
 			}
@@ -159,10 +159,10 @@ internal sealed class AssemblyResolver : IDisposable {
 	}
 
 	private (AssemblyMetadata Assembly, TypeDefinitionHandle Type)? ResolveType(string assemblyName, string typeName) {
-		while (true) {
-			ArgumentException.ThrowIfNullOrEmpty(assemblyName);
-			ArgumentException.ThrowIfNullOrEmpty(typeName);
+		ArgumentException.ThrowIfNullOrEmpty(assemblyName);
+		ArgumentException.ThrowIfNullOrEmpty(typeName);
 
+		while (true) {
 			AssemblyMetadata? assembly = GetAssembly(assemblyName);
 
 			if (assembly == null) {
