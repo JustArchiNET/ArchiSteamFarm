@@ -81,7 +81,8 @@ npm run-script deploy --prefix ASF-ui
 
 - Plugin discovery uses `[Export(typeof(IPlugin))]` and `System.Composition`. Implement only required interfaces and clean up bot/disposal references.
 - Official plugins must remain version-compatible. Preserve plugin callback cancellation and partial-initialization null checks.
-- ItemsMatcher announcement deduplication must reuse the cached last-announced representatives and prefer stable selections that minimize ASFB inventory rows requiring verification.
+- ItemsMatcher announcement deduplication must reuse the cached last-announced representatives and prefer stable selections that minimize ASFB inventory rows requiring verification. Keep those representatives after heartbeat conflict.
+- ItemsMatcher may skip the announcement and send heartbeats only if ASFB knows the current state: unchanged inventory and all announced config properties. Never record the inventory checksum when nothing was announced.
 - IPC request/response types, routes, JSON shapes, authorization, and Swagger metadata require backward-compatible or explicitly migrated changes.
 - IPC with a password must retain arbitrary-origin browser userscript support. Keep CORS preflight before authentication and allow required methods and headers; only passwordless IPC may enforce browser-origin restrictions.
 - Passwordless IPC keeps direct loopback access, but forwarded identity is trusted only for peers in explicitly configured `KnownNetworks`. In password mode, that trust controls the anti-bruteforce client identity.

@@ -24,6 +24,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Reflection;
 using ArchiSteamFarm.Steam.Data;
@@ -36,9 +37,43 @@ namespace ArchiSteamFarm.Tests;
 internal sealed class ItemsMatcherListingTests : TestBase {
 	private static readonly Assembly ItemsMatcherAssembly = Assembly.Load($"{nameof(ArchiSteamFarm)}.{nameof(OfficialPlugins)}.ItemsMatcher");
 	private static readonly Type AssetForListingType = ItemsMatcherAssembly.GetType($"{nameof(ArchiSteamFarm)}.{nameof(OfficialPlugins)}.ItemsMatcher.Data.AssetForListing", true) ?? throw new InvalidOperationException(nameof(AssetForListingType));
-	private static readonly MethodInfo GetDeduplicatedAssetsForListingMethod = GetMethod(ItemsMatcherAssembly.GetType($"{nameof(ArchiSteamFarm)}.{nameof(OfficialPlugins)}.ItemsMatcher.RemoteCommunication", true) ?? throw new InvalidOperationException(nameof(GetDeduplicatedAssetsForListingMethod)), "GetDeduplicatedAssetsForListing");
+	private static readonly Type BotCacheType = ItemsMatcherAssembly.GetType($"{nameof(ArchiSteamFarm)}.{nameof(OfficialPlugins)}.ItemsMatcher.BotCache", true) ?? throw new InvalidOperationException(nameof(BotCacheType));
+
+	private static readonly Type RemoteCommunicationType = ItemsMatcherAssembly.GetType($"{nameof(ArchiSteamFarm)}.{nameof(OfficialPlugins)}.ItemsMatcher.RemoteCommunication", true) ?? throw new InvalidOperationException(nameof(RemoteCommunicationType));
+	private static readonly MethodInfo GetDeduplicatedAssetsForListingMethod = GetMethod(RemoteCommunicationType, "GetDeduplicatedAssetsForListing");
+	private static readonly MethodInfo IsAnnouncementUpToDateMethod = GetMethod(RemoteCommunicationType, "IsAnnouncementUpToDate");
 
 	public ItemsMatcherListingTests(TestContext testContext) : base(testContext) => ArgumentNullException.ThrowIfNull(testContext);
+
+	[TestMethod]
+	internal void AnnouncementIsNotUpToDateWithoutKnownConfig() {
+		// Cache created by previous ASF version
+		object botCache = Activator.CreateInstance(BotCacheType, true) ?? throw new InvalidOperationException(nameof(botCache));
+
+		SetProperty(botCache, "LastAnnouncedTradeToken", "abcdefgh");
+		SetProperty(botCache, "LastRequestAt", DateTime.UtcNow);
+
+		Assert.IsFalse(InvokeMethod<bool>(IsAnnouncementUpToDateMethod, null, botCache, new HashSet<EAssetType> { EAssetType.TradingCard }, false, (byte) 15, "abcdefgh"));
+	}
+
+	[DataRow(0, EAssetType.TradingCard, false, (byte) 15, "abcdefgh", true, DisplayName = "Nothing changed")]
+	[DataRow(14, EAssetType.TradingCard, false, (byte) 15, "abcdefgh", false, DisplayName = "Announced too long ago")]
+	[DataRow(0, EAssetType.Emoticon, false, (byte) 15, "abcdefgh", false, DisplayName = "MatchableTypes changed")]
+	[DataRow(0, EAssetType.TradingCard, true, (byte) 15, "abcdefgh", false, DisplayName = "MatchEverything changed")]
+	[DataRow(0, EAssetType.TradingCard, false, (byte) 0, "abcdefgh", false, DisplayName = "MaxTradeHoldDuration changed")]
+	[DataRow(0, EAssetType.TradingCard, false, (byte) 15, "hgfedcba", false, DisplayName = "Trade token changed")]
+	[TestMethod]
+	internal void AnnouncementIsUpToDateOnlyWithUnchangedConfig(int daysSinceLastRequest, EAssetType matchableType, bool matchEverything, byte maxTradeHoldDuration, string tradeToken, bool expected) {
+		object botCache = Activator.CreateInstance(BotCacheType, true) ?? throw new InvalidOperationException(nameof(botCache));
+
+		SetProperty(botCache, "LastAnnouncedMatchableTypes", ImmutableHashSet.Create(EAssetType.TradingCard));
+		SetProperty(botCache, "LastAnnouncedMatchEverything", false);
+		SetProperty(botCache, "LastAnnouncedMaxTradeHoldDuration", (byte) 15);
+		SetProperty(botCache, "LastAnnouncedTradeToken", "abcdefgh");
+		SetProperty(botCache, "LastRequestAt", DateTime.UtcNow.AddDays(-daysSinceLastRequest));
+
+		Assert.AreEqual(expected, InvokeMethod<bool>(IsAnnouncementUpToDateMethod, null, botCache, new HashSet<EAssetType> { matchableType }, matchEverything, maxTradeHoldDuration, tradeToken));
+	}
 
 	[TestMethod]
 	internal void DeduplicationAvoidsRemovingAnUnchangedRowToChangeAnother() {
@@ -79,6 +114,22 @@ internal sealed class ItemsMatcherListingTests : TestBase {
 		ulong[] selectedAssetIDs = Deduplicate((object[]) [stableCurrent, changedCurrent], (object[]) [stablePrevious, changedPrevious], 5);
 
 		Assert.AreSequenceEqual(new ulong[] { 1 }, selectedAssetIDs);
+	}
+
+	[TestMethod]
+	internal void DeduplicationKeepsPartiallyAnnouncedStackUnchanged() {
+		object fullPrevious = CreateAsset(1, 0, 0, 3);
+		object partialPrevious = CreateAsset(2, 1, 1, 4);
+		object movedPrevious = CreateAsset(3, 5, 9, 3);
+
+		object full = CreateAsset(1, 0, 0, 3);
+		object partial = CreateAsset(2, 1, 1, 10);
+		object moved = CreateAsset(3, 4, 9, 3);
+
+		ulong[] selectedAssetIDs = Deduplicate((object[]) [full, partial, moved], (object[]) [fullPrevious, partialPrevious, movedPrevious], 7);
+
+		Assert.AreSequenceEqual(new ulong[] { 1, 2 }, selectedAssetIDs);
+		Assert.AreEqual(4U, GetProperty(partial, "Amount").GetValue(partial));
 	}
 
 	[TestMethod]
