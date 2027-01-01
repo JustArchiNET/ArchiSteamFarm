@@ -51,6 +51,12 @@ internal sealed class AssetForListing : AssetInInventory {
 	internal bool IsSameBackendEntry(AssetForListing other) {
 		ArgumentNullException.ThrowIfNull(other);
 
+		return IsSameBackendEntry(other, Amount);
+	}
+
+	internal bool IsSameBackendEntry(AssetForListing other, uint announcedAmount) {
+		ArgumentNullException.ThrowIfNull(other);
+
 		return (Index == other.Index) &&
 			(PreviousAssetID == other.PreviousAssetID) &&
 			(AssetID == other.AssetID) &&
@@ -59,7 +65,7 @@ internal sealed class AssetForListing : AssetInInventory {
 			(RealAppID == other.RealAppID) &&
 			(Tradable == other.Tradable) &&
 			(Type == other.Type) &&
-			(Amount == other.Amount);
+			(announcedAmount == other.Amount);
 	}
 
 	internal bool RequiresBackendVerification(AssetForListing other) {

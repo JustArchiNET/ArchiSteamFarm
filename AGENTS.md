@@ -81,7 +81,8 @@ npm run-script deploy --prefix ASF-ui
 
 - Plugin discovery uses `[Export(typeof(IPlugin))]` and `System.Composition`. Implement only required interfaces and clean up bot/disposal references.
 - Official plugins must remain version-compatible. Preserve plugin callback cancellation and partial-initialization null checks.
-- ItemsMatcher announcement deduplication must reuse the cached last-announced representatives and prefer stable selections that minimize ASFB inventory rows requiring verification.
+- ItemsMatcher announcement deduplication must reuse the cached last-announced representatives and prefer stable selections that minimize ASFB inventory rows requiring verification. Keep those representatives after heartbeat conflict.
+- ItemsMatcher may skip the announcement and send heartbeats only if ASFB knows the current state: unchanged inventory and all announced config properties. Never record the inventory checksum when nothing was announced.
 - IPC request/response types, routes, JSON shapes, authorization, and Swagger metadata require backward-compatible or explicitly migrated changes.
 - Requests that ASP.NET Core rejects before reaching an action keep its default `ValidationProblemDetails` response, do not replace it with `GenericResponse`. `OperationTransformer` documents both under status code 400.
 - IPC bot route parameters selecting one bot use `ArchiController.BotNameParameterDescription`; parameters selecting one or many bots use `ArchiController.BotNamesParameterDescription`. These public constants are also available to plugin controllers.

@@ -22,6 +22,7 @@
 // limitations under the License.
 
 using System;
+using System.Collections.Immutable;
 using System.IO;
 using System.Text.Json.Serialization;
 using System.Threading;
@@ -32,6 +33,7 @@ using ArchiSteamFarm.Helpers;
 using ArchiSteamFarm.Helpers.Json;
 using ArchiSteamFarm.Localization;
 using ArchiSteamFarm.OfficialPlugins.ItemsMatcher.Data;
+using ArchiSteamFarm.Steam.Data;
 using JetBrains.Annotations;
 
 namespace ArchiSteamFarm.OfficialPlugins.ItemsMatcher;
@@ -41,6 +43,48 @@ internal sealed class BotCache : SerializableFile {
 	[JsonInclude]
 	[JsonObjectCreationHandling(JsonObjectCreationHandling.Populate)]
 	internal ConcurrentList<AssetForListing> LastAnnouncedAssetsForListing { get; private init; } = [];
+
+	[JsonInclude]
+	internal bool? LastAnnouncedMatchEverything {
+		get;
+
+		set {
+			if (field == value) {
+				return;
+			}
+
+			field = value;
+			Utilities.InBackground(() => Save());
+		}
+	}
+
+	[JsonInclude]
+	internal ImmutableHashSet<EAssetType>? LastAnnouncedMatchableTypes {
+		get;
+
+		set {
+			if (field == value) {
+				return;
+			}
+
+			field = value;
+			Utilities.InBackground(() => Save());
+		}
+	}
+
+	[JsonInclude]
+	internal byte? LastAnnouncedMaxTradeHoldDuration {
+		get;
+
+		set {
+			if (field == value) {
+				return;
+			}
+
+			field = value;
+			Utilities.InBackground(() => Save());
+		}
+	}
 
 	[JsonInclude]
 	[JsonPropertyName("BackingLastAnnouncedTradeToken")]
@@ -98,6 +142,15 @@ internal sealed class BotCache : SerializableFile {
 
 	[UsedImplicitly]
 	public bool ShouldSerializeLastAnnouncedAssetsForListing() => LastAnnouncedAssetsForListing.Count > 0;
+
+	[UsedImplicitly]
+	public bool ShouldSerializeLastAnnouncedMatchEverything() => LastAnnouncedMatchEverything.HasValue;
+
+	[UsedImplicitly]
+	public bool ShouldSerializeLastAnnouncedMatchableTypes() => LastAnnouncedMatchableTypes?.IsEmpty == false;
+
+	[UsedImplicitly]
+	public bool ShouldSerializeLastAnnouncedMaxTradeHoldDuration() => LastAnnouncedMaxTradeHoldDuration.HasValue;
 
 	[UsedImplicitly]
 	public bool ShouldSerializeLastAnnouncedTradeToken() => !string.IsNullOrEmpty(LastAnnouncedTradeToken);

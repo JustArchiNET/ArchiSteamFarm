@@ -341,7 +341,11 @@ internal sealed class RemoteCommunication : IAsyncDisposable, IDisposable {
 
 			string inventoryChecksumBeforeDeduplication = Backend.GenerateChecksumFor(assetsForListing);
 
-			if (BotCache.LastRequestAt.HasValue && (DateTime.UtcNow.Subtract(BotCache.LastRequestAt.Value).TotalDays < MaxInactivityDays) && (tradeToken == BotCache.LastAnnouncedTradeToken) && !string.IsNullOrEmpty(BotCache.LastInventoryChecksumBeforeDeduplication)) {
+			byte maxTradeHoldDuration = ASF.GlobalConfig?.MaxTradeHoldDuration ?? GlobalConfig.DefaultMaxTradeHoldDuration;
+
+			bool announcementUpToDate = IsAnnouncementUpToDate(BotCache, acceptedMatchableTypes, matchEverything, maxTradeHoldDuration, tradeToken);
+
+			if (announcementUpToDate && !string.IsNullOrEmpty(BotCache.LastInventoryChecksumBeforeDeduplication)) {
 				if (inventoryChecksumBeforeDeduplication == BotCache.LastInventoryChecksumBeforeDeduplication) {
 					// We've determined our state to be the same, we can skip announce entirely and start sending heartbeats exclusively
 					bool triggerImmediately = !ShouldSendHeartBeats;
@@ -505,9 +509,7 @@ internal sealed class RemoteCommunication : IAsyncDisposable, IDisposable {
 					LastAnnouncement = DateTime.UtcNow;
 					ShouldSendAnnouncementEarlier = ShouldSendHeartBeats = false;
 
-					// There is a possibility that our inventory has changed even if our announced assets did not, record that
-					BotCache.LastInventoryChecksumBeforeDeduplication = inventoryChecksumBeforeDeduplication;
-
+					// Do not record the inventory checksum here, otherwise we'd start sending heartbeats for our outdated listing in the next round
 					return;
 				}
 			}
@@ -517,9 +519,7 @@ internal sealed class RemoteCommunication : IAsyncDisposable, IDisposable {
 				LastAnnouncement = DateTime.UtcNow;
 				ShouldSendAnnouncementEarlier = ShouldSendHeartBeats = false;
 
-				// There is a possibility that our inventory has changed even if our announced assets did not, record that
-				BotCache.LastInventoryChecksumBeforeDeduplication = inventoryChecksumBeforeDeduplication;
-
+				// Do not record the inventory checksum here, otherwise we'd start sending heartbeats for our outdated listing in the next round
 				Bot.ArchiLogger.LogGenericWarning(Strings.FormatWarningFailedWithError($"{nameof(assetsForListing)} > {MaxItemsCount}"));
 
 				return;
@@ -528,7 +528,7 @@ internal sealed class RemoteCommunication : IAsyncDisposable, IDisposable {
 			string checksum = Backend.GenerateChecksumFor(assetsForListing);
 			string? previousChecksum = BotCache.LastAnnouncedAssetsForListing.Count > 0 ? Backend.GenerateChecksumFor(BotCache.LastAnnouncedAssetsForListing) : null;
 
-			if (BotCache.LastRequestAt.HasValue && (DateTime.UtcNow.Subtract(BotCache.LastRequestAt.Value).TotalDays < MaxInactivityDays) && (tradeToken == BotCache.LastAnnouncedTradeToken) && (checksum == previousChecksum)) {
+			if (announcementUpToDate && (checksum == previousChecksum)) {
 				// We've determined our state to be the same, we can skip announce entirely and start sending heartbeats exclusively
 				bool triggerImmediately = !ShouldSendHeartBeats;
 
@@ -705,6 +705,9 @@ internal sealed class RemoteCommunication : IAsyncDisposable, IDisposable {
 							ShouldSendHeartBeats = true;
 
 							BotCache.LastAnnouncedAssetsForListing.ReplaceWith(assetsForListing);
+							BotCache.LastAnnouncedMatchableTypes = [.. acceptedMatchableTypes];
+							BotCache.LastAnnouncedMatchEverything = matchEverything;
+							BotCache.LastAnnouncedMaxTradeHoldDuration = maxTradeHoldDuration;
 							BotCache.LastAnnouncedTradeToken = tradeToken;
 							BotCache.LastInventoryChecksumBeforeDeduplication = inventoryChecksumBeforeDeduplication;
 							BotCache.LastRequestAt = LastHeartBeat;
@@ -814,6 +817,9 @@ internal sealed class RemoteCommunication : IAsyncDisposable, IDisposable {
 				ShouldSendHeartBeats = true;
 
 				BotCache.LastAnnouncedAssetsForListing.ReplaceWith(assetsForListing);
+				BotCache.LastAnnouncedMatchableTypes = [.. acceptedMatchableTypes];
+				BotCache.LastAnnouncedMatchEverything = matchEverything;
+				BotCache.LastAnnouncedMaxTradeHoldDuration = maxTradeHoldDuration;
 				BotCache.LastAnnouncedTradeToken = tradeToken;
 				BotCache.LastInventoryChecksumBeforeDeduplication = inventoryChecksumBeforeDeduplication;
 				BotCache.LastRequestAt = LastHeartBeat;
@@ -897,7 +903,7 @@ internal sealed class RemoteCommunication : IAsyncDisposable, IDisposable {
 							}
 						)
 						.OrderBy(static candidate => candidate.RequiresVerification)
-						.ThenByDescending(static candidate => candidate.Asset.IsSameBackendEntry(candidate.Previous))
+						.ThenByDescending(static candidate => candidate.Asset.IsSameBackendEntry(candidate.Previous, candidate.PreservedAmount))
 						.ThenBy(static candidate => candidate.PreservedAmount)
 						.ThenByDescending(static candidate => candidate.Asset.Index)
 						.ThenBy(static candidate => candidate.Asset.AssetID)
@@ -956,6 +962,25 @@ internal sealed class RemoteCommunication : IAsyncDisposable, IDisposable {
 		}
 
 		return result;
+	}
+
+	private static bool IsAnnouncementUpToDate(BotCache botCache, HashSet<EAssetType> acceptedMatchableTypes, bool matchEverything, byte maxTradeHoldDuration, string tradeToken) {
+		ArgumentNullException.ThrowIfNull(botCache);
+
+		if ((acceptedMatchableTypes == null) || (acceptedMatchableTypes.Count == 0)) {
+			throw new ArgumentNullException(nameof(acceptedMatchableTypes));
+		}
+
+		ArgumentException.ThrowIfNullOrEmpty(tradeToken);
+
+		// Apart from the inventory, other users also match against the config properties that we've announced, so those can't change either
+		return botCache.LastRequestAt.HasValue &&
+			(DateTime.UtcNow.Subtract(botCache.LastRequestAt.Value).TotalDays < MaxInactivityDays) &&
+			(botCache.LastAnnouncedMatchableTypes != null) &&
+			acceptedMatchableTypes.SetEquals(botCache.LastAnnouncedMatchableTypes) &&
+			(botCache.LastAnnouncedMatchEverything == matchEverything) &&
+			(botCache.LastAnnouncedMaxTradeHoldDuration == maxTradeHoldDuration) &&
+			(botCache.LastAnnouncedTradeToken == tradeToken);
 	}
 
 	private async Task<bool?> IsEligibleForListing(CancellationToken cancellationToken = default) {
@@ -1875,7 +1900,7 @@ internal sealed class RemoteCommunication : IAsyncDisposable, IDisposable {
 						// ArchiNet told us to that we need to announce again
 						LastAnnouncement = DateTime.MinValue;
 
-						BotCache.LastAnnouncedAssetsForListing.Clear();
+						// Keep last announced assets, we still need them for deduplication and announcing only the difference if possible
 						BotCache.LastInventoryChecksumBeforeDeduplication = BotCache.LastAnnouncedTradeToken = null;
 						BotCache.LastRequestAt = null;
 
