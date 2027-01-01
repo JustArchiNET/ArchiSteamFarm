@@ -34,7 +34,7 @@ namespace ArchiSteamFarm.OfficialPlugins.ItemsMatcher.Data;
 internal sealed class AnnouncementDiffRequest : AnnouncementRequestBase {
 	[JsonInclude]
 	[JsonRequired]
-	private ImmutableHashSet<AssetForListing> Inventory { get; init; }
+	private ImmutableList<AssetForListing> Inventory { get; init; }
 
 	[JsonInclude]
 	[JsonRequired]
@@ -44,7 +44,7 @@ internal sealed class AnnouncementDiffRequest : AnnouncementRequestBase {
 	[JsonRequired]
 	private ImmutableHashSet<ulong> RemovedAssetIDs { get; init; }
 
-	internal AnnouncementDiffRequest(Guid guid, ulong steamID, IReadOnlyCollection<AssetForListing> inventory, string inventoryChecksum, IReadOnlyCollection<EAssetType> matchableTypes, uint totalInventoryCount, bool matchEverything, byte maxTradeHoldDuration, string tradeToken, string previousInventoryChecksum, IReadOnlyCollection<ulong> removedAssetIDs, string? nickname = null, string? avatarHash = null) : base(guid, steamID, inventoryChecksum, matchableTypes, totalInventoryCount, matchEverything, maxTradeHoldDuration, tradeToken, nickname, avatarHash) {
+	internal AnnouncementDiffRequest(Guid guid, ulong steamID, IReadOnlyList<AssetForListing> inventory, string inventoryChecksum, IReadOnlyCollection<EAssetType> matchableTypes, uint totalInventoryCount, bool matchEverything, byte maxTradeHoldDuration, string tradeToken, string previousInventoryChecksum, IReadOnlyCollection<ulong> removedAssetIDs, string? nickname = null, string? avatarHash = null) : base(guid, steamID, inventoryChecksum, matchableTypes, totalInventoryCount, matchEverything, maxTradeHoldDuration, tradeToken, nickname, avatarHash) {
 		ArgumentOutOfRangeException.ThrowIfEqual(guid, Guid.Empty);
 
 		if ((steamID == 0) || !new SteamID(steamID).IsIndividualAccount) {

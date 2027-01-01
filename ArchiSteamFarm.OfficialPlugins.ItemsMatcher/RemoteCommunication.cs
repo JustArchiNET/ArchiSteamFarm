@@ -58,6 +58,7 @@ internal sealed class RemoteCommunication : IAsyncDisposable, IDisposable {
 	private const uint MaxItemsCount = 500000; // Server is unwilling to accept more items than this
 	private const byte MaxTradeOffersActive = 5; // The actual upper limit is 30, but we should use lower amount to allow some bots to react before we hit the maximum allowed
 	private const byte MinAnnouncementTTL = 2; // Minimum amount of minutes we must wait before the next Announcement
+	private const byte MinCachedRequestTTL = 24; // Minimum amount of hours we must wait before updating last request in the cache because of HeartBeat
 	private const byte MinHeartBeatTTL = 10; // Minimum amount of minutes we must wait before sending next HeartBeat
 	private const byte MinPersonaStateTTL = MinAnnouncementTTL; // Minimum amount of minutes we must wait before requesting persona state update
 	private const byte MinimumPasswordResetCooldownDays = 5; // As imposed by Steam limits
@@ -606,7 +607,8 @@ internal sealed class RemoteCommunication : IAsyncDisposable, IDisposable {
 					case true: {
 						Dictionary<ulong, AssetForListing> previousInventoryState = BotCache.LastAnnouncedAssetsForListing.ToDictionary(static asset => asset.AssetID);
 
-						HashSet<AssetForListing> inventoryAddedChanged = [.. assetsForListing.Where(asset => !previousInventoryState.Remove(asset.AssetID, out AssetForListing? previousAsset) || !asset.IsSameBackendEntry(previousAsset))];
+						// Keep the order, similar assets next to each other compress much better
+						List<AssetForListing> inventoryAddedChanged = [.. assetsForListing.Where(asset => !previousInventoryState.Remove(asset.AssetID, out AssetForListing? previousAsset) || !asset.IsSameBackendEntry(previousAsset))];
 
 						Bot.ArchiLogger.LogGenericInfo(Localization.Strings.FormatListingAnnouncing(Bot.SteamID, nickname ?? Bot.SteamID.ToString(CultureInfo.InvariantCulture), assetsForListing.Count));
 
@@ -1923,7 +1925,12 @@ internal sealed class RemoteCommunication : IAsyncDisposable, IDisposable {
 				}
 			}
 
-			BotCache.LastRequestAt = LastHeartBeat = DateTime.UtcNow;
+			LastHeartBeat = DateTime.UtcNow;
+
+			// Every change in the cache involves saving all of the announced assets, so don't do that more often than we need to
+			if (!BotCache.LastRequestAt.HasValue || (LastHeartBeat >= BotCache.LastRequestAt.Value.AddHours(MinCachedRequestTTL))) {
+				BotCache.LastRequestAt = LastHeartBeat;
+			}
 		} finally {
 			RequestsSemaphore.Release();
 		}
