@@ -805,7 +805,7 @@
 		<comment>{0} will be replaced by plugin name (string).</comment>
 	</data>
 	<data name="PluginUpdateRequiresOwnDirectory" xml:space="preserve">
-		<value>{0} 插件无法更新，因为它直接位于"{1}"目录， 并且更新将从那里移除所有其他插件。 移动插件到自己的子目录并重启 ASF。</value>
+		<value>{0} 插件无法更新，因为它直接位于“{1}”目录，更新会移除此处所有其他插件。请将插件移动到单独的子文件夹，并重启 ASF。</value>
 		<comment>{0} will be replaced by plugin name (string), {1} will be replaced by name of the directory (string).</comment>
 	</data>
 	<data name="PluginUpdateFinished" xml:space="preserve">
